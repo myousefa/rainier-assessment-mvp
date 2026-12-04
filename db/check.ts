@@ -41,6 +41,14 @@ function withoutOrg() {
   });
 }
 
+/** The same transaction with the role step left out. */
+function withoutRole() {
+  return app.begin("read only", async (tx) => {
+    await tx`SELECT set_config('app.org_id', ${ALDER}, true)`;
+    return tx`SELECT count(*) FROM funds`;
+  });
+}
+
 async function count(rows: Promise<{ n: number }[]>): Promise<number> {
   return (await rows)[0]?.n ?? 0;
 }
@@ -201,6 +209,11 @@ const golden: {
 test("No org set, fresh connection: query fails", async () => {
   // unrecognized configuration parameter
   await expect(withoutOrg()).rejects.toMatchObject({ errno: "42704" });
+});
+
+test("No role set: the login role alone can't read", async () => {
+  // insufficient_privilege: NOINHERIT leaves rainier_query's grants off until SET ROLE
+  await expect(withoutRole()).rejects.toMatchObject({ errno: "42501" });
 });
 
 test("App role: not superuser, no BYPASSRLS, owns nothing", async () => {
