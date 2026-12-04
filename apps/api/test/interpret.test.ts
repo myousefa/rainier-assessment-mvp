@@ -65,6 +65,18 @@ describe("interpreting a sentence", () => {
     });
   });
 
+  test("keeps an ok draft's tree as checked, with nothing dropped", async () => {
+    const where = {
+      and: [{ field: "strategy", op: "eq" as const, value: "credit" }, { or: [] }],
+    };
+    const draft: FilterDraft = { entity: "fund", where, mentions: [], unapplied: [] };
+    const { model } = scripted(answer(draft));
+    expect(await interpret("Credit funds", model, quiet)).toMatchObject({
+      status: "ok",
+      draft: { where },
+    });
+  });
+
   test("rejects the sentence as uninterpretable when the repair fails too", async () => {
     const wrong = answer(kestrel({ op: "gte", value: 0.15 }));
     const { model, requests } = scripted(wrong, wrong);

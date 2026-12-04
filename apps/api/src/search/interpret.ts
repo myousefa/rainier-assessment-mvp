@@ -96,7 +96,12 @@ function conclude(checked: SentenceCheck, log: Log): Interpretation {
       unapplied: outcome.causes,
     };
   }
-  const kept = where && withoutUnapplied(where);
+  // Only a partial draft has markers to leave out. An ok draft has none, so its tree runs as
+  // checked: dropping anything from it, even an empty list, could widen the result.
+  const kept =
+    outcome.status === "partial"
+      ? where && withoutUnapplied(where)
+      : (where as Where<DraftValue> | undefined);
   return {
     status: outcome.status,
     draft: { ...draft, where: kept },
