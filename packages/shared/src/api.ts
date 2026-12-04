@@ -34,6 +34,10 @@ export type FieldInfo = {
   sortable: boolean;
 };
 
+/**
+ * A table column. A column that shows a field has the field's name as its key, and the name
+ * column comes first.
+ */
 export type ColumnInfo = { key: string; label: string; type: FieldType };
 
 /** A relation a condition can follow to connected records, such as a fund's holdings. */
