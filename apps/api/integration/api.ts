@@ -8,13 +8,14 @@ import type { BoundFilter, Page, RecordsResponse, SearchResponse } from "@app/sh
 import Fastify from "fastify";
 import { api } from "../src/app.ts";
 import { authenticator } from "../src/auth.ts";
-import { createPool } from "../src/db/index.ts";
+import { createPool, raw, sql, withOrg } from "../src/db/index.ts";
 import { fakeModelClient } from "../src/model/fake.ts";
 import { BRIEF_SENTENCES } from "../src/model/recordings.ts";
 import { cursors } from "../src/query/cursor.ts";
 
 const ALDER = "alder";
 const BIRCHWOOD = "birchwood";
+const ALDER_ID = "0c337ce6-e04d-4c56-9974-92230a99c8c3";
 
 const pool = createPool(requireEnv("DATABASE_URL"));
 const app = Fastify();
@@ -22,7 +23,7 @@ await app.register(api, {
   prefix: "/api",
   pool,
   authenticate: authenticator([
-    { key: ALDER, orgId: "0c337ce6-e04d-4c56-9974-92230a99c8c3" },
+    { key: ALDER, orgId: ALDER_ID },
     { key: BIRCHWOOD, orgId: "859fe279-b298-4f14-ba99-7bc4d2c6d280" },
   ]),
   model: fakeModelClient(),
@@ -126,6 +127,29 @@ test("A value Postgres can't compare is a 422 from /api/records, not a 500", asy
   for (const filter of filters)
     statuses.push((await post(ALDER, "/api/records", { filter })).status);
   expect(statuses).toEqual([422, 422, 422, 422, 422]);
+});
+
+test("Paging a sort on a nullable field matches one ordered query, both ways", async () => {
+  for (const direction of ["desc", "asc"] as const) {
+    const filter: BoundFilter = { entity: "fund", sort: [{ field: "net_irr", direction }] };
+    const paged: string[] = [];
+    let cursor: string | null | undefined;
+    do {
+      const { body } = await post<RecordsResponse>(ALDER, "/api/records", { filter, cursor });
+      paged.push(...body.page.rows.map((row) => row.id));
+      cursor = body.page.nextCursor;
+    } while (cursor);
+
+    // Unknown IRRs come last either way, then name and id break ties.
+    const all = await withOrg(pool, ALDER_ID, (db) =>
+      db.query<{ id: string; net_irr: string | null }>(sql`
+        SELECT id, net_irr FROM funds WHERE organization_id = ${db.orgId}
+        ORDER BY net_irr ${raw(direction.toUpperCase())} NULLS LAST, name, id`),
+    );
+    // Enough rows for several pages, with unknowns that span a page boundary.
+    expect(all.filter((row) => row.net_irr === null).length).toBeGreaterThan(50);
+    expect(paged).toEqual(all.map((row) => row.id));
+  }
 });
 
 test("A cursor works only with the organization and filter it was made for", async () => {
