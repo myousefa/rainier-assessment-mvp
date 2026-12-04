@@ -79,7 +79,7 @@ type FieldInput = DistributiveOmit<FieldDef, Defaulted> & Partial<Pick<FieldBase
 
 /** A field entry, filterable and unsorted unless it says otherwise. */
 export function field(input: FieldInput): FieldDef {
-  return { synonyms: [], sortable: false, filterable: true, ...input } as FieldDef;
+  return { synonyms: [], sortable: false, filterable: true, ...input };
 }
 
 /** A column of the target's own table. */

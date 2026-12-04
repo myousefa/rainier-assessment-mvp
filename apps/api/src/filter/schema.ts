@@ -21,7 +21,7 @@ import type {
 import { z } from "zod";
 import { LIMITS } from "./limits.ts";
 
-export const ENTITIES = [
+const ENTITIES = [
   "fund",
   "asset",
   "firm",
