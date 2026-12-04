@@ -33,7 +33,10 @@ const ORGANIZATIONS = [
 
 const env = readEnv(Bun.env);
 // The key is set (checked above), so this is the real client, never the fake.
-const model = onceEach(createModelClient(env, { info() {}, error() {} }));
+// The client's own errors tell a cut-off answer from a timeout. They name a status or an
+// error, never the key. Printed as they happen, they fall under the sentence being checked.
+const modelLog = { info() {}, error: (line: string) => console.log(`   model: ${line}`) };
+const model = onceEach(createModelClient(env, modelLog));
 const pool = createPool(env.DATABASE_URL);
 const app = Fastify();
 await app.register(api, {
