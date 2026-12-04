@@ -39,6 +39,10 @@ Runs a `BoundFilter` directly. The page uses it to:
 
 The filter goes through the same field-list checks as a model draft. The sentence checks are skipped, because there is no sentence. Record ids inside it are re-checked against the caller's organization: an unknown id is a 422.
 
+## Cell values
+
+A row's `values` are keyed by column. Money is `{ "amount": "475000000.00", "currency": "EUR" }`, in the currency it is stored in: a fund's target size in the fund's currency, an asset's cost and value as USD sums ([data-model.md](data-model.md) §5.3). The page shows the currency with every amount. Percents and other exact decimals are strings.
+
 ## Organizations in the page
 
 The organization switcher lists the development keys from the page's own env (see `apps/web/.env.example`). Switching changes the `Authorization` header and reloads. This is for local development only; production would use real sign-in.

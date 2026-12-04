@@ -48,8 +48,14 @@ export type CatalogResponse = { entities: EntityInfo[] };
 
 // ---- Records -----------------------------------------------------------------
 
-/** Exact decimals (money, percent) arrive as strings so no precision is lost. */
-export type CellValue = string | number | boolean | null;
+/** An exact decimal amount and its ISO 4217 currency code. */
+export type Money = { amount: string; currency: string };
+
+/**
+ * Money always arrives as `Money`: amounts in one column can be in different currencies.
+ * Other exact decimals (percent) arrive as strings so no precision is lost.
+ */
+export type CellValue = string | number | boolean | Money | null;
 
 export type RecordRow = { id: string; values: Record<string, CellValue> };
 
