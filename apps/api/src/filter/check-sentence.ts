@@ -7,8 +7,9 @@
 //     cost" → multiple_of_cost < 1) comes from the registry, not the sentence, so it's exempt.
 //   - Names: every mention is written in the sentence, word for word.
 //   - Comparisons: code sets each operator from the known phrase beside its number. A >, ≥,
-//     <, or ≤ with no known phrase there is the user's wording, which asking the model
-//     again can't fix, so it isn't repairable.
+//     <, or ≤ with no known phrase there, or any comparison beside a negated phrase ("not
+//     more than 15%"), is the user's wording, which asking the model again can't fix, so it
+//     isn't repairable.
 
 import type {
   ComparisonOp,
@@ -20,7 +21,7 @@ import type {
   UnappliedRef,
 } from "@app/shared";
 import { entities, type TargetDef } from "../registry/index.ts";
-import { comparisonsAt } from "./comparison-phrases.ts";
+import { readingAt } from "./comparison-phrases.ts";
 import { type CheckError, checkError } from "./errors.ts";
 import { COMPARISON_OPS } from "./schema.ts";
 import { containsPhrase, namesMonth, numbersIn } from "./sentence-text.ts";
@@ -42,34 +43,31 @@ export function checkAgainstSentence(draft: FilterDraft, sentence: string): Sent
 
   /** The operator the sentence states beside the number, or the model's if it states none. */
   const operatorFor = (value: number, op: ComparisonOp, path: string): ComparisonOp => {
-    if (!written(value)) {
-      notWritten(value, path);
+    const readings = new Set(
+      numbers.filter((n) => n.value === value).map((n) => readingAt(sentence, n)),
+    );
+    // A number written without a phrase is left out when another place states one.
+    if (readings.size > 1) readings.delete("none");
+    if (readings.size > 1) {
+      unfixable.push(
+        readings.has("unknown") ? unknownWording(value, path) : comparedTwice(value, path),
+      );
       return op;
     }
-    const stated = new Set(
-      numbers.filter((n) => n.value === value).flatMap((n) => comparisonsAt(sentence, n)),
-    );
-    const [only] = stated;
-    if (stated.size === 1 && only) return only;
-    if (stated.size > 1) {
-      unfixable.push(
-        checkError(
-          "comparison",
-          path,
-          `${value} is compared in more than one way in the sentence.`,
-        ),
-      );
-    } else if (op !== "eq") {
-      unfixable.push(
-        checkError(
-          "comparison",
-          path,
-          `No known comparison wording beside ${value}. Write it as "at least ${value}", ` +
-            `"more than ${value}", "at most ${value}", or "less than ${value}".`,
-        ),
-      );
+    const [reading] = readings;
+    switch (reading) {
+      case undefined:
+        notWritten(value, path);
+        return op;
+      case "unknown":
+        unfixable.push(unknownWording(value, path));
+        return op;
+      case "none":
+        if (op !== "eq") unfixable.push(unknownWording(value, path));
+        return op;
+      default:
+        return reading;
     }
-    return op;
   };
 
   const checkPeriod = (period: Period, path: string) => {
@@ -117,6 +115,23 @@ export function checkAgainstSentence(draft: FilterDraft, sentence: string): Sent
   if (unfixable.length > 0) return { ok: false, repairable: false, errors: unfixable };
   if (repairable.length > 0) return { ok: false, repairable: true, errors: repairable };
   return { ok: true, draft: { ...draft, where } };
+}
+
+function unknownWording(value: number, path: string): CheckError {
+  return checkError(
+    "comparison",
+    path,
+    `No known comparison wording beside ${value}. Write it as "at least ${value}", ` +
+      `"more than ${value}", "at most ${value}", or "less than ${value}".`,
+  );
+}
+
+function comparedTwice(value: number, path: string): CheckError {
+  return checkError(
+    "comparison",
+    path,
+    `${value} is compared in more than one way in the sentence.`,
+  );
 }
 
 /** The condition is exactly a vocabulary entry's meaning, and the sentence uses its phrase. */
