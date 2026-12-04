@@ -1,0 +1,602 @@
+id,organization_id,name,kind,headquarters_city,headquarters_country,founded_year,website
+02c11b64-3a97-4696-8721-28449a655a41,0c337ce6-e04d-4c56-9974-92230a99c8c3,Kestrel Partners,manager,Boston,US,2006,
+58209a31-1aea-441b-a49a-cbc4c111ddc8,0c337ce6-e04d-4c56-9974-92230a99c8c3,Kestrel Capital Partners,manager,London,GB,2010,https://www.kestrelcapitalpartners.example
+a9d45bb9-d259-4bf9-a22f-86aa68286883,0c337ce6-e04d-4c56-9974-92230a99c8c3,Umber Capital,manager,,CA,2004,https://www.umbercapital.example
+65d7cf07-53ca-426b-a7ed-532066f69914,0c337ce6-e04d-4c56-9974-92230a99c8c3,Sterling Partners,manager,New York,US,2005,https://www.sterlingpartners.example
+08ad98f1-5ba1-45ed-9950-5e8ee9d08345,0c337ce6-e04d-4c56-9974-92230a99c8c3,Ember Investment Management,manager,Boston,US,2003,https://www.emberinvestmentmanagemen.example
+c94baf53-a64b-47fd-9918-cf541ca131c8,0c337ce6-e04d-4c56-9974-92230a99c8c3,Vantage Equity,manager,Zurich,CH,2003,https://www.vantageequity.example
+d07498b6-e580-400a-9842-6cba37b69054,0c337ce6-e04d-4c56-9974-92230a99c8c3,Aspen Ventures,manager,Berlin,DE,1998,https://www.aspenventures.example
+5ed211e5-d5dc-4ae1-b253-6cfdfe04b220,0c337ce6-e04d-4c56-9974-92230a99c8c3,Hollow Capital,manager,San Francisco,US,1988,https://www.hollowcapital.example
+2a62789d-d555-4969-9b9c-d9e76fb6c043,0c337ce6-e04d-4c56-9974-92230a99c8c3,Northwind Equity,manager,San Francisco,US,2011,https://www.northwindequity.example
+d745d7cd-b7fa-4e2b-b713-b22aa8cdb377,0c337ce6-e04d-4c56-9974-92230a99c8c3,Bluestem Ventures,manager,New York,US,1998,https://www.bluestemventures.example
+eb6ac4ec-2d32-42f0-b157-e675fc0acbfb,0c337ce6-e04d-4c56-9974-92230a99c8c3,Summit Ventures,manager,San Francisco,US,1976,
+b79617d8-defa-4b93-9581-2552fa3c1915,0c337ce6-e04d-4c56-9974-92230a99c8c3,Indigo Investment Management,manager,São Paulo,BR,1992,https://www.indigoinvestmentmanageme.example
+75591284-a76d-4497-96c6-bc699913ec0c,0c337ce6-e04d-4c56-9974-92230a99c8c3,Foxglove Investment Management,manager,New York,US,2004,https://www.foxgloveinvestmentmanage.example
+eb8b8dde-206b-4ff1-b2fd-1379edc2d0ee,0c337ce6-e04d-4c56-9974-92230a99c8c3,Silverline Investment Management,manager,Zurich,CH,2004,https://www.silverlineinvestmentmana.example
+af5993cb-81a2-4d71-bc3f-4a969eab45bd,0c337ce6-e04d-4c56-9974-92230a99c8c3,Onyx Partners,manager,New York,US,1977,https://www.onyxpartners.example
+9e73af64-59a0-4f81-8d76-c463ecc57c57,0c337ce6-e04d-4c56-9974-92230a99c8c3,Highland Capital,manager,New York,US,1989,https://www.highlandcapital.example
+c5b2bac3-cd7c-49e4-a4ea-5c9a955b1db1,0c337ce6-e04d-4c56-9974-92230a99c8c3,Northwind Investment Management,manager,Zurich,CH,1998,https://www.northwindinvestmentmanag.example
+dd3d29e2-5240-473f-9ff0-0075576f94c3,0c337ce6-e04d-4c56-9974-92230a99c8c3,Northwind Capital,manager,,US,1993,https://www.northwindcapital.example
+1c0ee968-5f68-4026-aed2-0d950717265d,0c337ce6-e04d-4c56-9974-92230a99c8c3,Larkspur Investment Management,manager,San Francisco,US,2020,https://www.larkspurinvestmentmanage.example
+dd657abb-8dc6-4229-b245-8794365b45a9,0c337ce6-e04d-4c56-9974-92230a99c8c3,Basalt Advisors,manager,Berlin,DE,2006,https://www.basaltadvisors.example
+7d3eb8bb-3f20-4538-a85d-0a0e03da6070,0c337ce6-e04d-4c56-9974-92230a99c8c3,Evergreen Investment Management,manager,New York,US,1990,https://www.evergreeninvestmentmanag.example
+5e0f2767-60ec-41df-a9de-bcb395e3c0d6,0c337ce6-e04d-4c56-9974-92230a99c8c3,Yarrow Equity,manager,Berlin,DE,2017,https://www.yarrowequity.example
+a46cffa3-5287-43b4-abc5-45324a633574,0c337ce6-e04d-4c56-9974-92230a99c8c3,Heron Partners,manager,London,GB,1978,https://www.heronpartners.example
+db511c20-69e0-430a-800f-5f0fabc85ac4,0c337ce6-e04d-4c56-9974-92230a99c8c3,Evergreen Ventures,manager,London,GB,2010,https://www.evergreenventures.example
+40394dad-05da-4cf6-b695-8ff0249e5e5b,0c337ce6-e04d-4c56-9974-92230a99c8c3,Stonegate Advisors,manager,London,GB,2007,https://www.stonegateadvisors.example
+716dc223-f0aa-4661-adb5-8398ba14c8a0,0c337ce6-e04d-4c56-9974-92230a99c8c3,Vesper Advisors,manager,New York,US,2018,https://www.vesperadvisors.example
+f9d29173-62da-495d-b5ae-c9d580c727f5,0c337ce6-e04d-4c56-9974-92230a99c8c3,Granite Capital,manager,New York,US,1996,https://www.granitecapital.example
+1d7faecb-faf3-4ba1-a6bf-a9364a4a383b,0c337ce6-e04d-4c56-9974-92230a99c8c3,Driftwood Partners,manager,Singapore,SG,2001,https://www.driftwoodpartners.example
+36316ac2-540c-4705-b59a-1d6e54475ed4,0c337ce6-e04d-4c56-9974-92230a99c8c3,Heron Ventures,manager,San Francisco,US,1988,https://www.heronventures.example
+b0d9bdc1-5f6d-47bf-ab82-72adf59e2032,0c337ce6-e04d-4c56-9974-92230a99c8c3,Cobalt Advisors,manager,Stockholm,SE,2016,https://www.cobaltadvisors.example
+a3f057df-c804-462e-b159-1aa0ca56ba44,0c337ce6-e04d-4c56-9974-92230a99c8c3,Vesper Ventures,manager,New York,US,1992,https://www.vesperventures.example
+30e7d5cb-0f7e-41eb-8446-4a3e61d760e2,0c337ce6-e04d-4c56-9974-92230a99c8c3,Indigo Advisors,manager,Singapore,SG,2015,https://www.indigoadvisors.example
+a012c073-a955-4fb8-a432-32c7b70e33d0,0c337ce6-e04d-4c56-9974-92230a99c8c3,Beacon Investment Management,manager,New York,US,2004,https://www.beaconinvestmentmanageme.example
+0df204f1-d1ba-40d7-bd72-45f724964edb,0c337ce6-e04d-4c56-9974-92230a99c8c3,Lumen Investment Management,manager,Hong Kong,HK,1982,https://www.lumeninvestmentmanagemen.example
+08b318ca-f12a-4b7f-9a10-bccaeab40835,0c337ce6-e04d-4c56-9974-92230a99c8c3,Zephyr Investment Management,manager,Amsterdam,NL,2006,https://www.zephyrinvestmentmanageme.example
+90bc018c-ce1f-462f-a3cb-3f97fc613b69,0c337ce6-e04d-4c56-9974-92230a99c8c3,Evergreen Partners,manager,Boston,US,1988,https://www.evergreenpartners.example
+a2de7b47-31e7-4f04-a4f8-704438fc7035,0c337ce6-e04d-4c56-9974-92230a99c8c3,Cedar Advisors,manager,San Francisco,US,2000,https://www.cedaradvisors.example
+4d54e092-bc6c-4881-b81c-1e8582cbb6cc,0c337ce6-e04d-4c56-9974-92230a99c8c3,Stonegate Capital,manager,Singapore,SG,2006,
+0e659af9-419c-4ffa-ab17-86af268e971f,0c337ce6-e04d-4c56-9974-92230a99c8c3,Redwood Advisors,manager,Toronto,CA,2000,https://www.redwoodadvisors.example
+965c4f71-c4e6-41b3-a319-8d97d841bbe8,0c337ce6-e04d-4c56-9974-92230a99c8c3,Parallax Investment Management,manager,Paris,FR,2003,
+44cceb19-8790-42b9-b626-6ec289ed8973,0c337ce6-e04d-4c56-9974-92230a99c8c3,Cobalt Ventures,manager,Zurich,CH,1990,https://www.cobaltventures.example
+35fa88d3-c5f9-4bc3-8f49-e65691054fd3,0c337ce6-e04d-4c56-9974-92230a99c8c3,Highland Partners,manager,Amsterdam,NL,1992,https://www.highlandpartners.example
+8a54d2a5-a9c4-47de-939f-b57cbfcbd128,0c337ce6-e04d-4c56-9974-92230a99c8c3,Zephyr Partners,manager,Paris,FR,1983,https://www.zephyrpartners.example
+8dd8de8d-6616-4ffe-bfbf-268d486b2407,0c337ce6-e04d-4c56-9974-92230a99c8c3,Redwood Ventures,manager,Paris,FR,2017,https://www.redwoodventures.example
+788a10f1-78e1-4d8d-b1bd-8886c29eb743,0c337ce6-e04d-4c56-9974-92230a99c8c3,Copper Advisors,manager,San Francisco,US,1980,https://www.copperadvisors.example
+2f561fcd-6e0f-475f-8d4d-fc7a9f4823e0,0c337ce6-e04d-4c56-9974-92230a99c8c3,Sterling Advisors,manager,New York,US,2020,https://www.sterlingadvisors.example
+ccbd8acd-0cac-40e2-b550-962ba4252987,0c337ce6-e04d-4c56-9974-92230a99c8c3,Meridian Investment Management,manager,Hong Kong,HK,1998,https://www.meridianinvestmentmanage.example
+5e5e5208-bffd-4250-a510-efc1775b1bae,0c337ce6-e04d-4c56-9974-92230a99c8c3,Fjord Partners,manager,Austin,US,2004,https://www.fjordpartners.example
+7c81c5b6-d595-4fe2-ba28-f78dc4b34f78,0c337ce6-e04d-4c56-9974-92230a99c8c3,Gable Equity,manager,London,GB,2009,https://www.gableequity.example
+1f0e6111-83f1-4268-acf3-02f60e25b5b6,0c337ce6-e04d-4c56-9974-92230a99c8c3,Ridgeline Capital,manager,Amsterdam,NL,1989,https://www.ridgelinecapital.example
+ac26cca7-d8dd-4fbe-9d9c-b77680322a2b,0c337ce6-e04d-4c56-9974-92230a99c8c3,Beacon Ventures,manager,Amsterdam,NL,2003,https://www.beaconventures.example
+ac66d2c7-e09d-4708-b8ca-37973783828c,0c337ce6-e04d-4c56-9974-92230a99c8c3,Lattice Advisors,manager,San Francisco,US,1996,https://www.latticeadvisors.example
+f83f8e2f-9729-479b-a2da-8b632c6c3f0a,0c337ce6-e04d-4c56-9974-92230a99c8c3,Stonegate Investment Management,manager,Austin,US,1975,https://www.stonegateinvestmentmanag.example
+930721a4-fdd5-4d60-8f71-601bf6416115,0c337ce6-e04d-4c56-9974-92230a99c8c3,Cedar Capital,manager,Stockholm,SE,1997,https://www.cedarcapital.example
+13fe281d-2238-48ba-bf07-f896847d6db6,0c337ce6-e04d-4c56-9974-92230a99c8c3,Onyx Equity,manager,Chicago,US,2019,https://www.onyxequity.example
+ac18d094-c0a4-4710-a751-bc146a545337,0c337ce6-e04d-4c56-9974-92230a99c8c3,Crescent Equity,manager,New York,US,1984,https://www.crescentequity.example
+a3d6f0af-ed96-400d-bc62-4c9ca4f7ed42,0c337ce6-e04d-4c56-9974-92230a99c8c3,Crescent Partners,manager,Austin,US,1984,
+2ad90405-0349-4423-bc47-af17f51e994d,0c337ce6-e04d-4c56-9974-92230a99c8c3,Cobalt Investment Management,manager,New York,US,1998,https://www.cobaltinvestmentmanageme.example
+e91158f1-6b66-4e38-9eb4-aea8fc02ff66,0c337ce6-e04d-4c56-9974-92230a99c8c3,Cedar Equity,manager,Boston,US,2022,https://www.cedarequity.example
+e9479dd6-5b4b-421a-8be5-a75f612c9e65,0c337ce6-e04d-4c56-9974-92230a99c8c3,Riverbend Ventures,manager,Paris,FR,2015,https://www.riverbendventures.example
+a5bddf2c-ad24-42de-993d-bc84cf9271d2,0c337ce6-e04d-4c56-9974-92230a99c8c3,Sterling Capital,manager,Zurich,CH,1987,https://www.sterlingcapital.example
+b391c141-3cfb-477f-8069-feba913e8201,0c337ce6-e04d-4c56-9974-92230a99c8c3,Tundra Capital,manager,London,GB,1998,https://www.tundracapital.example
+1704bb3e-b5f5-4da9-865c-2998d1d0eaa4,0c337ce6-e04d-4c56-9974-92230a99c8c3,Summit Investment Management,manager,New York,US,1981,https://www.summitinvestmentmanageme.example
+d233ed74-9430-4fec-8025-b493f4bdb853,0c337ce6-e04d-4c56-9974-92230a99c8c3,Parallax Ventures,manager,Stockholm,SE,1994,https://www.parallaxventures.example
+7a0a2f0d-45c5-4665-b818-c2a5250220fd,0c337ce6-e04d-4c56-9974-92230a99c8c3,Prairie Equity,manager,Singapore,SG,1993,https://www.prairieequity.example
+7ca7fecd-2549-4a41-90af-0374b66ef541,0c337ce6-e04d-4c56-9974-92230a99c8c3,Hollow Advisors,manager,New York,US,1995,https://www.hollowadvisors.example
+3c1c3ce9-9235-41ca-8d52-8697ce9b9d92,0c337ce6-e04d-4c56-9974-92230a99c8c3,Foxglove Advisors,manager,Stockholm,SE,1981,https://www.foxgloveadvisors.example
+2df2b049-4422-4112-afde-fadd0a7dc523,0c337ce6-e04d-4c56-9974-92230a99c8c3,Foxglove Partners,manager,Amsterdam,NL,2001,https://www.foxglovepartners.example
+d66e9f7d-44cc-430e-83f0-85c32b09cac4,0c337ce6-e04d-4c56-9974-92230a99c8c3,Wren Ventures,manager,,US,2010,
+cdda7fd3-0e88-4de2-9748-ef4b885d6a4c,0c337ce6-e04d-4c56-9974-92230a99c8c3,Alpine Advisors,manager,Stockholm,SE,1978,https://www.alpineadvisors.example
+04059dcc-b607-4c06-847d-e7a21df8a63b,0c337ce6-e04d-4c56-9974-92230a99c8c3,Solstice Advisors,manager,Austin,US,2002,https://www.solsticeadvisors.example
+ae4b7eee-7d06-4e96-92e9-18cb55ecb7d2,0c337ce6-e04d-4c56-9974-92230a99c8c3,Mosaic Capital,manager,Paris,FR,2016,https://www.mosaiccapital.example
+c3edb237-209a-4a60-bcb9-17ee837e138b,0c337ce6-e04d-4c56-9974-92230a99c8c3,Glacier Ventures,manager,New York,US,1984,https://www.glacierventures.example
+d45e9888-d161-4a11-94ba-79a7de1dd2ef,0c337ce6-e04d-4c56-9974-92230a99c8c3,Redwood Capital,manager,New York,US,2006,https://www.redwoodcapital.example
+18142477-11b4-4d36-a964-055ead75c30b,0c337ce6-e04d-4c56-9974-92230a99c8c3,Calder Advisors,manager,Chicago,US,2001,https://www.calderadvisors.example
+a3548b78-92da-4ed2-9104-663532d0370e,0c337ce6-e04d-4c56-9974-92230a99c8c3,Indigo Ventures,manager,Toronto,CA,2022,https://www.indigoventures.example
+e4350889-391a-40a2-b6de-dbfc2ea9bf1a,0c337ce6-e04d-4c56-9974-92230a99c8c3,Kinetic Advisors,manager,San Francisco,US,2012,https://www.kineticadvisors.example
+bebc0c15-9eba-474b-84b0-8450bd8aa0c3,0c337ce6-e04d-4c56-9974-92230a99c8c3,Alpine Investment Management,manager,Berlin,DE,2010,https://www.alpineinvestmentmanageme.example
+b26dcbb9-5ff1-40bb-871c-0778eb2ea425,0c337ce6-e04d-4c56-9974-92230a99c8c3,Vesper Partners,manager,New York,US,2017,https://www.vesperpartners.example
+8f893a9a-b2f7-4322-aa7e-f70bbfcaf0a0,0c337ce6-e04d-4c56-9974-92230a99c8c3,Ridgeline Advisors,manager,London,GB,1981,https://www.ridgelineadvisors.example
+ea88519c-84d5-4358-8fd4-64113f44e0ae,0c337ce6-e04d-4c56-9974-92230a99c8c3,Stonegate Partners,manager,Toronto,CA,2010,https://www.stonegatepartners.example
+a59ca969-996f-4cf5-9ef8-aa0a371b14a8,0c337ce6-e04d-4c56-9974-92230a99c8c3,Fjord Advisors,manager,Paris,FR,1999,https://www.fjordadvisors.example
+ae6ddd52-881f-4eb6-8b20-1521d0dda956,0c337ce6-e04d-4c56-9974-92230a99c8c3,Prairie Advisors,manager,Boston,US,1995,https://www.prairieadvisors.example
+4ca0455b-de57-428a-ab06-4306b5944a5c,0c337ce6-e04d-4c56-9974-92230a99c8c3,Hollow Partners,manager,San Francisco,US,1978,
+ea50eb23-215a-4fe4-acb5-02a27a51b228,0c337ce6-e04d-4c56-9974-92230a99c8c3,Cedar Partners,manager,New York,US,2004,https://www.cedarpartners.example
+66d36999-0d35-43b5-8897-d012d7679232,0c337ce6-e04d-4c56-9974-92230a99c8c3,Bramble Ventures,manager,New York,US,1978,https://www.brambleventures.example
+65c0763d-94e7-4536-953e-9cd884e125c2,0c337ce6-e04d-4c56-9974-92230a99c8c3,Willow Advisors,manager,Boston,US,2019,https://www.willowadvisors.example
+f94295bf-0b6a-4d1f-9182-7fcd2a19843e,0c337ce6-e04d-4c56-9974-92230a99c8c3,Thistle Capital,manager,Amsterdam,NL,2005,https://www.thistlecapital.example
+8a0c247f-b49a-495c-aeb1-ab95f008c83d,0c337ce6-e04d-4c56-9974-92230a99c8c3,Northwind Partners,manager,,FR,1983,https://www.northwindpartners.example
+3445ea89-0075-4a3a-ac1f-76ee19826d4f,0c337ce6-e04d-4c56-9974-92230a99c8c3,Sterling Ventures,manager,Paris,FR,1987,https://www.sterlingventures.example
+0c7b1816-eaad-4e88-8a93-b209e094c55e,0c337ce6-e04d-4c56-9974-92230a99c8c3,Tidewater Advisors,manager,San Francisco,US,2009,https://www.tidewateradvisors.example
+044d4494-9617-45d5-ab0b-22db40f50b40,0c337ce6-e04d-4c56-9974-92230a99c8c3,Heron Capital,manager,Zurich,CH,1995,https://www.heroncapital.example
+84713ffa-7181-4309-9727-fe60dcef023d,0c337ce6-e04d-4c56-9974-92230a99c8c3,Marlow Investment Management,manager,Chicago,US,2014,https://www.marlowinvestmentmanageme.example
+bc614592-4acb-4b7c-a3f4-ae769ddb06cc,0c337ce6-e04d-4c56-9974-92230a99c8c3,Elmstead Ventures,manager,Boston,US,2003,https://www.elmsteadventures.example
+09e1b1d3-0a86-4fae-ae5c-390b1d54a5bd,0c337ce6-e04d-4c56-9974-92230a99c8c3,Willow Partners,manager,Amsterdam,NL,1988,
+3aad2e9a-952f-47c7-921d-4ff18d495da2,0c337ce6-e04d-4c56-9974-92230a99c8c3,Pinecrest Partners,manager,Chicago,US,1977,https://www.pinecrestpartners.example
+3cd127a6-b56e-4808-8b3d-f7a6f3b8bc25,0c337ce6-e04d-4c56-9974-92230a99c8c3,Tidewater Ventures,manager,New York,US,2001,https://www.tidewaterventures.example
+ccc8d6fe-b443-4ee4-91b3-2cd7cb2647dd,0c337ce6-e04d-4c56-9974-92230a99c8c3,Driftwood Ventures,manager,Stockholm,SE,1977,https://www.driftwoodventures.example
+0ff23899-a4d4-4f59-879a-ad5d97d1c1ad,0c337ce6-e04d-4c56-9974-92230a99c8c3,Summit Advisors,manager,Toronto,CA,2014,https://www.summitadvisors.example
+10bdb13b-86ff-452e-9863-7ce850aeab18,0c337ce6-e04d-4c56-9974-92230a99c8c3,Lattice Capital,manager,Chicago,US,1987,https://www.latticecapital.example
+5f5cc611-6338-47c5-af62-8ea5254a7cdd,0c337ce6-e04d-4c56-9974-92230a99c8c3,Juniper Equity,manager,Chicago,US,2022,https://www.juniperequity.example
+70fad77b-bb17-4f6b-ac17-9c3a9e83b718,0c337ce6-e04d-4c56-9974-92230a99c8c3,Cedar Ventures,manager,London,GB,2010,https://www.cedarventures.example
+50298179-a01a-468e-b614-27b58a9644ff,0c337ce6-e04d-4c56-9974-92230a99c8c3,Bluestem Partners,manager,Berlin,DE,1979,
+2af8dd37-44f1-41f9-8225-3c40423d7641,0c337ce6-e04d-4c56-9974-92230a99c8c3,Delta Partners,manager,Singapore,SG,1999,https://www.deltapartners.example
+a230c051-f447-4876-bd7d-ccba48cfdf69,0c337ce6-e04d-4c56-9974-92230a99c8c3,Bramble Investment Management,manager,New York,US,2013,https://www.brambleinvestmentmanagem.example
+c0b41178-c4c8-4b6d-82d1-2a0204c54600,0c337ce6-e04d-4c56-9974-92230a99c8c3,Sable Capital,manager,San Francisco,US,1998,https://www.sablecapital.example
+7f1abd0c-9a30-4af9-a879-9c1f4aa1102e,0c337ce6-e04d-4c56-9974-92230a99c8c3,Copper Capital,manager,Berlin,DE,2007,https://www.coppercapital.example
+e491f3f8-d907-4f78-a953-190168bf17a4,0c337ce6-e04d-4c56-9974-92230a99c8c3,Silverline Advisors,manager,Austin,US,1987,https://www.silverlineadvisors.example
+b6633fe5-42e3-4ebd-8f66-04229ff1baa5,0c337ce6-e04d-4c56-9974-92230a99c8c3,Granite Investment Management,manager,New York,US,2010,
+cb96a7cb-0073-43ce-be19-b6135dc89183,0c337ce6-e04d-4c56-9974-92230a99c8c3,Vantage Advisors,manager,Hong Kong,HK,2013,https://www.vantageadvisors.example
+c6be61c4-fe0a-4e9b-acf0-2ebac6bb3d92,0c337ce6-e04d-4c56-9974-92230a99c8c3,Quarry Advisors,manager,New York,US,1980,https://www.quarryadvisors.example
+ea55cf22-82dc-44da-b20e-abffae7d6daa,0c337ce6-e04d-4c56-9974-92230a99c8c3,Vantage Partners,manager,New York,US,1991,https://www.vantagepartners.example
+4d699272-def8-4540-ad2b-81a9c829f696,0c337ce6-e04d-4c56-9974-92230a99c8c3,Sterling Equity,manager,Stockholm,SE,1986,https://www.sterlingequity.example
+243d25b8-75ea-419c-b69a-27fb106365e5,0c337ce6-e04d-4c56-9974-92230a99c8c3,Silverline Partners,manager,Stockholm,SE,2015,https://www.silverlinepartners.example
+6e3d6942-169e-4673-9bee-0a57f22e1106,0c337ce6-e04d-4c56-9974-92230a99c8c3,Lattice Ventures,manager,San Francisco,US,2010,https://www.latticeventures.example
+037c275d-6084-47f4-95e1-3fb775552b5c,0c337ce6-e04d-4c56-9974-92230a99c8c3,Glacier Investment Management,manager,Hong Kong,HK,2020,https://www.glacierinvestmentmanagem.example
+edb77acd-16bb-4781-b100-aa0310919f72,0c337ce6-e04d-4c56-9974-92230a99c8c3,Redwood Investment Management,manager,Toronto,CA,2001,https://www.redwoodinvestmentmanagem.example
+0cf62930-82e9-48a6-9e08-099d98aeeecd,0c337ce6-e04d-4c56-9974-92230a99c8c3,Meridian Equity,manager,New York,US,1991,https://www.meridianequity.example
+71c8917f-82d7-4ee2-b530-b3e83684aafe,0c337ce6-e04d-4c56-9974-92230a99c8c3,Kinetic Investment Management,manager,Chicago,US,1977,https://www.kineticinvestmentmanagem.example
+4983bf8e-89d8-43f6-944f-6de6a3a73c51,0c337ce6-e04d-4c56-9974-92230a99c8c3,Zephyr Advisors,manager,,US,2011,https://www.zephyradvisors.example
+8261fcaa-747b-481b-8685-59b178690909,0c337ce6-e04d-4c56-9974-92230a99c8c3,Granite Ventures,manager,New York,US,1981,https://www.graniteventures.example
+c8fa2212-068f-461a-aff0-8585cf63acdf,0c337ce6-e04d-4c56-9974-92230a99c8c3,Pinecrest Investment Management,manager,Toronto,CA,1988,https://www.pinecrestinvestmentmanag.example
+029e6dbe-b3b3-4bf8-be3d-c53c3df5e792,0c337ce6-e04d-4c56-9974-92230a99c8c3,Alpine Partners,manager,London,GB,1993,https://www.alpinepartners.example
+53f8e209-1b90-4b9a-9310-64e1b5a2c266,0c337ce6-e04d-4c56-9974-92230a99c8c3,Solstice Capital,manager,New York,US,1999,https://www.solsticecapital.example
+2624884c-08e6-4413-804c-37134a7fede4,0c337ce6-e04d-4c56-9974-92230a99c8c3,Umber Equity,manager,Zurich,CH,2002,
+c2529bad-6fec-4d5a-8325-6aa8418c8222,0c337ce6-e04d-4c56-9974-92230a99c8c3,Ember Equity,manager,New York,US,2010,https://www.emberequity.example
+21e97249-a628-4ec5-aff7-92493803250e,0c337ce6-e04d-4c56-9974-92230a99c8c3,Lumen Ventures,manager,Toronto,CA,1981,https://www.lumenventures.example
+ee3e9719-0f91-4a1e-9b0f-6baa3715387c,0c337ce6-e04d-4c56-9974-92230a99c8c3,Kinetic Partners,manager,San Francisco,US,1986,https://www.kineticpartners.example
+f1c78172-43bb-477d-bc15-09167d86363e,0c337ce6-e04d-4c56-9974-92230a99c8c3,Oakridge Capital,manager,New York,US,2006,https://www.oakridgecapital.example
+e2266e5b-85db-4981-8da3-150cea5633fd,0c337ce6-e04d-4c56-9974-92230a99c8c3,Mosaic Equity,manager,London,GB,1995,https://www.mosaicequity.example
+c5835551-d053-460c-8761-ca45f226ab53,0c337ce6-e04d-4c56-9974-92230a99c8c3,Meridian Ventures,manager,Austin,US,1980,https://www.meridianventures.example
+939d7fe5-4921-418e-9184-6ffcfb9e1197,0c337ce6-e04d-4c56-9974-92230a99c8c3,Nimbus Ventures,manager,New York,US,2014,https://www.nimbusventures.example
+cf7bd755-46c8-45a1-aa3d-e2c2863e43ea,0c337ce6-e04d-4c56-9974-92230a99c8c3,Sable Advisors,manager,Amsterdam,NL,1987,https://www.sableadvisors.example
+9e4fa21d-f112-4520-914b-1510a057859e,0c337ce6-e04d-4c56-9974-92230a99c8c3,Basalt Ventures,manager,Toronto,CA,1995,https://www.basaltventures.example
+c7ab617e-13a9-46fc-a9e0-a3ca1738e6a2,0c337ce6-e04d-4c56-9974-92230a99c8c3,Aspen Capital,manager,London,GB,2007,https://www.aspencapital.example
+2358c37b-d36d-4456-b9c7-943d2ed9020d,0c337ce6-e04d-4c56-9974-92230a99c8c3,Elmstead Equity,manager,Paris,FR,2004,https://www.elmsteadequity.example
+97067e19-566e-4fcb-a504-092cf1e3f92c,0c337ce6-e04d-4c56-9974-92230a99c8c3,Ironwood Ventures,manager,Berlin,DE,2018,https://www.ironwoodventures.example
+d5a8e6ff-332d-44e0-9070-1d0f4b7e4459,0c337ce6-e04d-4c56-9974-92230a99c8c3,Wren Advisors,manager,Chicago,US,1989,https://www.wrenadvisors.example
+078d0c54-e16f-432f-86d2-9117eb087652,0c337ce6-e04d-4c56-9974-92230a99c8c3,Brightwater Partners,manager,Amsterdam,NL,2011,https://www.brightwaterpartners.example
+f67e6001-765b-4ffa-93ed-d5ef68e3c530,0c337ce6-e04d-4c56-9974-92230a99c8c3,Juniper Advisors,manager,Stockholm,SE,1982,https://www.juniperadvisors.example
+7772d2fa-f3f4-46d8-8db0-4da9c2908df5,0c337ce6-e04d-4c56-9974-92230a99c8c3,Juniper Investment Management,manager,Chicago,US,1975,https://www.juniperinvestmentmanagem.example
+a1ea6275-adb2-440b-8943-3db1fd06807a,0c337ce6-e04d-4c56-9974-92230a99c8c3,Prairie Capital,manager,Berlin,DE,2019,https://www.prairiecapital.example
+03ea161c-fae8-4e1a-99b9-9953c6d8dd52,0c337ce6-e04d-4c56-9974-92230a99c8c3,Copper Investment Management,manager,San Francisco,US,2016,https://www.copperinvestmentmanageme.example
+ef99cef4-83e1-4bca-873f-5afcc52f1422,0c337ce6-e04d-4c56-9974-92230a99c8c3,Riverbend Partners,manager,San Francisco,US,2005,https://www.riverbendpartners.example
+23fa3ff1-ab11-485a-bee8-7b29123fc52f,0c337ce6-e04d-4c56-9974-92230a99c8c3,Oakridge Partners,manager,Paris,FR,1998,https://www.oakridgepartners.example
+76fb28f3-5335-41a8-9209-f73b4a573440,0c337ce6-e04d-4c56-9974-92230a99c8c3,Vantage Investment Management,manager,San Francisco,US,2009,https://www.vantageinvestmentmanagem.example
+d90af8a5-4703-431a-b222-0adb0eb92046,0c337ce6-e04d-4c56-9974-92230a99c8c3,Larkspur Ventures,manager,New York,US,2013,https://www.larkspurventures.example
+33e9f889-98cf-4037-af0d-923fa150efc7,0c337ce6-e04d-4c56-9974-92230a99c8c3,Glacier Advisors,manager,San Francisco,US,1990,https://www.glacieradvisors.example
+ff8fbc83-fecf-4ab2-a1d6-a4ae896c76b4,0c337ce6-e04d-4c56-9974-92230a99c8c3,Parallax Advisors,manager,New York,US,2018,https://www.parallaxadvisors.example
+343ecd01-57bf-490e-aceb-7491fdb7f29d,0c337ce6-e04d-4c56-9974-92230a99c8c3,Ironwood Capital,manager,Toronto,CA,2015,https://www.ironwoodcapital.example
+cc5d1d1b-c7cc-4053-bdd8-2e1070c31f8b,0c337ce6-e04d-4c56-9974-92230a99c8c3,Zephyr Ventures,manager,Chicago,US,2019,https://www.zephyrventures.example
+328b6204-301a-42af-bc04-6363791761eb,0c337ce6-e04d-4c56-9974-92230a99c8c3,Ironwood Advisors,manager,San Francisco,US,1990,https://www.ironwoodadvisors.example
+e232f4e6-7ac5-49d4-93e4-9ab7d15e184e,0c337ce6-e04d-4c56-9974-92230a99c8c3,Brightwater Ventures,manager,Amsterdam,NL,2011,https://www.brightwaterventures.example
+b2446e26-4602-43f6-a308-96c8bb883ac6,0c337ce6-e04d-4c56-9974-92230a99c8c3,Gable Capital,manager,London,GB,2002,https://www.gablecapital.example
+24e60b76-a261-44c5-aa1a-26c750aa19ef,0c337ce6-e04d-4c56-9974-92230a99c8c3,Granite Partners,manager,Chicago,US,2021,https://www.granitepartners.example
+ee65b7e9-538f-409c-ab07-c0c00ef7a038,0c337ce6-e04d-4c56-9974-92230a99c8c3,Bramble Equity,manager,São Paulo,BR,2010,https://www.brambleequity.example
+da9e69a8-5e22-432d-a28e-8497b4f37275,0c337ce6-e04d-4c56-9974-92230a99c8c3,Riverbend Equity,manager,San Francisco,US,1981,https://www.riverbendequity.example
+8917b2c6-8185-40cb-9b76-2051ac459649,0c337ce6-e04d-4c56-9974-92230a99c8c3,Hollow Equity,manager,Zurich,CH,2021,https://www.hollowequity.example
+27290c87-d232-45a4-a052-4f7b6f97eec4,0c337ce6-e04d-4c56-9974-92230a99c8c3,Summit Equity,manager,Hong Kong,HK,1993,https://www.summitequity.example
+fcec736c-7571-4476-a050-3c959bfd3c67,0c337ce6-e04d-4c56-9974-92230a99c8c3,Delta Ventures,manager,Stockholm,SE,1980,https://www.deltaventures.example
+d67e1c98-c76e-4f51-958c-03dd8b49bdbb,0c337ce6-e04d-4c56-9974-92230a99c8c3,Basalt Equity,manager,Amsterdam,NL,2021,https://www.basaltequity.example
+3ce5f824-c350-4ebc-a2d6-0bfc4dafb12c,0c337ce6-e04d-4c56-9974-92230a99c8c3,Marlow Partners,manager,San Francisco,US,1991,https://www.marlowpartners.example
+9c8f3ac1-6b32-4eee-a135-d28e7f202beb,0c337ce6-e04d-4c56-9974-92230a99c8c3,Driftwood Equity,manager,San Francisco,US,2020,
+611899ef-bc07-463a-8f21-c28ffc648144,0c337ce6-e04d-4c56-9974-92230a99c8c3,Solstice Ventures,manager,New York,US,2002,https://www.solsticeventures.example
+b3734adf-b929-423b-a0bf-3a6f48eb94a8,0c337ce6-e04d-4c56-9974-92230a99c8c3,Driftwood Advisors,manager,Stockholm,SE,2016,https://www.driftwoodadvisors.example
+731bf712-226e-433d-8cb3-960c008a2748,0c337ce6-e04d-4c56-9974-92230a99c8c3,Beacon Capital,manager,Stockholm,SE,1997,https://www.beaconcapital.example
+73828c50-b6ab-4ab8-99e7-bdf3503393ad,0c337ce6-e04d-4c56-9974-92230a99c8c3,Oakridge Equity,manager,New York,US,1980,https://www.oakridgeequity.example
+71249a73-ebe2-4e0e-983d-b8b55f7b9c57,0c337ce6-e04d-4c56-9974-92230a99c8c3,Arbor Investment Management,manager,Boston,US,2015,https://www.arborinvestmentmanagemen.example
+976145ae-a05e-4616-aac1-7e92d68e09d9,0c337ce6-e04d-4c56-9974-92230a99c8c3,Beacon Equity,manager,Chicago,US,1994,https://www.beaconequity.example
+40fabe79-a4b8-4439-aa69-082b709ba9f7,0c337ce6-e04d-4c56-9974-92230a99c8c3,Arbor Ventures,manager,New York,US,1998,https://www.arborventures.example
+089357a5-9d5a-4f83-a2d7-1e0f5014b6ac,0c337ce6-e04d-4c56-9974-92230a99c8c3,Westbrook Ventures,manager,Paris,FR,2002,https://www.westbrookventures.example
+71047706-4e20-4a3f-b3d0-e04d7baca056,0c337ce6-e04d-4c56-9974-92230a99c8c3,Redwood Equity,manager,New York,US,1994,
+4d33c251-d6d2-4604-ad77-8381dec92209,0c337ce6-e04d-4c56-9974-92230a99c8c3,Thistle Equity,manager,San Francisco,US,2019,https://www.thistleequity.example
+e031dc86-4fe0-4a25-86ea-47653ba8bc4e,0c337ce6-e04d-4c56-9974-92230a99c8c3,Bluestem Capital,manager,London,GB,1983,https://www.bluestemcapital.example
+68366134-1c7d-43d3-b84d-057fff4337b6,0c337ce6-e04d-4c56-9974-92230a99c8c3,Gable Ventures,manager,Berlin,DE,2009,https://www.gableventures.example
+c53a5625-3aa1-4a6a-a63b-6926bd5b2c63,0c337ce6-e04d-4c56-9974-92230a99c8c3,Meridian Capital,manager,New York,US,2008,https://www.meridiancapital.example
+d56b979d-5be5-4085-bf30-40afdbcb8054,0c337ce6-e04d-4c56-9974-92230a99c8c3,Summit Capital,manager,San Francisco,US,2007,
+069e2760-0f64-4944-a4ec-dc67e0d61b32,0c337ce6-e04d-4c56-9974-92230a99c8c3,Ember Capital,manager,Paris,FR,1983,https://www.embercapital.example
+89bff438-ed59-43f4-80bd-ba4bb0c0a6cf,0c337ce6-e04d-4c56-9974-92230a99c8c3,Nimbus Investment Management,manager,Amsterdam,NL,2000,https://www.nimbusinvestmentmanageme.example
+8745583d-9a35-42ab-bded-4f531f737353,0c337ce6-e04d-4c56-9974-92230a99c8c3,Oakridge Advisors,manager,Paris,FR,2009,https://www.oakridgeadvisors.example
+6bc37722-b07a-4f06-9c9c-d6d488d2952e,0c337ce6-e04d-4c56-9974-92230a99c8c3,Bramble Advisors,manager,Boston,US,1992,https://www.brambleadvisors.example
+53e7c0e4-0a4f-4462-944b-663db4f415c7,0c337ce6-e04d-4c56-9974-92230a99c8c3,Crescent Capital,manager,San Francisco,US,2016,https://www.crescentcapital.example
+c04d431f-1b56-4dd3-a442-c9997b57f78d,0c337ce6-e04d-4c56-9974-92230a99c8c3,Mosaic Ventures,manager,Berlin,DE,1985,https://www.mosaicventures.example
+bee60b41-d573-4f5c-abb3-bfa107602705,0c337ce6-e04d-4c56-9974-92230a99c8c3,Yarrow Investment Management,manager,San Francisco,US,1980,https://www.yarrowinvestmentmanageme.example
+15c263cb-e119-4f27-b3c9-2223bb6570e5,0c337ce6-e04d-4c56-9974-92230a99c8c3,Elmstead Partners,manager,New York,US,1992,https://www.elmsteadpartners.example
+07dd1b4d-ce63-4ff5-be5d-6e7748cc9d40,0c337ce6-e04d-4c56-9974-92230a99c8c3,Fjord Equity,manager,Berlin,DE,2022,https://www.fjordequity.example
+31cdb8b8-8a83-45c3-a667-7f97496ea51b,0c337ce6-e04d-4c56-9974-92230a99c8c3,Indigo Partners,manager,London,GB,2010,https://www.indigopartners.example
+8341af02-d993-4b76-9b4e-91387c4cd83e,0c337ce6-e04d-4c56-9974-92230a99c8c3,Calder Ventures,manager,Chicago,US,2013,https://www.calderventures.example
+2a3f32e0-1277-4bab-b312-f34f6bdbeb32,0c337ce6-e04d-4c56-9974-92230a99c8c3,Calder Capital,manager,Singapore,SG,2018,https://www.caldercapital.example
+b78c9a49-f2e2-4cb4-8a7c-e4cc575d1106,0c337ce6-e04d-4c56-9974-92230a99c8c3,Riverbend Advisors,manager,São Paulo,BR,1983,https://www.riverbendadvisors.example
+c1a87899-2aa1-4bc0-90e8-7a82a9372f73,0c337ce6-e04d-4c56-9974-92230a99c8c3,Fjord Ventures,manager,Singapore,SG,2012,https://www.fjordventures.example
+1998ad09-b875-4931-9d78-c53b7a7a41f9,0c337ce6-e04d-4c56-9974-92230a99c8c3,Oakridge Investment Management,manager,Berlin,DE,1996,https://www.oakridgeinvestmentmanage.example
+72997dc6-af27-4402-b5d8-0f2e9e8c1898,0c337ce6-e04d-4c56-9974-92230a99c8c3,Solstice Equity,manager,London,GB,1988,https://www.solsticeequity.example
+d6e23df8-1499-455d-bbc8-49bba2ef133a,0c337ce6-e04d-4c56-9974-92230a99c8c3,Mosaic Partners,manager,Paris,FR,1997,https://www.mosaicpartners.example
+2a8a989e-4101-431b-919b-0b344f1ff338,0c337ce6-e04d-4c56-9974-92230a99c8c3,Wren Investment Management,manager,San Francisco,US,2015,https://www.wreninvestmentmanagement.example
+cdcb4921-c045-41b3-b31f-cc987c003002,0c337ce6-e04d-4c56-9974-92230a99c8c3,Mosaic Investment Management,manager,Chicago,US,1997,https://www.mosaicinvestmentmanageme.example
+51714927-7a0c-4cd8-8f1a-57c2617f8895,0c337ce6-e04d-4c56-9974-92230a99c8c3,Tundra Equity,manager,London,GB,2003,https://www.tundraequity.example
+e3097fec-0755-4ed1-8dca-3d01d708bb70,0c337ce6-e04d-4c56-9974-92230a99c8c3,Sable Investment Management,manager,Toronto,CA,1994,https://www.sableinvestmentmanagemen.example
+e3aaf208-b45a-4597-ad5c-d2c4ba3a7668,0c337ce6-e04d-4c56-9974-92230a99c8c3,Highland Investment Management,manager,New York,US,1987,https://www.highlandinvestmentmanage.example
+97ce0207-56e0-46cd-8d02-3f3bf5c6c450,0c337ce6-e04d-4c56-9974-92230a99c8c3,Silverline Equity,manager,Boston,US,2002,https://www.silverlineequity.example
+72639081-0a52-47d5-bd0d-75c42bf6684a,0c337ce6-e04d-4c56-9974-92230a99c8c3,Onyx Ventures,manager,Toronto,CA,1978,https://www.onyxventures.example
+bb3f0f8c-94a7-4b16-919d-610d1235e6a1,0c337ce6-e04d-4c56-9974-92230a99c8c3,Pinecrest Capital,manager,Chicago,US,2012,https://www.pinecrestcapital.example
+43cea3e6-5e4f-4cd6-8ace-ba85933a2e8a,0c337ce6-e04d-4c56-9974-92230a99c8c3,Umber Investment Management,manager,New York,US,2022,https://www.umberinvestmentmanagemen.example
+8399fab4-ff0d-402a-b1d0-98f37049ce9f,0c337ce6-e04d-4c56-9974-92230a99c8c3,Northwind Ventures,manager,San Francisco,US,1976,https://www.northwindventures.example
+be518978-e877-4778-9e58-44ba14602524,0c337ce6-e04d-4c56-9974-92230a99c8c3,Indigo Capital,manager,Boston,US,2011,https://www.indigocapital.example
+2126a679-56ea-4c87-a910-efa83fef198b,0c337ce6-e04d-4c56-9974-92230a99c8c3,Granite Advisors,manager,New York,US,1975,https://www.graniteadvisors.example
+f2a11416-9467-4e8b-987c-953e5833b2f3,0c337ce6-e04d-4c56-9974-92230a99c8c3,Marlow Advisors,manager,San Francisco,US,1996,https://www.marlowadvisors.example
+c5624fc0-47ae-4914-a13b-0ab064ee9afd,0c337ce6-e04d-4c56-9974-92230a99c8c3,Gable Partners,manager,London,GB,1991,https://www.gablepartners.example
+9012fc52-91b8-4916-8d02-3e8985cfefb5,0c337ce6-e04d-4c56-9974-92230a99c8c3,Westbrook Advisors,manager,New York,US,1987,https://www.westbrookadvisors.example
+3324146a-1279-4b39-ba09-d5927d203ad8,0c337ce6-e04d-4c56-9974-92230a99c8c3,Calder Partners,manager,London,GB,1987,https://www.calderpartners.example
+c4ae9a1f-5b2f-492e-8c12-8279c4235cc2,0c337ce6-e04d-4c56-9974-92230a99c8c3,Delta Advisors,manager,New York,US,1998,https://www.deltaadvisors.example
+c55560ad-bc1b-4834-b840-72fcd7a74c37,0c337ce6-e04d-4c56-9974-92230a99c8c3,Driftwood Investment Management,manager,Boston,US,2005,https://www.driftwoodinvestmentmanag.example
+3fe1010d-1349-4154-8e4e-6670a5eac479,0c337ce6-e04d-4c56-9974-92230a99c8c3,Yarrow Partners,manager,New York,US,2017,https://www.yarrowpartners.example
+ce7b2c46-3576-4674-bee6-201567edf170,0c337ce6-e04d-4c56-9974-92230a99c8c3,Onyx Advisors,manager,Austin,US,1996,https://www.onyxadvisors.example
+ba10fbfc-ef60-4541-a307-1093d9178629,0c337ce6-e04d-4c56-9974-92230a99c8c3,Gable Investment Management,manager,San Francisco,US,2002,https://www.gableinvestmentmanagemen.example
+e9b2df70-a482-4cac-87e0-ee1bd5db0007,0c337ce6-e04d-4c56-9974-92230a99c8c3,Aspen Investment Management,manager,Paris,FR,2016,
+b4202477-93cd-4c61-a750-f55ab74d338f,0c337ce6-e04d-4c56-9974-92230a99c8c3,Heron Investment Management,manager,New York,US,2017,https://www.heroninvestmentmanagemen.example
+40f937e9-d0ca-4ab4-a3e5-feb096cfda02,0c337ce6-e04d-4c56-9974-92230a99c8c3,Bramble Partners,manager,Boston,US,1992,https://www.bramblepartners.example
+4247a4da-2c44-48bf-9f4b-c34850ac0da7,0c337ce6-e04d-4c56-9974-92230a99c8c3,Heron Advisors,manager,San Francisco,US,2000,https://www.heronadvisors.example
+e441bdf6-7505-4c3c-a79a-5b709330cc12,0c337ce6-e04d-4c56-9974-92230a99c8c3,Alpine Capital,manager,New York,US,1988,https://www.alpinecapital.example
+6727368f-eabd-495c-b0a9-2f5438b79fb4,0c337ce6-e04d-4c56-9974-92230a99c8c3,Riverbend Accounting,service_provider,Boston,US,1992,https://www.riverbendaccounting.example
+d132d874-1f6c-4595-9e2f-e4a80550d197,0c337ce6-e04d-4c56-9974-92230a99c8c3,Gable Accounting,service_provider,Stockholm,SE,2017,https://www.gableaccounting.example
+17ea9454-928d-41b4-8828-b58ff32d716f,0c337ce6-e04d-4c56-9974-92230a99c8c3,Willow Fund Administration,service_provider,Chicago,US,2010,https://www.willowfundadministration.example
+deccf5d0-1a70-4fb9-a489-02432138935d,0c337ce6-e04d-4c56-9974-92230a99c8c3,Onyx Accounting,service_provider,Stockholm,SE,2018,https://www.onyxaccounting.example
+f944ef6d-0d66-4e0d-bc39-ab1762675af7,0c337ce6-e04d-4c56-9974-92230a99c8c3,Quarry Accounting,service_provider,Paris,FR,2012,
+a5c6c2e4-3627-415c-a635-e05f1dfde35f,0c337ce6-e04d-4c56-9974-92230a99c8c3,Lattice Fund Administration,service_provider,,US,2004,https://www.latticefundadministratio.example
+412f20de-a807-43a5-a766-dc2de3ef1be7,0c337ce6-e04d-4c56-9974-92230a99c8c3,Umber Accounting,service_provider,London,GB,1975,
+7a89e011-6624-4d6d-9ec9-96c959e88b7a,0c337ce6-e04d-4c56-9974-92230a99c8c3,Mosaic LLP,service_provider,New York,US,2021,
+28dc3028-6908-46cc-a162-2f148b617c64,0c337ce6-e04d-4c56-9974-92230a99c8c3,Wren LLP,service_provider,San Francisco,US,1979,https://www.wrenllp.example
+1af1c80a-bbad-4c82-bcc7-93f3ee49b6cf,0c337ce6-e04d-4c56-9974-92230a99c8c3,Sterling LLP,service_provider,Toronto,CA,2008,https://www.sterlingllp.example
+ded91970-f069-46a6-b78e-a84cfe2d9a86,0c337ce6-e04d-4c56-9974-92230a99c8c3,Driftwood Fund Administration,service_provider,New York,US,2003,https://www.driftwoodfundadministrat.example
+aca45fb6-7a09-41c8-ba9f-a16c6daff741,0c337ce6-e04d-4c56-9974-92230a99c8c3,Beacon Accounting,service_provider,London,GB,2001,https://www.beaconaccounting.example
+c1eb6a81-149e-4d50-aa4a-73ca964c8068,0c337ce6-e04d-4c56-9974-92230a99c8c3,Oakridge LLP,service_provider,San Francisco,US,2007,https://www.oakridgellp.example
+484804f5-af27-4ee6-aedc-27b387a5ce50,0c337ce6-e04d-4c56-9974-92230a99c8c3,Indigo Fund Administration,service_provider,New York,US,2016,https://www.indigofundadministration.example
+53eec62a-6152-4aed-ab8e-310b9b76fc38,0c337ce6-e04d-4c56-9974-92230a99c8c3,Delta Fund Administration,service_provider,San Francisco,US,1977,https://www.deltafundadministration.example
+64b76448-ebe9-43eb-adb8-ccf3561aa2bc,0c337ce6-e04d-4c56-9974-92230a99c8c3,Quarry Fund Services,service_provider,New York,US,2014,https://www.quarryfundservices.example
+f3251cfc-70b9-4091-9852-2c9c952f1f2c,0c337ce6-e04d-4c56-9974-92230a99c8c3,Heron LLP,service_provider,Singapore,SG,1981,https://www.heronllp.example
+552dab0a-6470-4728-85e4-0bb207c95ee8,0c337ce6-e04d-4c56-9974-92230a99c8c3,Mosaic Fund Administration,service_provider,New York,US,1991,https://www.mosaicfundadministration.example
+0f529a53-e692-4737-80b6-608900807bee,0c337ce6-e04d-4c56-9974-92230a99c8c3,Juniper Accounting,service_provider,Paris,FR,2010,https://www.juniperaccounting.example
+90d1f74d-e782-415f-b508-512f27e3f1de,0c337ce6-e04d-4c56-9974-92230a99c8c3,Yarrow Accounting,service_provider,Chicago,US,2002,https://www.yarrowaccounting.example
+b16ee1bd-6d91-48fa-b638-01514d545836,0c337ce6-e04d-4c56-9974-92230a99c8c3,Gable LLP,service_provider,Stockholm,SE,2021,https://www.gablellp.example
+0c84bd07-d2ca-4a6f-94bc-1c403b803e39,0c337ce6-e04d-4c56-9974-92230a99c8c3,Juniper LLP,service_provider,Austin,US,2022,https://www.juniperllp.example
+2a97d9df-3501-4051-864e-f4168d8e6311,0c337ce6-e04d-4c56-9974-92230a99c8c3,Crescent Fund Services,service_provider,London,GB,1991,https://www.crescentfundservices.example
+13b6f006-1b00-4120-bd67-dc91a1939fdd,0c337ce6-e04d-4c56-9974-92230a99c8c3,Highland LLP,service_provider,San Francisco,US,2013,https://www.highlandllp.example
+01728023-65f8-4639-8b28-1f9c2587bd37,0c337ce6-e04d-4c56-9974-92230a99c8c3,Sable Fund Services,service_provider,New York,US,2008,https://www.sablefundservices.example
+fcd3f776-8972-4a49-976e-9dcde174dcd3,0c337ce6-e04d-4c56-9974-92230a99c8c3,Highland Fund Services,service_provider,Paris,FR,1977,https://www.highlandfundservices.example
+ac1928fd-bea4-41db-bec4-27c0de081549,0c337ce6-e04d-4c56-9974-92230a99c8c3,Meridian Fund Services,service_provider,London,GB,2003,https://www.meridianfundservices.example
+2c1d6dbc-78ff-42c2-85e6-87769f03dc57,0c337ce6-e04d-4c56-9974-92230a99c8c3,Prairie LLP,service_provider,San Francisco,US,2016,https://www.prairiellp.example
+cd8efc45-a5d8-49fe-b045-2b1b0ffd0035,0c337ce6-e04d-4c56-9974-92230a99c8c3,Silverline Accounting,service_provider,New York,US,1981,https://www.silverlineaccounting.example
+542cf400-c8db-4e9d-977f-4c9361517e1f,0c337ce6-e04d-4c56-9974-92230a99c8c3,Copper Fund Administration,service_provider,New York,US,2006,
+fb30a405-0776-4f5f-bb67-737eefff0786,0c337ce6-e04d-4c56-9974-92230a99c8c3,Heron Accounting,service_provider,Singapore,SG,2005,https://www.heronaccounting.example
+62cd9d7d-3749-45d4-9b74-d8a1576a1319,0c337ce6-e04d-4c56-9974-92230a99c8c3,Pinecrest Accounting,service_provider,São Paulo,BR,1986,https://www.pinecrestaccounting.example
+b3f533cc-52bb-4610-8457-12afa5db78e9,0c337ce6-e04d-4c56-9974-92230a99c8c3,Nimbus LLP,service_provider,San Francisco,US,1994,https://www.nimbusllp.example
+f22b3f7b-96b1-4d13-9fd8-2ca88ea1c991,0c337ce6-e04d-4c56-9974-92230a99c8c3,Sable LLP,service_provider,Berlin,DE,1983,https://www.sablellp.example
+247b38ab-a02b-4394-a771-1a6dc2ee3642,0c337ce6-e04d-4c56-9974-92230a99c8c3,Oakridge Fund Administration,service_provider,San Francisco,US,2008,https://www.oakridgefundadministrati.example
+a70ebb02-b221-4d4b-891f-49a279595529,0c337ce6-e04d-4c56-9974-92230a99c8c3,Bluestem LLP,service_provider,New York,US,2008,https://www.bluestemllp.example
+723272a4-6cbd-4b05-9ec7-a862c07b4a92,0c337ce6-e04d-4c56-9974-92230a99c8c3,Oakridge Accounting,service_provider,San Francisco,US,1990,https://www.oakridgeaccounting.example
+90f0577b-4651-4ecc-9d6e-91e7b5db89a1,0c337ce6-e04d-4c56-9974-92230a99c8c3,Arbor LLP,service_provider,San Francisco,US,2011,https://www.arborllp.example
+92d8241e-4193-4fc5-b98d-6ae410e5e4e1,0c337ce6-e04d-4c56-9974-92230a99c8c3,Vantage Fund Services,service_provider,London,GB,2006,https://www.vantagefundservices.example
+65b7d449-e5f9-4836-8691-c00b0df04510,0c337ce6-e04d-4c56-9974-92230a99c8c3,Redwood Fund Administration,service_provider,Toronto,CA,1985,https://www.redwoodfundadministratio.example
+1c2abd2c-ce0a-4f23-9120-6c895cb864ed,0c337ce6-e04d-4c56-9974-92230a99c8c3,Vesper Trust Company,bank_or_custodian,New York,US,2002,https://www.vespertrustcompany.example
+51c0b36e-d61b-4f40-8454-54b64d5cf6a2,0c337ce6-e04d-4c56-9974-92230a99c8c3,Cedar Bank,bank_or_custodian,London,GB,1998,https://www.cedarbank.example
+a6c3a9e3-bbdd-48e1-80a3-37a1707d441e,0c337ce6-e04d-4c56-9974-92230a99c8c3,Granite Trust Company,bank_or_custodian,Berlin,DE,1991,
+a55bbc73-2125-4f80-ae32-1d9ee44df125,0c337ce6-e04d-4c56-9974-92230a99c8c3,Fjord Bank,bank_or_custodian,New York,US,1982,https://www.fjordbank.example
+17298d26-dfd4-4d81-a6fc-252bf99fd0f0,0c337ce6-e04d-4c56-9974-92230a99c8c3,Arbor Bank,bank_or_custodian,San Francisco,US,1993,https://www.arborbank.example
+d6056ec8-a7e8-4729-a41f-550b099016db,0c337ce6-e04d-4c56-9974-92230a99c8c3,Nimbus Trust Company,bank_or_custodian,San Francisco,US,2020,https://www.nimbustrustcompany.example
+3e9eaad9-1e4b-45ef-8056-605649e5868b,0c337ce6-e04d-4c56-9974-92230a99c8c3,Bramble Trust Company,bank_or_custodian,New York,US,1978,
+7ce58fcc-4486-48db-8ee5-baaa2208eb48,0c337ce6-e04d-4c56-9974-92230a99c8c3,Delta Trust Company,bank_or_custodian,Zurich,CH,1989,https://www.deltatrustcompany.example
+a3b7b8f0-1ca1-4401-974d-71e47e409d0f,0c337ce6-e04d-4c56-9974-92230a99c8c3,Meridian Bank,bank_or_custodian,New York,US,2002,https://www.meridianbank.example
+8e9b0529-bc9e-4f25-be7e-cf97554a3f60,0c337ce6-e04d-4c56-9974-92230a99c8c3,Orchard Bank,bank_or_custodian,San Francisco,US,1996,https://www.orchardbank.example
+70fe1bd0-a52e-4937-8745-c8b970b74c48,0c337ce6-e04d-4c56-9974-92230a99c8c3,Marlow Trust Company,bank_or_custodian,Berlin,DE,1996,https://www.marlowtrustcompany.example
+f3194fc8-3091-43e0-b6e2-8f3e14e1c1ea,0c337ce6-e04d-4c56-9974-92230a99c8c3,Pinecrest Bank,bank_or_custodian,San Francisco,US,1976,https://www.pinecrestbank.example
+9788a166-a32e-4d8b-b75f-bb0e5f402878,0c337ce6-e04d-4c56-9974-92230a99c8c3,Stonegate Bank,bank_or_custodian,San Francisco,US,1995,https://www.stonegatebank.example
+2ccc893f-928f-4a3f-aa4c-9a8d4327457f,0c337ce6-e04d-4c56-9974-92230a99c8c3,Foxglove Trust Company,bank_or_custodian,São Paulo,BR,2003,https://www.foxglovetrustcompany.example
+b571f5ff-8de8-4af6-939b-51ce24e1c147,0c337ce6-e04d-4c56-9974-92230a99c8c3,Northwind Bank,bank_or_custodian,San Francisco,US,1983,https://www.northwindbank.example
+6de0f13f-f745-412a-9ca7-88e13758b93e,0c337ce6-e04d-4c56-9974-92230a99c8c3,Ironwood Bank,bank_or_custodian,London,GB,1988,https://www.ironwoodbank.example
+103f305f-d2cf-4a0f-b184-bc4e9d615630,0c337ce6-e04d-4c56-9974-92230a99c8c3,Quarry Bank,bank_or_custodian,New York,US,1997,https://www.quarrybank.example
+ee601a60-4f6f-40f4-bd12-11cad85406d1,0c337ce6-e04d-4c56-9974-92230a99c8c3,Calder Bank,bank_or_custodian,Boston,US,1993,https://www.calderbank.example
+fe353641-4a82-49de-bda7-cc40451a108e,0c337ce6-e04d-4c56-9974-92230a99c8c3,Sable Trust Company,bank_or_custodian,New York,US,2006,https://www.sabletrustcompany.example
+c2bcf896-fea1-4f32-ac87-c935da269804,0c337ce6-e04d-4c56-9974-92230a99c8c3,Driftwood Trust Company,bank_or_custodian,San Francisco,US,2000,https://www.driftwoodtrustcompany.example
+d425c689-3133-4210-b002-5fae256d9bbc,0c337ce6-e04d-4c56-9974-92230a99c8c3,Cobalt Family Office,family_office,Singapore,SG,1981,https://www.cobaltfamilyoffice.example
+7bc8ccbf-21d5-465f-995d-2936c1de4d0c,0c337ce6-e04d-4c56-9974-92230a99c8c3,Yarrow Family Office,family_office,Boston,US,2014,https://www.yarrowfamilyoffice.example
+2e70923f-d9cd-4530-b5d2-1502662e23dc,0c337ce6-e04d-4c56-9974-92230a99c8c3,Fjord Family Office,family_office,New York,US,2017,https://www.fjordfamilyoffice.example
+b5a3c2e6-0e02-47d2-abfe-82b7ea5113c4,0c337ce6-e04d-4c56-9974-92230a99c8c3,Calder Family Office,family_office,London,GB,2016,https://www.calderfamilyoffice.example
+f260072e-dde9-4499-b683-7a3fb12aed2a,0c337ce6-e04d-4c56-9974-92230a99c8c3,Larkspur Family Office,family_office,Austin,US,2011,https://www.larkspurfamilyoffice.example
+14b12cd5-8fa0-4946-b7f2-dd77ad643c66,0c337ce6-e04d-4c56-9974-92230a99c8c3,Foxglove Family Office,family_office,New York,US,1976,https://www.foxglovefamilyoffice.example
+4d9ef39a-3f49-4205-ab2a-3fb2ed191a1f,0c337ce6-e04d-4c56-9974-92230a99c8c3,Cedar Family Office,family_office,Amsterdam,NL,2013,https://www.cedarfamilyoffice.example
+d8ed709d-989e-43d1-801c-67020f061163,0c337ce6-e04d-4c56-9974-92230a99c8c3,Redwood Family Office,family_office,Amsterdam,NL,2009,https://www.redwoodfamilyoffice.example
+96c253e1-be6d-4e0e-b70e-471e38238ad2,0c337ce6-e04d-4c56-9974-92230a99c8c3,Nimbus Family Office,family_office,London,GB,2011,https://www.nimbusfamilyoffice.example
+37850f88-73a0-4709-b361-e5a93e5cb022,0c337ce6-e04d-4c56-9974-92230a99c8c3,Mosaic Family Office,family_office,Amsterdam,NL,1999,https://www.mosaicfamilyoffice.example
+c9ccac7f-d84d-441d-86d1-b11d96b7f4b7,0c337ce6-e04d-4c56-9974-92230a99c8c3,Brightwater Consulting,other,San Francisco,US,2001,https://www.brightwaterconsulting.example
+18d58e26-f69b-40f8-96cb-c3c257020518,0c337ce6-e04d-4c56-9974-92230a99c8c3,Kinetic Research,other,New York,US,1989,
+c28a9956-820f-46b3-bb5f-0d0c92481fc7,0c337ce6-e04d-4c56-9974-92230a99c8c3,Redwood Consulting,other,Boston,US,2002,https://www.redwoodconsulting.example
+a0999f9e-48ce-4b46-a2b5-01bf0d607056,0c337ce6-e04d-4c56-9974-92230a99c8c3,Highland Consulting,other,London,GB,2016,https://www.highlandconsulting.example
+77211d24-2dec-46ea-b1b6-01b86e169799,0c337ce6-e04d-4c56-9974-92230a99c8c3,Granite Research,other,London,GB,1985,https://www.graniteresearch.example
+7ebf4e57-838d-4a20-9547-0f1ef4e0a6b2,0c337ce6-e04d-4c56-9974-92230a99c8c3,Delta Consulting,other,San Francisco,US,1988,
+6284756b-37e5-4de5-82c9-4a21d3b2d7c5,0c337ce6-e04d-4c56-9974-92230a99c8c3,Meridian Consulting,other,San Francisco,US,1991,https://www.meridianconsulting.example
+d5e9f349-2a83-44a3-bf2d-52ed87cd0735,0c337ce6-e04d-4c56-9974-92230a99c8c3,Cedar Consulting,other,New York,US,1996,https://www.cedarconsulting.example
+b8066a34-6f76-49f8-953a-28a1520dad59,0c337ce6-e04d-4c56-9974-92230a99c8c3,Bluestem Research,other,London,GB,2006,https://www.bluestemresearch.example
+85ec839d-676d-47d2-a1fa-79cf42ba0f9c,0c337ce6-e04d-4c56-9974-92230a99c8c3,Prairie Research,other,San Francisco,US,1994,https://www.prairieresearch.example
+1305c578-a4e2-47ef-aeb7-83af0f9e9e08,859fe279-b298-4f14-ba99-7bc4d2c6d280,Kestrel Partners,manager,Boston,US,2006,https://www.kestrelpartners.example
+7dec1e1c-0ccf-4826-b8c1-b398bb9f57d0,859fe279-b298-4f14-ba99-7bc4d2c6d280,Crescent Investment Management,manager,New York,US,2005,https://www.crescentinvestmentmanage.example
+35f57011-1ad9-43ff-b09b-5ea687727149,859fe279-b298-4f14-ba99-7bc4d2c6d280,Alpine Capital,manager,,US,1978,https://www.alpinecapital.example
+800d307c-48be-465b-ad3e-c9ae151c6051,859fe279-b298-4f14-ba99-7bc4d2c6d280,Northwind Equity,manager,Berlin,DE,2010,https://www.northwindequity.example
+89c4d738-109a-413c-a8c4-d770849c78fb,859fe279-b298-4f14-ba99-7bc4d2c6d280,Highland Equity,manager,London,GB,1982,https://www.highlandequity.example
+b0957ee8-1d44-4c65-ab8e-059f34c20902,859fe279-b298-4f14-ba99-7bc4d2c6d280,Alpine Partners,manager,San Francisco,US,1991,https://www.alpinepartners.example
+8e9abc91-2214-4162-9c0e-079ceaf3d069,859fe279-b298-4f14-ba99-7bc4d2c6d280,Hollow Capital,manager,San Francisco,US,1981,https://www.hollowcapital.example
+67f1583b-af25-41f1-b2a9-27ce10862425,859fe279-b298-4f14-ba99-7bc4d2c6d280,Quill Advisors,manager,Boston,US,1978,https://www.quilladvisors.example
+5abda759-310e-4a7d-858e-23b0a9cfc52e,859fe279-b298-4f14-ba99-7bc4d2c6d280,Heron Capital,manager,Boston,US,1985,
+f9f5133b-7d28-4d3b-9b2b-b9a2f77d4c29,859fe279-b298-4f14-ba99-7bc4d2c6d280,Brightwater Capital,manager,Stockholm,SE,1980,https://www.brightwatercapital.example
+aac53261-79f4-4461-ae6b-10dabf950e50,859fe279-b298-4f14-ba99-7bc4d2c6d280,Larkspur Investment Management,manager,San Francisco,US,2008,
+5c571213-6300-454f-a729-31c86d9d2fc3,859fe279-b298-4f14-ba99-7bc4d2c6d280,Cedar Capital,manager,Singapore,SG,2018,
+fe272968-1db3-4eec-8fbe-9d81600f946b,859fe279-b298-4f14-ba99-7bc4d2c6d280,Crescent Capital,manager,New York,US,1988,https://www.crescentcapital.example
+d8d2dd1d-1392-4981-a2aa-474a8811646a,859fe279-b298-4f14-ba99-7bc4d2c6d280,Quill Equity,manager,San Francisco,US,1992,https://www.quillequity.example
+3e62827f-baf5-44b9-9206-3a74fdfec67d,859fe279-b298-4f14-ba99-7bc4d2c6d280,Larkspur Ventures,manager,Singapore,SG,1993,https://www.larkspurventures.example
+9356dfa3-b8d1-491c-ad3c-d5156ff88d46,859fe279-b298-4f14-ba99-7bc4d2c6d280,Delta Advisors,manager,Paris,FR,1994,https://www.deltaadvisors.example
+e5a8fb14-5f44-4284-b44a-d42753b8e958,859fe279-b298-4f14-ba99-7bc4d2c6d280,Fjord Ventures,manager,London,GB,1981,https://www.fjordventures.example
+457604b9-d007-4a06-9ce1-493b3bffe743,859fe279-b298-4f14-ba99-7bc4d2c6d280,Copper Ventures,manager,New York,US,2021,https://www.copperventures.example
+1cc5fc7f-19c5-44b3-8072-64d4d547460f,859fe279-b298-4f14-ba99-7bc4d2c6d280,Granite Advisors,manager,Amsterdam,NL,2016,https://www.graniteadvisors.example
+df8bcd58-39db-4952-8834-19e2e37f4226,859fe279-b298-4f14-ba99-7bc4d2c6d280,Quill Ventures,manager,New York,US,1995,https://www.quillventures.example
+96d79df1-2513-47d0-864e-b9c1d4c5d4ba,859fe279-b298-4f14-ba99-7bc4d2c6d280,Calder Partners,manager,,US,1993,https://www.calderpartners.example
+1d77ba91-8703-40ce-91d7-170667267151,859fe279-b298-4f14-ba99-7bc4d2c6d280,Granite Investment Management,manager,San Francisco,US,2022,https://www.graniteinvestmentmanagem.example
+c38d31cf-54f0-4055-89da-4e870ce59df2,859fe279-b298-4f14-ba99-7bc4d2c6d280,Arbor Equity,manager,New York,US,2018,https://www.arborequity.example
+a86d3c9a-e220-4b4f-b5b1-e0e3a1c5a7f7,859fe279-b298-4f14-ba99-7bc4d2c6d280,Mosaic Advisors,manager,New York,US,1975,https://www.mosaicadvisors.example
+361d0203-7109-49d7-929e-5874f1cdcbd1,859fe279-b298-4f14-ba99-7bc4d2c6d280,Bramble Partners,manager,Austin,US,2017,https://www.bramblepartners.example
+3a5ba25d-bbdd-486a-8629-9184761a23bd,859fe279-b298-4f14-ba99-7bc4d2c6d280,Orchard Ventures,manager,Berlin,DE,1984,https://www.orchardventures.example
+ac02da96-9b2a-4f10-bd7a-c787e88fd934,859fe279-b298-4f14-ba99-7bc4d2c6d280,Umber Advisors,manager,New York,US,2009,https://www.umberadvisors.example
+60b3cdea-8f15-459d-a0a4-e4794649bd49,859fe279-b298-4f14-ba99-7bc4d2c6d280,Aspen Advisors,manager,San Francisco,US,1994,https://www.aspenadvisors.example
+52dd9c5f-fe51-44ec-9d65-9118d5c76051,859fe279-b298-4f14-ba99-7bc4d2c6d280,Fjord Partners,manager,Paris,FR,2013,https://www.fjordpartners.example
+fdea4dad-c7cf-4d1f-a5ff-4fc19e8f8fa5,859fe279-b298-4f14-ba99-7bc4d2c6d280,Ridgeline Advisors,manager,Chicago,US,1988,https://www.ridgelineadvisors.example
+76b29c17-956c-4a20-834c-2c8ebb076fee,859fe279-b298-4f14-ba99-7bc4d2c6d280,Zephyr Ventures,manager,Boston,US,1996,https://www.zephyrventures.example
+f2844063-9f4a-45e0-a1c9-d01b24714ea9,859fe279-b298-4f14-ba99-7bc4d2c6d280,Marlow Advisors,manager,Paris,FR,1978,https://www.marlowadvisors.example
+350ffc2c-11b0-4bd8-a9ac-f269784d6164,859fe279-b298-4f14-ba99-7bc4d2c6d280,Sable Investment Management,manager,Stockholm,SE,2012,https://www.sableinvestmentmanagemen.example
+facd184f-5280-4618-811b-a75237a9cc03,859fe279-b298-4f14-ba99-7bc4d2c6d280,Sterling Advisors,manager,Hong Kong,HK,2001,https://www.sterlingadvisors.example
+3a1806e1-8805-47c0-b2f1-0d13907ecfaf,859fe279-b298-4f14-ba99-7bc4d2c6d280,Arbor Advisors,manager,New York,US,1975,https://www.arboradvisors.example
+104778f1-a1c9-4b1c-99e1-54160b0ea073,859fe279-b298-4f14-ba99-7bc4d2c6d280,Onyx Ventures,manager,Chicago,US,1979,https://www.onyxventures.example
+cab49946-4f21-422e-9503-174cf76b788d,859fe279-b298-4f14-ba99-7bc4d2c6d280,Wren Ventures,manager,Boston,US,2001,
+f5c56af5-4d6a-4521-b71c-1b90eb0b7160,859fe279-b298-4f14-ba99-7bc4d2c6d280,Vesper Investment Management,manager,London,GB,1996,https://www.vesperinvestmentmanageme.example
+2cd9089e-c858-4320-b76b-5d6fa516be5d,859fe279-b298-4f14-ba99-7bc4d2c6d280,Basalt Ventures,manager,Boston,US,1991,https://www.basaltventures.example
+2f7e5eb9-9dcd-4cc6-a8a2-bb3174c2992d,859fe279-b298-4f14-ba99-7bc4d2c6d280,Tundra Equity,manager,London,GB,2013,https://www.tundraequity.example
+617058b9-df86-4430-a691-8ff91aa0b2df,859fe279-b298-4f14-ba99-7bc4d2c6d280,Cedar Equity,manager,New York,US,1983,https://www.cedarequity.example
+d76561d8-9490-4de0-b972-a66a50cadf59,859fe279-b298-4f14-ba99-7bc4d2c6d280,Cedar Ventures,manager,Chicago,US,2003,
+aa9b082c-b853-499b-9ec4-0dcd569332e0,859fe279-b298-4f14-ba99-7bc4d2c6d280,Bramble Equity,manager,Berlin,DE,2001,https://www.brambleequity.example
+389a77e0-08e1-40f5-8b14-ea830b8142b3,859fe279-b298-4f14-ba99-7bc4d2c6d280,Brightwater Equity,manager,,GB,2016,https://www.brightwaterequity.example
+cd27589b-8dcc-4e8b-930a-5cbe390ffda4,859fe279-b298-4f14-ba99-7bc4d2c6d280,Hollow Partners,manager,Boston,US,2013,https://www.hollowpartners.example
+54f50b28-08af-4c21-bbcf-c1bbb837059f,859fe279-b298-4f14-ba99-7bc4d2c6d280,Redwood Partners,manager,New York,US,2000,https://www.redwoodpartners.example
+66ae25e6-d2dd-4499-8e2e-c5b5323d0bc3,859fe279-b298-4f14-ba99-7bc4d2c6d280,Highland Capital,manager,Zurich,CH,2007,
+40262b10-9ab0-4fba-9381-e16200116efe,859fe279-b298-4f14-ba99-7bc4d2c6d280,Copper Advisors,manager,San Francisco,US,2016,https://www.copperadvisors.example
+6918650e-f51c-4623-bdb1-e7a13095df16,859fe279-b298-4f14-ba99-7bc4d2c6d280,Highland Ventures,manager,Toronto,CA,2019,https://www.highlandventures.example
+10e0f354-a373-413d-89e3-8a40e7fb9d17,859fe279-b298-4f14-ba99-7bc4d2c6d280,Pinecrest Investment Management,manager,Chicago,US,2013,
+9f70970d-1889-4b04-9f84-d25027c4cb33,859fe279-b298-4f14-ba99-7bc4d2c6d280,Elmstead Capital,manager,New York,US,1989,https://www.elmsteadcapital.example
+739e3575-8353-48fb-836c-f66b5000eea5,859fe279-b298-4f14-ba99-7bc4d2c6d280,Onyx Partners,manager,Berlin,DE,1990,https://www.onyxpartners.example
+383bd808-cc58-40cd-9b26-512f60e33e8a,859fe279-b298-4f14-ba99-7bc4d2c6d280,Ironwood Equity,manager,Paris,FR,2020,
+c44521f7-7ba0-4647-8145-547fb66f95de,859fe279-b298-4f14-ba99-7bc4d2c6d280,Juniper Ventures,manager,Berlin,DE,1997,https://www.juniperventures.example
+90e7d2db-3944-4fae-8f1b-bd30d0d2110f,859fe279-b298-4f14-ba99-7bc4d2c6d280,Glacier Partners,manager,Boston,US,2002,https://www.glacierpartners.example
+c593e0c6-7c6a-428a-a915-1a3c9ef6a95c,859fe279-b298-4f14-ba99-7bc4d2c6d280,Wren Capital,manager,San Francisco,US,2017,https://www.wrencapital.example
+05b33841-8f2c-49fe-a2a6-eb9250504d8c,859fe279-b298-4f14-ba99-7bc4d2c6d280,Brightwater Partners,manager,Austin,US,2021,https://www.brightwaterpartners.example
+50dae1dd-be82-4d0c-b392-fee3fecf073c,859fe279-b298-4f14-ba99-7bc4d2c6d280,Indigo Equity,manager,Amsterdam,NL,2003,https://www.indigoequity.example
+169c459e-e2d9-4e09-85ce-11272de715d7,859fe279-b298-4f14-ba99-7bc4d2c6d280,Kinetic Advisors,manager,Berlin,DE,1997,https://www.kineticadvisors.example
+fbddaad0-e2d8-48f2-a6a7-9996b915d1b1,859fe279-b298-4f14-ba99-7bc4d2c6d280,Ridgeline Investment Management,manager,London,GB,2002,https://www.ridgelineinvestmentmanag.example
+b405182f-9072-4f1e-81b0-dfe579772d78,859fe279-b298-4f14-ba99-7bc4d2c6d280,Arbor Capital,manager,London,GB,1990,https://www.arborcapital.example
+0ba3073a-0130-4bb6-9c7d-a77868247f79,859fe279-b298-4f14-ba99-7bc4d2c6d280,Pinecrest Partners,manager,San Francisco,US,2008,https://www.pinecrestpartners.example
+018585c8-f700-45ff-bd9f-54bba84acbd3,859fe279-b298-4f14-ba99-7bc4d2c6d280,Oakridge Partners,manager,Boston,US,1975,https://www.oakridgepartners.example
+7a7383d4-139f-4134-b55d-87ccae06a922,859fe279-b298-4f14-ba99-7bc4d2c6d280,Aspen Equity,manager,Hong Kong,HK,2002,https://www.aspenequity.example
+79460649-bea2-4002-b9aa-f11ed65420d9,859fe279-b298-4f14-ba99-7bc4d2c6d280,Zephyr Partners,manager,San Francisco,US,1994,https://www.zephyrpartners.example
+6a1d671c-a983-4022-a2da-da4826b5d995,859fe279-b298-4f14-ba99-7bc4d2c6d280,Silverline Ventures,manager,New York,US,2000,https://www.silverlineventures.example
+a7006295-b02d-4719-aa6e-1476dfd506cf,859fe279-b298-4f14-ba99-7bc4d2c6d280,Indigo Ventures,manager,Paris,FR,1986,https://www.indigoventures.example
+375a864c-4f91-41ff-9ebe-6e734fbb1e39,859fe279-b298-4f14-ba99-7bc4d2c6d280,Lumen Partners,manager,Paris,FR,1989,https://www.lumenpartners.example
+287776a9-f4c5-4858-b547-c608ee7129fc,859fe279-b298-4f14-ba99-7bc4d2c6d280,Redwood Capital,manager,Boston,US,2017,https://www.redwoodcapital.example
+2ac7cbdb-41c5-452f-a2d4-31c660a433c4,859fe279-b298-4f14-ba99-7bc4d2c6d280,Mosaic Equity,manager,Boston,US,1999,
+5c211fdc-1c1f-4107-8c9e-c3795f16371a,859fe279-b298-4f14-ba99-7bc4d2c6d280,Elmstead Advisors,manager,Singapore,SG,1992,https://www.elmsteadadvisors.example
+c1a3d07b-7512-41ec-850f-9b8b91632c7e,859fe279-b298-4f14-ba99-7bc4d2c6d280,Glacier Ventures,manager,Paris,FR,2017,https://www.glacierventures.example
+347e3577-f2ed-43ba-a9db-ecee97123b8a,859fe279-b298-4f14-ba99-7bc4d2c6d280,Nimbus Ventures,manager,Paris,FR,2022,
+35eefa24-0c22-42f6-8b96-387b63e78269,859fe279-b298-4f14-ba99-7bc4d2c6d280,Yarrow Ventures,manager,New York,US,1996,https://www.yarrowventures.example
+10098843-60f8-4421-925d-b594b6ccd1bb,859fe279-b298-4f14-ba99-7bc4d2c6d280,Thistle Advisors,manager,Toronto,CA,1996,https://www.thistleadvisors.example
+eb9a7259-2993-474d-b00a-c0f302ce9cfb,859fe279-b298-4f14-ba99-7bc4d2c6d280,Sterling Capital,manager,New York,US,1993,https://www.sterlingcapital.example
+7d162dac-5d60-41e1-aecd-12ceb8dde89e,859fe279-b298-4f14-ba99-7bc4d2c6d280,Fjord Capital,manager,New York,US,2009,https://www.fjordcapital.example
+8bb44197-f4ec-4715-9b04-0e3fbdfb55ca,859fe279-b298-4f14-ba99-7bc4d2c6d280,Driftwood Partners,manager,,NL,2015,https://www.driftwoodpartners.example
+8be3f2af-b9e6-42af-823b-f89388a71e32,859fe279-b298-4f14-ba99-7bc4d2c6d280,Fjord Investment Management,manager,Singapore,SG,2014,https://www.fjordinvestmentmanagemen.example
+f929c496-75b1-4378-b4e4-3cb95d34b1d1,859fe279-b298-4f14-ba99-7bc4d2c6d280,Cobalt Ventures,manager,New York,US,2016,https://www.cobaltventures.example
+e06276a2-6e84-4e6b-aa6f-b913c99916eb,859fe279-b298-4f14-ba99-7bc4d2c6d280,Vantage Ventures,manager,Chicago,US,2003,https://www.vantageventures.example
+1efe3438-300c-4957-aee3-f3d3cbd2c3cf,859fe279-b298-4f14-ba99-7bc4d2c6d280,Zephyr Investment Management,manager,Hong Kong,HK,1982,https://www.zephyrinvestmentmanageme.example
+1a5b707a-4f83-402c-8398-57d4e34c1a64,859fe279-b298-4f14-ba99-7bc4d2c6d280,Lattice Ventures,manager,San Francisco,US,1988,
+87c2aaf7-8c26-43b6-80db-598637584352,859fe279-b298-4f14-ba99-7bc4d2c6d280,Prairie Capital,manager,San Francisco,US,1997,https://www.prairiecapital.example
+18743a8a-0a71-4ed8-8748-35bdd015e3f6,859fe279-b298-4f14-ba99-7bc4d2c6d280,Ember Capital,manager,Toronto,CA,1995,https://www.embercapital.example
+c8f42368-5a29-40a9-9df1-0ad0f9b573dc,859fe279-b298-4f14-ba99-7bc4d2c6d280,Larkspur Capital,manager,San Francisco,US,2013,https://www.larkspurcapital.example
+cd266718-72f0-42c8-9b63-b7cffea1b5a7,859fe279-b298-4f14-ba99-7bc4d2c6d280,Riverbend Advisors,manager,London,GB,1999,https://www.riverbendadvisors.example
+d802f1f2-b8d1-4873-a7aa-b82956dfd9b7,859fe279-b298-4f14-ba99-7bc4d2c6d280,Lumen Capital,manager,Stockholm,SE,2004,https://www.lumencapital.example
+e5b22ddf-77d3-4269-b5f8-bdf8d9cc6603,859fe279-b298-4f14-ba99-7bc4d2c6d280,Ironwood Advisors,manager,Boston,US,1984,https://www.ironwoodadvisors.example
+38c844d1-d7c1-4cbc-8abb-e0e02aa09bd5,859fe279-b298-4f14-ba99-7bc4d2c6d280,Lumen Equity,manager,New York,US,2000,https://www.lumenequity.example
+d8eea628-2e19-4e12-a236-ba0488841386,859fe279-b298-4f14-ba99-7bc4d2c6d280,Marlow Equity,manager,New York,US,1981,https://www.marlowequity.example
+e611ec96-9a6d-4bdf-863f-fb272218de6a,859fe279-b298-4f14-ba99-7bc4d2c6d280,Orchard Partners,manager,New York,US,2007,https://www.orchardpartners.example
+f1fb3ed7-d26a-484c-87ea-e1c9c380b090,859fe279-b298-4f14-ba99-7bc4d2c6d280,Nimbus Advisors,manager,Zurich,CH,2022,https://www.nimbusadvisors.example
+4edc8b94-416d-4669-b8c2-27d4eafc04c1,859fe279-b298-4f14-ba99-7bc4d2c6d280,Sterling Ventures,manager,New York,US,2022,https://www.sterlingventures.example
+5e459452-6a33-4d2d-94ba-ed98ddc1d9e0,859fe279-b298-4f14-ba99-7bc4d2c6d280,Ember Advisors,manager,Boston,US,1977,https://www.emberadvisors.example
+53a0e9ba-86d5-4fe3-9396-9f0347393c81,859fe279-b298-4f14-ba99-7bc4d2c6d280,Nimbus Capital,manager,São Paulo,BR,2011,
+7ce65fcd-5e8a-41ab-a09b-2b66542bc079,859fe279-b298-4f14-ba99-7bc4d2c6d280,Lumen Investment Management,manager,Boston,US,2016,https://www.lumeninvestmentmanagemen.example
+7ed79863-cfe2-4779-9b42-de393774175a,859fe279-b298-4f14-ba99-7bc4d2c6d280,Redwood Advisors,manager,Stockholm,SE,1994,https://www.redwoodadvisors.example
+7b9e502e-ad4e-4cf5-b0d0-6cb63f91ae50,859fe279-b298-4f14-ba99-7bc4d2c6d280,Willow Equity,manager,New York,US,2013,
+c0b4cae6-9a54-4955-99c6-232043ca2a08,859fe279-b298-4f14-ba99-7bc4d2c6d280,Pinecrest Equity,manager,Berlin,DE,2022,https://www.pinecrestequity.example
+2c3788dd-cd69-4c9f-94e9-c19bc856dad1,859fe279-b298-4f14-ba99-7bc4d2c6d280,Basalt Investment Management,manager,Austin,US,1985,https://www.basaltinvestmentmanageme.example
+0d894e6b-c5d9-4ed3-b053-46da6ac857d4,859fe279-b298-4f14-ba99-7bc4d2c6d280,Northwind Capital,manager,Austin,US,1978,https://www.northwindcapital.example
+871ca987-8768-4e67-b58a-95a1c54cd44c,859fe279-b298-4f14-ba99-7bc4d2c6d280,Silverline Investment Management,manager,New York,US,2020,https://www.silverlineinvestmentmana.example
+edf6249d-1594-4259-a2b5-3adbe10d1575,859fe279-b298-4f14-ba99-7bc4d2c6d280,Foxglove Investment Management,manager,San Francisco,US,2006,https://www.foxgloveinvestmentmanage.example
+ef5fa70b-c8fc-447e-901a-c45021d6edc4,859fe279-b298-4f14-ba99-7bc4d2c6d280,Thistle Equity,manager,New York,US,1980,https://www.thistleequity.example
+8b670efb-ef80-45a7-8f07-91d49cc9f0e3,859fe279-b298-4f14-ba99-7bc4d2c6d280,Meridian Investment Management,manager,Austin,US,1983,
+b75b6587-21bd-41ce-abbf-8b0c7aac3ccc,859fe279-b298-4f14-ba99-7bc4d2c6d280,Crescent Partners,manager,Chicago,US,1995,https://www.crescentpartners.example
+92ab7083-7a82-4ea6-8235-efbcc0b8dab9,859fe279-b298-4f14-ba99-7bc4d2c6d280,Kinetic Investment Management,manager,Boston,US,1982,https://www.kineticinvestmentmanagem.example
+c08e2335-35fd-4013-bedc-5f9afab2bb87,859fe279-b298-4f14-ba99-7bc4d2c6d280,Bluestem Advisors,manager,Zurich,CH,1997,https://www.bluestemadvisors.example
+2261edd3-e0ec-4021-969f-227e087a5ea7,859fe279-b298-4f14-ba99-7bc4d2c6d280,Prairie Equity,manager,Hong Kong,HK,2015,https://www.prairieequity.example
+26ac4ac1-1466-401b-bf29-e7d1c7f0a46a,859fe279-b298-4f14-ba99-7bc4d2c6d280,Highland Investment Management,manager,Amsterdam,NL,2015,https://www.highlandinvestmentmanage.example
+6276fb38-cf82-4d7d-b524-2face1617d99,859fe279-b298-4f14-ba99-7bc4d2c6d280,Copper Investment Management,manager,New York,US,2008,https://www.copperinvestmentmanageme.example
+c9560e2a-4ca7-4e33-952c-a2c1f90c3e4c,859fe279-b298-4f14-ba99-7bc4d2c6d280,Crescent Equity,manager,Chicago,US,1980,
+6e89edaf-c6a7-448c-9e08-765c8310b252,859fe279-b298-4f14-ba99-7bc4d2c6d280,Delta Partners,manager,London,GB,2019,https://www.deltapartners.example
+ba5cfed5-f6fb-4ab0-9404-08cabb461f75,859fe279-b298-4f14-ba99-7bc4d2c6d280,Hollow Equity,manager,Chicago,US,1986,https://www.hollowequity.example
+e83c20f2-8367-45a4-9c29-d6cfebf28ecd,859fe279-b298-4f14-ba99-7bc4d2c6d280,Indigo Advisors,manager,London,GB,2016,https://www.indigoadvisors.example
+eea20dc8-10f6-41c0-864f-80ca3b600ce7,859fe279-b298-4f14-ba99-7bc4d2c6d280,Solstice Investment Management,manager,Toronto,CA,2000,https://www.solsticeinvestmentmanage.example
+e3567f95-a05a-40e8-a4b0-da62ae0823b5,859fe279-b298-4f14-ba99-7bc4d2c6d280,Orchard Investment Management,manager,San Francisco,US,2011,https://www.orchardinvestmentmanagem.example
+0ecb75da-8910-433e-aa17-6b7f1351cc5f,859fe279-b298-4f14-ba99-7bc4d2c6d280,Marlow Partners,manager,,GB,2012,https://www.marlowpartners.example
+d3f522cd-df67-406b-9a57-646bec4a0cb2,859fe279-b298-4f14-ba99-7bc4d2c6d280,Glacier Investment Management,manager,New York,US,1988,https://www.glacierinvestmentmanagem.example
+40cc1926-ee81-4a96-bd6d-0147d767e882,859fe279-b298-4f14-ba99-7bc4d2c6d280,Pinecrest Ventures,manager,London,GB,2018,https://www.pinecrestventures.example
+9c2e7e7c-3024-402e-b549-7dd9fd5e635b,859fe279-b298-4f14-ba99-7bc4d2c6d280,Bramble Advisors,manager,Chicago,US,1992,https://www.brambleadvisors.example
+f67ced28-4f21-41d0-993b-661d86468ce0,859fe279-b298-4f14-ba99-7bc4d2c6d280,Tidewater Equity,manager,New York,US,2007,https://www.tidewaterequity.example
+ee8b4ba1-4065-437c-a39a-e93fb8f37436,859fe279-b298-4f14-ba99-7bc4d2c6d280,Parallax Capital,manager,Singapore,SG,2005,https://www.parallaxcapital.example
+6990fd84-a482-4baf-aead-be690eada2dd,859fe279-b298-4f14-ba99-7bc4d2c6d280,Glacier Capital,manager,Paris,FR,1980,https://www.glaciercapital.example
+aed5d193-8fd0-4d19-9b96-8011923e0185,859fe279-b298-4f14-ba99-7bc4d2c6d280,Willow Investment Management,manager,Austin,US,1997,https://www.willowinvestmentmanageme.example
+e23b1cd9-8564-44ca-bff4-a4513024748a,859fe279-b298-4f14-ba99-7bc4d2c6d280,Ridgeline Capital,manager,Zurich,CH,1997,
+8813b718-d92e-42e3-bc1f-a5e6e00f6a42,859fe279-b298-4f14-ba99-7bc4d2c6d280,Basalt Equity,manager,Paris,FR,2003,https://www.basaltequity.example
+c448b681-d626-435d-90b6-9e1ce65b5895,859fe279-b298-4f14-ba99-7bc4d2c6d280,Prairie Investment Management,manager,London,GB,2003,https://www.prairieinvestmentmanagem.example
+ef3d333a-9a0c-4267-b9bb-8631b1d94dd8,859fe279-b298-4f14-ba99-7bc4d2c6d280,Gable Investment Management,manager,London,GB,1998,https://www.gableinvestmentmanagemen.example
+eec7b12e-80f1-4fb3-8ee9-0499bc3b188b,859fe279-b298-4f14-ba99-7bc4d2c6d280,Delta Capital,manager,Boston,US,1988,https://www.deltacapital.example
+879f809a-0d1c-4ce8-ad87-f9090e6d4e5f,859fe279-b298-4f14-ba99-7bc4d2c6d280,Foxglove Capital,manager,San Francisco,US,2006,https://www.foxglovecapital.example
+cf8d511c-2b59-4439-8a87-2a8badb54c5a,859fe279-b298-4f14-ba99-7bc4d2c6d280,Summit Investment Management,manager,Stockholm,SE,2011,https://www.summitinvestmentmanageme.example
+529c25cb-257b-4b3d-b5ae-85e870fcf673,859fe279-b298-4f14-ba99-7bc4d2c6d280,Fjord Advisors,manager,Boston,US,2017,https://www.fjordadvisors.example
+aa5bf5d4-e662-46cb-adf3-f7ebe6d501a2,859fe279-b298-4f14-ba99-7bc4d2c6d280,Beacon Ventures,manager,London,GB,2020,https://www.beaconventures.example
+34481755-f842-4647-8248-d4cab0b76b17,859fe279-b298-4f14-ba99-7bc4d2c6d280,Delta Investment Management,manager,Amsterdam,NL,1984,
+7f2c3a0d-4ca0-41fd-b967-c333956320aa,859fe279-b298-4f14-ba99-7bc4d2c6d280,Copper Equity,manager,Boston,US,2007,
+83df87ef-c536-41af-8926-7fbb1d268012,859fe279-b298-4f14-ba99-7bc4d2c6d280,Wren Investment Management,manager,Zurich,CH,2004,https://www.wreninvestmentmanagement.example
+0f2ae983-0267-45e4-ae75-2ba27d1983ab,859fe279-b298-4f14-ba99-7bc4d2c6d280,Gable Partners,manager,Amsterdam,NL,2014,https://www.gablepartners.example
+5d88ffe8-d2a2-4227-9ef1-7406ae944873,859fe279-b298-4f14-ba99-7bc4d2c6d280,Sterling Equity,manager,Chicago,US,1987,https://www.sterlingequity.example
+fbba18da-462e-458e-8523-574bb19181bd,859fe279-b298-4f14-ba99-7bc4d2c6d280,Wren Equity,manager,London,GB,1993,https://www.wrenequity.example
+c8546f99-7b49-45e6-8ee0-41d585b70e13,859fe279-b298-4f14-ba99-7bc4d2c6d280,Lumen Advisors,manager,,US,2003,
+024c8185-cd49-4b35-b1dd-e4842d88038d,859fe279-b298-4f14-ba99-7bc4d2c6d280,Aspen Capital,manager,Paris,FR,2012,https://www.aspencapital.example
+fc590e52-7a4f-4ea8-81ee-152c40b815cf,859fe279-b298-4f14-ba99-7bc4d2c6d280,Beacon Partners,manager,Zurich,CH,2018,https://www.beaconpartners.example
+33f6f8d4-5782-4ea8-a380-11cc6b334deb,859fe279-b298-4f14-ba99-7bc4d2c6d280,Silverline Capital,manager,Hong Kong,HK,2009,https://www.silverlinecapital.example
+6585e72d-b2d8-4a22-8d55-d3717590674e,859fe279-b298-4f14-ba99-7bc4d2c6d280,Summit Equity,manager,Singapore,SG,1989,https://www.summitequity.example
+f4056733-4c51-4f1c-8495-31c82a0cdb78,859fe279-b298-4f14-ba99-7bc4d2c6d280,Willow Partners,manager,São Paulo,BR,2020,https://www.willowpartners.example
+51e123f4-e37a-4fdb-9249-1222cd993c74,859fe279-b298-4f14-ba99-7bc4d2c6d280,Sterling Investment Management,manager,Toronto,CA,1996,https://www.sterlinginvestmentmanage.example
+912bf23b-bc35-4890-8467-b15f77665be0,859fe279-b298-4f14-ba99-7bc4d2c6d280,Foxglove Partners,manager,Zurich,CH,2016,https://www.foxglovepartners.example
+b9c7f3bf-88b9-4dd0-9a7e-e25cab92cf47,859fe279-b298-4f14-ba99-7bc4d2c6d280,Tidewater Investment Management,manager,Austin,US,1989,https://www.tidewaterinvestmentmanag.example
+d1ab6bc7-70ef-4a6e-8e21-3c343e70ebd3,859fe279-b298-4f14-ba99-7bc4d2c6d280,Gable Ventures,manager,,HK,1985,https://www.gableventures.example
+79988e8b-4422-4c24-9d30-9e54cc7fa815,859fe279-b298-4f14-ba99-7bc4d2c6d280,Heron Equity,manager,London,GB,2016,https://www.heronequity.example
+539d4541-3ff2-47f1-9271-19acf9bef003,859fe279-b298-4f14-ba99-7bc4d2c6d280,Beacon Capital,manager,Paris,FR,1996,https://www.beaconcapital.example
+8c6cab2c-47dc-4653-9c67-3fd7f173eba7,859fe279-b298-4f14-ba99-7bc4d2c6d280,Vesper Partners,manager,New York,US,2017,https://www.vesperpartners.example
+9d438d58-f1ed-4b77-8142-d2cd9f51f629,859fe279-b298-4f14-ba99-7bc4d2c6d280,Crescent Ventures,manager,Berlin,DE,1991,https://www.crescentventures.example
+2e53457e-8e34-4328-a5e3-203f7db3e4c4,859fe279-b298-4f14-ba99-7bc4d2c6d280,Silverline Advisors,manager,New York,US,2010,https://www.silverlineadvisors.example
+16cedae1-423d-45a4-aab5-a98c723c2a32,859fe279-b298-4f14-ba99-7bc4d2c6d280,Calder Capital,manager,Paris,FR,1994,https://www.caldercapital.example
+e2f07733-fb12-43e1-8c67-950e55d6d0f2,859fe279-b298-4f14-ba99-7bc4d2c6d280,Brightwater Advisors,manager,Berlin,DE,1984,https://www.brightwateradvisors.example
+4f4ffb23-cc52-4d07-8525-a9a846a27a26,859fe279-b298-4f14-ba99-7bc4d2c6d280,Willow Advisors,manager,New York,US,1990,https://www.willowadvisors.example
+9a4ecd5a-2ca9-4e6b-b170-dc64737b0807,859fe279-b298-4f14-ba99-7bc4d2c6d280,Foxglove Equity,manager,Chicago,US,2012,https://www.foxgloveequity.example
+d42959e6-8889-4d30-b66d-d934a9c78729,859fe279-b298-4f14-ba99-7bc4d2c6d280,Stonegate Investment Management,manager,Amsterdam,NL,2022,https://www.stonegateinvestmentmanag.example
+db85517a-38a1-4f5e-b2c7-1d34bea75521,859fe279-b298-4f14-ba99-7bc4d2c6d280,Nimbus Partners,manager,San Francisco,US,2016,https://www.nimbuspartners.example
+240bcc97-267f-41f0-bd0f-2a526263e8a6,859fe279-b298-4f14-ba99-7bc4d2c6d280,Driftwood Advisors,manager,Chicago,US,2017,https://www.driftwoodadvisors.example
+0c9c1eb9-0020-4c9a-b2fe-9b57801fa356,859fe279-b298-4f14-ba99-7bc4d2c6d280,Umber Partners,manager,San Francisco,US,1980,https://www.umberpartners.example
+c56d3ebb-cba9-4110-bd5d-43226577eff4,859fe279-b298-4f14-ba99-7bc4d2c6d280,Vantage Equity,manager,Boston,US,1999,https://www.vantageequity.example
+14ff1928-9853-4c4c-a196-1259a9144916,859fe279-b298-4f14-ba99-7bc4d2c6d280,Elmstead Ventures,manager,Zurich,CH,2021,https://www.elmsteadventures.example
+2830bfa8-a6db-4156-805f-6d66517caa2b,859fe279-b298-4f14-ba99-7bc4d2c6d280,Riverbend Capital,manager,New York,US,1982,https://www.riverbendcapital.example
+d66f6ebd-d046-499f-b50e-447dbf29e9ce,859fe279-b298-4f14-ba99-7bc4d2c6d280,Meridian Partners,manager,,US,1980,https://www.meridianpartners.example
+9918952c-11c6-4a47-bcde-61489e8806bc,859fe279-b298-4f14-ba99-7bc4d2c6d280,Mosaic Partners,manager,New York,US,1999,
+28964bee-9bfc-4242-aaee-efef5e58922b,859fe279-b298-4f14-ba99-7bc4d2c6d280,Yarrow Equity,manager,New York,US,2006,https://www.yarrowequity.example
+2b77b20e-c1eb-4bdc-bc62-e171b8f5be23,859fe279-b298-4f14-ba99-7bc4d2c6d280,Fjord Equity,manager,,SG,1989,https://www.fjordequity.example
+61992021-be9b-483d-a0b6-74a51bc269f0,859fe279-b298-4f14-ba99-7bc4d2c6d280,Meridian Ventures,manager,London,GB,2018,https://www.meridianventures.example
+1ea020b5-eb46-4418-a2e9-f72bcce88990,859fe279-b298-4f14-ba99-7bc4d2c6d280,Quill Capital,manager,San Francisco,US,2019,https://www.quillcapital.example
+3195f457-6cce-4509-962a-1f7dad6d4d25,859fe279-b298-4f14-ba99-7bc4d2c6d280,Vantage Advisors,manager,Stockholm,SE,1992,https://www.vantageadvisors.example
+4ad9f5ea-dc82-4a8f-a7ee-e5469710d5d2,859fe279-b298-4f14-ba99-7bc4d2c6d280,Parallax Investment Management,manager,London,GB,1989,https://www.parallaxinvestmentmanage.example
+b70d404b-b9e1-4193-bb04-936e63df9fa7,859fe279-b298-4f14-ba99-7bc4d2c6d280,Evergreen Investment Management,manager,New York,US,2022,https://www.evergreeninvestmentmanag.example
+008966f5-b463-4717-a4c4-39ce46eb08a3,859fe279-b298-4f14-ba99-7bc4d2c6d280,Quarry Ventures,manager,,US,1994,https://www.quarryventures.example
+7306221d-1907-4424-a09a-9d1a9fccfbac,859fe279-b298-4f14-ba99-7bc4d2c6d280,Westbrook Investment Management,manager,New York,US,2011,https://www.westbrookinvestmentmanag.example
+d09ee888-668a-4580-8913-a80006ceed3b,859fe279-b298-4f14-ba99-7bc4d2c6d280,Solstice Partners,manager,San Francisco,US,1979,https://www.solsticepartners.example
+3888255b-dcd5-45ca-8023-116f211353ac,859fe279-b298-4f14-ba99-7bc4d2c6d280,Highland Advisors,manager,Austin,US,2014,https://www.highlandadvisors.example
+0e417588-5533-426f-ad2f-138d0d83e243,859fe279-b298-4f14-ba99-7bc4d2c6d280,Aspen Partners,manager,Toronto,CA,1993,https://www.aspenpartners.example
+4843f32e-e232-4e57-b382-d240254f3f57,859fe279-b298-4f14-ba99-7bc4d2c6d280,Copper Capital,manager,Stockholm,SE,1978,https://www.coppercapital.example
+409afff4-21a7-4377-855c-a8b16afd30bf,859fe279-b298-4f14-ba99-7bc4d2c6d280,Marlow Investment Management,manager,Berlin,DE,2019,
+7f5c9ce1-1595-4ee1-a54b-af5a0a8576f6,859fe279-b298-4f14-ba99-7bc4d2c6d280,Meridian Equity,manager,New York,US,1991,https://www.meridianequity.example
+f533729d-f0b4-4c63-b4b9-c5736d38f3c2,859fe279-b298-4f14-ba99-7bc4d2c6d280,Summit Advisors,manager,Boston,US,2018,https://www.summitadvisors.example
+539a552e-f332-4fa5-a669-92167967315c,859fe279-b298-4f14-ba99-7bc4d2c6d280,Thistle Capital,manager,Toronto,CA,2008,https://www.thistlecapital.example
+6416afea-cce7-43c0-85d3-3a773883f4c0,859fe279-b298-4f14-ba99-7bc4d2c6d280,Willow Ventures,manager,Paris,FR,2008,https://www.willowventures.example
+38d21048-3afb-4375-9b6d-91ff6eb8d3ef,859fe279-b298-4f14-ba99-7bc4d2c6d280,Bluestem Capital,manager,Berlin,DE,2004,
+60598f39-24aa-4ac4-9e43-e79eee486ff6,859fe279-b298-4f14-ba99-7bc4d2c6d280,Bramble Investment Management,manager,New York,US,2013,https://www.brambleinvestmentmanagem.example
+c37556fe-22f0-4e09-beae-34f5c4692b6b,859fe279-b298-4f14-ba99-7bc4d2c6d280,Oakridge Capital,manager,Zurich,CH,1985,https://www.oakridgecapital.example
+aa118634-5318-4e35-a203-e94b1031bd6a,859fe279-b298-4f14-ba99-7bc4d2c6d280,Ridgeline Ventures,manager,,NL,2002,
+bd81d0fe-ec71-4e70-a20f-91fe96e64a2f,859fe279-b298-4f14-ba99-7bc4d2c6d280,Indigo Investment Management,manager,San Francisco,US,1977,https://www.indigoinvestmentmanageme.example
+6972abdd-e344-48b5-9768-4deaa6a3d87f,859fe279-b298-4f14-ba99-7bc4d2c6d280,Larkspur Advisors,manager,Hong Kong,HK,2021,
+f370a97a-0526-4159-afa2-587d8385a238,859fe279-b298-4f14-ba99-7bc4d2c6d280,Calder Investment Management,manager,New York,US,2014,https://www.calderinvestmentmanageme.example
+e6865833-72fa-4ead-94d5-b86580fec41f,859fe279-b298-4f14-ba99-7bc4d2c6d280,Zephyr Equity,manager,Chicago,US,1978,https://www.zephyrequity.example
+fa547a13-8523-4ef6-8c35-2caffc30a5eb,859fe279-b298-4f14-ba99-7bc4d2c6d280,Glacier Advisors,manager,Boston,US,1983,https://www.glacieradvisors.example
+29f9ecdb-5bf3-4988-9e2d-f4546a24e668,859fe279-b298-4f14-ba99-7bc4d2c6d280,Tundra Advisors,manager,London,GB,2005,https://www.tundraadvisors.example
+93482316-ec63-4eab-9352-7f2a953d6121,859fe279-b298-4f14-ba99-7bc4d2c6d280,Prairie Partners,manager,Paris,FR,1996,https://www.prairiepartners.example
+90453144-7142-4d36-ba4d-6f98a8765105,859fe279-b298-4f14-ba99-7bc4d2c6d280,Bluestem Ventures,manager,Hong Kong,HK,2006,https://www.bluestemventures.example
+d5696e0e-6d90-49f9-9a97-6e27627c921b,859fe279-b298-4f14-ba99-7bc4d2c6d280,Oakridge Ventures,manager,Boston,US,2003,https://www.oakridgeventures.example
+792fd29e-8db6-4fc7-9cf7-72dfff5092d1,859fe279-b298-4f14-ba99-7bc4d2c6d280,Kinetic Equity,manager,Toronto,CA,1990,https://www.kineticequity.example
+f99ca96e-eb35-41c2-92ba-622438883e75,859fe279-b298-4f14-ba99-7bc4d2c6d280,Cobalt Advisors,manager,New York,US,1989,https://www.cobaltadvisors.example
+1fd1c374-52ff-4855-a5bd-e3deaadc5166,859fe279-b298-4f14-ba99-7bc4d2c6d280,Oakridge Equity,manager,London,GB,1976,https://www.oakridgeequity.example
+aa1b8d52-2094-4d77-a694-760862f4d74b,859fe279-b298-4f14-ba99-7bc4d2c6d280,Hollow Investment Management,manager,Austin,US,2018,
+8e7023ff-6c61-463c-9ca9-7ef457d111a6,859fe279-b298-4f14-ba99-7bc4d2c6d280,Yarrow Investment Management,manager,Berlin,DE,1981,
+4e0e1055-4311-4a43-a1d6-9a92194f72a3,859fe279-b298-4f14-ba99-7bc4d2c6d280,Summit Capital,manager,Paris,FR,1986,https://www.summitcapital.example
+c1e80bbd-0143-464c-8b43-8a59fab010b1,859fe279-b298-4f14-ba99-7bc4d2c6d280,Summit Partners,manager,Zurich,CH,2017,
+146374cd-6a5c-4889-b9a4-4acd66a56f93,859fe279-b298-4f14-ba99-7bc4d2c6d280,Solstice Ventures,manager,Boston,US,2018,https://www.solsticeventures.example
+79a143c1-1b09-4caf-adb0-1c7d4b32c7c1,859fe279-b298-4f14-ba99-7bc4d2c6d280,Oakridge Investment Management,manager,Zurich,CH,1982,https://www.oakridgeinvestmentmanage.example
+4b73e0cc-5151-4d5c-841c-17b67a648e38,859fe279-b298-4f14-ba99-7bc4d2c6d280,Arbor Investment Management,manager,Paris,FR,2002,
+97bd6dc9-e7ef-471a-a098-fda64df748ac,859fe279-b298-4f14-ba99-7bc4d2c6d280,Gable Capital,manager,London,GB,1999,https://www.gablecapital.example
+05e606db-dacf-408d-be20-96ceac9e2714,859fe279-b298-4f14-ba99-7bc4d2c6d280,Glacier Equity,manager,Singapore,SG,2002,https://www.glacierequity.example
+7521b109-c6e9-4f62-b904-149b030052ab,859fe279-b298-4f14-ba99-7bc4d2c6d280,Silverline Partners,manager,,US,2009,https://www.silverlinepartners.example
+6a599d72-45ce-4338-9b2c-1a50dcb79be3,859fe279-b298-4f14-ba99-7bc4d2c6d280,Bramble Capital,manager,Zurich,CH,1975,https://www.bramblecapital.example
+62a426a1-e41b-4d65-a0f5-0d99a6ab73f7,859fe279-b298-4f14-ba99-7bc4d2c6d280,Delta Equity,manager,Zurich,CH,1975,https://www.deltaequity.example
+5c8143ab-b839-4c31-b0a3-03624f498ea4,859fe279-b298-4f14-ba99-7bc4d2c6d280,Tidewater Ventures,manager,New York,US,2006,https://www.tidewaterventures.example
+d44a64a7-6898-4833-8722-4c95da93635a,859fe279-b298-4f14-ba99-7bc4d2c6d280,Pinecrest Advisors,manager,Chicago,US,2004,https://www.pinecrestadvisors.example
+6453bebb-ba42-4f73-b8fb-8a055ca07e9d,859fe279-b298-4f14-ba99-7bc4d2c6d280,Lattice Capital,manager,San Francisco,US,2010,https://www.latticecapital.example
+cf769d12-b3c1-4649-8527-cab10b85025e,859fe279-b298-4f14-ba99-7bc4d2c6d280,Cobalt Equity,manager,Stockholm,SE,2019,https://www.cobaltequity.example
+632a289a-3d2c-4f9c-b67f-e5a2f8e37040,859fe279-b298-4f14-ba99-7bc4d2c6d280,Ironwood Ventures,manager,New York,US,1999,https://www.ironwoodventures.example
+45bf746c-8ade-4de3-8955-465d25b6aa9a,859fe279-b298-4f14-ba99-7bc4d2c6d280,Prairie Fund Administration,service_provider,Chicago,US,2003,https://www.prairiefundadministratio.example
+fd9c3ed7-ef57-40ac-89a2-86361008b895,859fe279-b298-4f14-ba99-7bc4d2c6d280,Bluestem Fund Services,service_provider,London,GB,2004,https://www.bluestemfundservices.example
+ebd87f22-97c5-4201-bc59-dbd62e05f58c,859fe279-b298-4f14-ba99-7bc4d2c6d280,Wren Accounting,service_provider,Chicago,US,1999,https://www.wrenaccounting.example
+6900fd66-b38d-4891-9485-b155cbf26b6a,859fe279-b298-4f14-ba99-7bc4d2c6d280,Hollow Fund Administration,service_provider,London,GB,1984,https://www.hollowfundadministration.example
+bf43b158-1a66-4f28-89a2-d10b122393a4,859fe279-b298-4f14-ba99-7bc4d2c6d280,Beacon Fund Administration,service_provider,New York,US,2018,https://www.beaconfundadministration.example
+893b4fcd-2571-4967-942d-2272924cc2e1,859fe279-b298-4f14-ba99-7bc4d2c6d280,Glacier LLP,service_provider,Paris,FR,2010,https://www.glacierllp.example
+ed85223c-8ad0-4d3f-8229-db02d262004c,859fe279-b298-4f14-ba99-7bc4d2c6d280,Quill Fund Administration,service_provider,Boston,US,1983,https://www.quillfundadministration.example
+40090764-e977-4bb1-ae04-009539175c2b,859fe279-b298-4f14-ba99-7bc4d2c6d280,Granite Fund Administration,service_provider,Stockholm,SE,2004,
+4c366376-9af6-4df3-af9d-79d1919916da,859fe279-b298-4f14-ba99-7bc4d2c6d280,Thistle LLP,service_provider,New York,US,2003,
+8d19b54a-fc5a-4b0d-8c02-a84d062476aa,859fe279-b298-4f14-ba99-7bc4d2c6d280,Aspen Accounting,service_provider,San Francisco,US,2017,https://www.aspenaccounting.example
+3467e45d-9efa-4d0d-bc6f-cb0ef3a7a045,859fe279-b298-4f14-ba99-7bc4d2c6d280,Indigo Fund Services,service_provider,,US,1993,https://www.indigofundservices.example
+02c9eb60-871a-4163-ba26-2c5072446460,859fe279-b298-4f14-ba99-7bc4d2c6d280,Aspen LLP,service_provider,Boston,US,2013,https://www.aspenllp.example
+85146ab9-aea6-4a4b-b43e-1e1ac3c43cf7,859fe279-b298-4f14-ba99-7bc4d2c6d280,Delta Fund Services,service_provider,Singapore,SG,1995,https://www.deltafundservices.example
+ec4b9ce3-0f38-4e02-970a-5ffab17d193e,859fe279-b298-4f14-ba99-7bc4d2c6d280,Brightwater Accounting,service_provider,Amsterdam,NL,2015,https://www.brightwateraccounting.example
+7014679b-edfa-43c3-b19b-20eda71fb843,859fe279-b298-4f14-ba99-7bc4d2c6d280,Pinecrest LLP,service_provider,San Francisco,US,1983,https://www.pinecrestllp.example
+50a4a748-5538-4d7b-baeb-a74e56fdf02b,859fe279-b298-4f14-ba99-7bc4d2c6d280,Cobalt Fund Services,service_provider,Austin,US,2004,https://www.cobaltfundservices.example
+63535b01-7571-4810-bd38-e2bc22dd2136,859fe279-b298-4f14-ba99-7bc4d2c6d280,Lattice Accounting,service_provider,Chicago,US,2009,https://www.latticeaccounting.example
+a5b87663-071b-4dd0-8e94-ce5f88e420dc,859fe279-b298-4f14-ba99-7bc4d2c6d280,Sterling LLP,service_provider,Boston,US,2017,https://www.sterlingllp.example
+0f6bbea8-9073-4c19-9b3a-d4bb615d942f,859fe279-b298-4f14-ba99-7bc4d2c6d280,Beacon Fund Services,service_provider,Boston,US,2020,https://www.beaconfundservices.example
+9811a93f-1e8e-4847-9204-6c056c5af5a9,859fe279-b298-4f14-ba99-7bc4d2c6d280,Arbor Fund Administration,service_provider,London,GB,2022,https://www.arborfundadministration.example
+a895e3ea-c032-4672-ae77-47dfc449ac23,859fe279-b298-4f14-ba99-7bc4d2c6d280,Beacon Accounting,service_provider,,US,1978,https://www.beaconaccounting.example
+47a6c4e7-9336-4999-8e9c-91fa43653c91,859fe279-b298-4f14-ba99-7bc4d2c6d280,Stonegate Fund Services,service_provider,Amsterdam,NL,2001,
+89b70db8-99ca-4b88-a6a4-353b72b4f854,859fe279-b298-4f14-ba99-7bc4d2c6d280,Lumen Accounting,service_provider,Chicago,US,1991,https://www.lumenaccounting.example
+ea800671-6e1b-4597-9501-8051c4103ca6,859fe279-b298-4f14-ba99-7bc4d2c6d280,Highland LLP,service_provider,New York,US,1990,https://www.highlandllp.example
+2be7fb92-22b3-48da-b153-946f0fd4020d,859fe279-b298-4f14-ba99-7bc4d2c6d280,Cedar Accounting,service_provider,New York,US,2005,https://www.cedaraccounting.example
+03ac053a-7b2e-404c-b1fe-d26f2a3c69de,859fe279-b298-4f14-ba99-7bc4d2c6d280,Aspen Fund Services,service_provider,Hong Kong,HK,1988,https://www.aspenfundservices.example
+69759890-0ba2-41d6-bfc0-b96e84b4f612,859fe279-b298-4f14-ba99-7bc4d2c6d280,Cedar LLP,service_provider,San Francisco,US,2002,
+178db05d-a68f-4e34-9832-256eb3a8bf6b,859fe279-b298-4f14-ba99-7bc4d2c6d280,Oakridge Fund Services,service_provider,Berlin,DE,1990,https://www.oakridgefundservices.example
+0d4e3242-e4b1-419e-8bd6-9d03e3c76719,859fe279-b298-4f14-ba99-7bc4d2c6d280,Tidewater LLP,service_provider,London,GB,1983,
+db0d6ca9-de61-49c3-a935-e5de39fe4c74,859fe279-b298-4f14-ba99-7bc4d2c6d280,Orchard Fund Services,service_provider,New York,US,1990,https://www.orchardfundservices.example
+9737c835-4e76-42e4-9bec-efcbfbadfe7a,859fe279-b298-4f14-ba99-7bc4d2c6d280,Lattice LLP,service_provider,New York,US,2022,
+4fe58081-410a-418a-9b59-abe02ed6e529,859fe279-b298-4f14-ba99-7bc4d2c6d280,Gable Fund Administration,service_provider,New York,US,2000,https://www.gablefundadministration.example
+c92d9653-13c5-45cc-9602-8e6588d68a07,859fe279-b298-4f14-ba99-7bc4d2c6d280,Wren LLP,service_provider,Toronto,CA,1980,https://www.wrenllp.example
+2ded2ffe-0be6-4efb-aef3-3c15d78f5b75,859fe279-b298-4f14-ba99-7bc4d2c6d280,Zephyr LLP,service_provider,Hong Kong,HK,1984,https://www.zephyrllp.example
+2d082b69-4f2b-48ba-a02b-beaed86e337b,859fe279-b298-4f14-ba99-7bc4d2c6d280,Thistle Fund Services,service_provider,Berlin,DE,1987,https://www.thistlefundservices.example
+928b4e4a-dc42-479b-930d-597ec9b4235e,859fe279-b298-4f14-ba99-7bc4d2c6d280,Alpine Accounting,service_provider,New York,US,2012,https://www.alpineaccounting.example
+51c3bfd7-5f55-4029-b2e9-0ad8389fb698,859fe279-b298-4f14-ba99-7bc4d2c6d280,Foxglove LLP,service_provider,Berlin,DE,2022,https://www.foxglovellp.example
+1871f34a-fe2e-4664-8f5d-5b17fae4cfc6,859fe279-b298-4f14-ba99-7bc4d2c6d280,Copper LLP,service_provider,London,GB,1975,https://www.copperllp.example
+e415421d-4663-4fa2-ac45-870a4b2a0fa4,859fe279-b298-4f14-ba99-7bc4d2c6d280,Heron Fund Services,service_provider,San Francisco,US,2010,https://www.heronfundservices.example
+e569b8dc-8fd8-4f42-bdae-0ccac3bc6a69,859fe279-b298-4f14-ba99-7bc4d2c6d280,Nimbus Accounting,service_provider,New York,US,2011,https://www.nimbusaccounting.example
+82ef6f6f-9f26-494d-be87-0cd7dd879cf4,859fe279-b298-4f14-ba99-7bc4d2c6d280,Tundra Trust Company,bank_or_custodian,New York,US,2020,https://www.tundratrustcompany.example
+ae8f815b-e510-4947-a963-4db5c2e7d43d,859fe279-b298-4f14-ba99-7bc4d2c6d280,Delta Trust Company,bank_or_custodian,New York,US,2021,https://www.deltatrustcompany.example
+c99f135f-54a8-41d2-9206-1944c5ff6ca7,859fe279-b298-4f14-ba99-7bc4d2c6d280,Arbor Bank,bank_or_custodian,Singapore,SG,1982,https://www.arborbank.example
+601563e3-eb39-4090-9d61-d8af7e02a947,859fe279-b298-4f14-ba99-7bc4d2c6d280,Ember Bank,bank_or_custodian,London,GB,1978,https://www.emberbank.example
+f424cdb0-9464-48ac-ae4e-94cc8abfdd5d,859fe279-b298-4f14-ba99-7bc4d2c6d280,Fjord Trust Company,bank_or_custodian,Paris,FR,2010,https://www.fjordtrustcompany.example
+bde967fc-7d96-4e02-b99a-35e33e161658,859fe279-b298-4f14-ba99-7bc4d2c6d280,Parallax Bank,bank_or_custodian,San Francisco,US,1977,https://www.parallaxbank.example
+09057d48-5f87-45b6-9250-b03df66bd76d,859fe279-b298-4f14-ba99-7bc4d2c6d280,Quill Bank,bank_or_custodian,London,GB,2021,
+cc7eec11-9989-427d-933f-3103698d9780,859fe279-b298-4f14-ba99-7bc4d2c6d280,Marlow Bank,bank_or_custodian,Chicago,US,2004,https://www.marlowbank.example
+01a33d5b-e31e-4b71-b3fc-0a76a69dea77,859fe279-b298-4f14-ba99-7bc4d2c6d280,Glacier Bank,bank_or_custodian,San Francisco,US,1994,https://www.glacierbank.example
+1ade6b79-4887-4309-96d7-da9ad5fee66c,859fe279-b298-4f14-ba99-7bc4d2c6d280,Westbrook Bank,bank_or_custodian,Stockholm,SE,2002,https://www.westbrookbank.example
+0342a40b-a783-42b0-9f7a-b210512cebd7,859fe279-b298-4f14-ba99-7bc4d2c6d280,Parallax Trust Company,bank_or_custodian,San Francisco,US,1983,https://www.parallaxtrustcompany.example
+52b9a9cb-07a3-4503-9b5b-53a23fac90c3,859fe279-b298-4f14-ba99-7bc4d2c6d280,Hollow Bank,bank_or_custodian,San Francisco,US,2021,https://www.hollowbank.example
+e6aec090-e0bf-42c8-bf9c-6ea5cdd86fe2,859fe279-b298-4f14-ba99-7bc4d2c6d280,Mosaic Bank,bank_or_custodian,San Francisco,US,2016,https://www.mosaicbank.example
+5e920524-a169-4a3a-8b58-e22fac6b0d2a,859fe279-b298-4f14-ba99-7bc4d2c6d280,Northwind Trust Company,bank_or_custodian,Amsterdam,NL,1981,https://www.northwindtrustcompany.example
+940d1bed-2796-453c-8956-d87933304245,859fe279-b298-4f14-ba99-7bc4d2c6d280,Westbrook Trust Company,bank_or_custodian,London,GB,2007,https://www.westbrooktrustcompany.example
+b76ce8bc-953f-4c4d-8bb6-44ab45dadd33,859fe279-b298-4f14-ba99-7bc4d2c6d280,Willow Bank,bank_or_custodian,Austin,US,1975,https://www.willowbank.example
+4ef55885-87e2-4203-b6f6-bc4bbe86e4aa,859fe279-b298-4f14-ba99-7bc4d2c6d280,Heron Trust Company,bank_or_custodian,Paris,FR,1996,https://www.herontrustcompany.example
+7729ade4-4b76-4586-9646-dc4e5e1475d0,859fe279-b298-4f14-ba99-7bc4d2c6d280,Riverbend Bank,bank_or_custodian,London,GB,1979,https://www.riverbendbank.example
+da84a914-5486-4a05-b553-3218593a5a28,859fe279-b298-4f14-ba99-7bc4d2c6d280,Silverline Trust Company,bank_or_custodian,Singapore,SG,2001,https://www.silverlinetrustcompany.example
+0b20b592-1bd1-440b-94b5-567934f43495,859fe279-b298-4f14-ba99-7bc4d2c6d280,Prairie Trust Company,bank_or_custodian,Amsterdam,NL,2007,https://www.prairietrustcompany.example
+f2c8c73a-1489-4e98-9b6c-7d6b9d71861c,859fe279-b298-4f14-ba99-7bc4d2c6d280,Willow Family Office,family_office,New York,US,1984,https://www.willowfamilyoffice.example
+789632f7-57ad-4d17-ae1e-a679883648bd,859fe279-b298-4f14-ba99-7bc4d2c6d280,Meridian Family Office,family_office,Boston,US,1995,https://www.meridianfamilyoffice.example
+1cdad7a2-4440-4754-b5e6-b8e036bb60b5,859fe279-b298-4f14-ba99-7bc4d2c6d280,Zephyr Family Office,family_office,London,GB,2021,https://www.zephyrfamilyoffice.example
+86642cb1-4421-4305-bd9f-19af31fea990,859fe279-b298-4f14-ba99-7bc4d2c6d280,Thistle Family Office,family_office,New York,US,1986,https://www.thistlefamilyoffice.example
+77d5f820-ff02-46a9-9956-025d1791215b,859fe279-b298-4f14-ba99-7bc4d2c6d280,Beacon Family Office,family_office,London,GB,2002,https://www.beaconfamilyoffice.example
+44543bea-08ca-4d27-a478-7c06a484532f,859fe279-b298-4f14-ba99-7bc4d2c6d280,Stonegate Family Office,family_office,New York,US,1992,https://www.stonegatefamilyoffice.example
+8ab69f02-6969-4b9c-9ccc-0fa6fe90387d,859fe279-b298-4f14-ba99-7bc4d2c6d280,Fjord Family Office,family_office,Boston,US,2012,https://www.fjordfamilyoffice.example
+60b2aac3-ff30-4423-be69-e7a179bde4d6,859fe279-b298-4f14-ba99-7bc4d2c6d280,Delta Family Office,family_office,Boston,US,1992,https://www.deltafamilyoffice.example
+80b1029a-5004-4b54-b4d6-67c7c587dc95,859fe279-b298-4f14-ba99-7bc4d2c6d280,Vesper Family Office,family_office,Stockholm,SE,1982,https://www.vesperfamilyoffice.example
+b9e05244-afef-41d7-a366-4a88281483ec,859fe279-b298-4f14-ba99-7bc4d2c6d280,Crescent Family Office,family_office,Toronto,CA,1979,https://www.crescentfamilyoffice.example
+e45f6a77-6db8-40d1-9f52-e8faef55570c,859fe279-b298-4f14-ba99-7bc4d2c6d280,Lumen Research,other,San Francisco,US,1987,https://www.lumenresearch.example
+fe1a6e6f-d116-4d1e-8eb6-62cb0b1db42f,859fe279-b298-4f14-ba99-7bc4d2c6d280,Kinetic Research,other,Boston,US,1987,https://www.kineticresearch.example
+9c965d3b-8dd6-4709-b77d-bfcc6a6f3b53,859fe279-b298-4f14-ba99-7bc4d2c6d280,Hollow Consulting,other,San Francisco,US,1993,https://www.hollowconsulting.example
+481aa2c1-bd78-4eae-bc43-674881f8c1c5,859fe279-b298-4f14-ba99-7bc4d2c6d280,Pinecrest Research,other,Berlin,DE,1981,
+bfad9d3e-bc49-44de-995a-c8766faaef8e,859fe279-b298-4f14-ba99-7bc4d2c6d280,Ember Research,other,New York,US,2006,https://www.emberresearch.example
+9cefdfc2-7dea-4ec2-89f4-c3d6a862dd34,859fe279-b298-4f14-ba99-7bc4d2c6d280,Cedar Consulting,other,Toronto,CA,2013,https://www.cedarconsulting.example
+0bd78abf-6e5a-49da-a62f-eb3d1f94189d,859fe279-b298-4f14-ba99-7bc4d2c6d280,Summit Consulting,other,Paris,FR,1997,
+14a236de-1965-43e1-be79-0658d103986b,859fe279-b298-4f14-ba99-7bc4d2c6d280,Ridgeline Research,other,Boston,US,1989,https://www.ridgelineresearch.example
+3f9c3806-e4e4-4954-a71d-afe0e52e9ad1,859fe279-b298-4f14-ba99-7bc4d2c6d280,Meridian Research,other,Austin,US,1996,https://www.meridianresearch.example
+7fd12023-633d-4204-98c1-74856bba915f,859fe279-b298-4f14-ba99-7bc4d2c6d280,Redwood Research,other,New York,US,1978,https://www.redwoodresearch.example
+ef36f2ef-55b9-4fa1-96ef-81472818e2ec,859fe279-b298-4f14-ba99-7bc4d2c6d280,Delta Advisors'); DROP TABLE funds; --,service_provider,Chicago,US,2014,https://www.deltaadvisors');droptabl.example

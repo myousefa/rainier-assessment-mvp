@@ -1,0 +1,198 @@
+Background
+Rainier is the operating system for private markets. Alternatives investors use it to source, underwrite, invest, and monitor thousands of vehicles, firms, funds, assets, and people. Rainier maintains an ontology of both canonical information (publicly available or otherwise empirically verifiable) and personal information (customer-sourced evidence like share purchase agreements), delivered to the user through the platform’s library. The atomic unit of this ontology is a legal entity.
+A legal entity is a party that the law recognizes as able to own property, issue securities, sign contracts, manage capital, or receive money, and are typically formed as partnerships, LLC’s, corporations, trusts, foundations, etc. Legal entities matter because they are the parties named on investment documents, and those parties often differ from the brand names people use in conversation.
+The Library contains tables of records, with each record linking to an archetypical profile page:
+	1	Vehicles - a vehicle is one of the organization's own legal entities through which it invests. Partnerships, LLCs, corporations, and trusts can all be vehicles. A family might use one LLC for direct investments and a separate trust for estate planning. Each of the organization's holdings sits in a vehicle.
+	2	Assets - an asset is the economic thing being valued or financed, such as a company, a property, or a credit exposure. It has an issuer, which is the legal entity that issues the securities a vehicle holds. For example, the asset may be the company Acme Robotics, while its issuer is Acme Robotics, Inc. An organization can also watch/track an asset without holding or having exposure to it.
+	3	Funds - a fund is an investment product managed by one outside firm. An organization may invest in a fund or evaluate it. A fund is not itself a legal entity. Its legal entities are separate records with roles such as primary, feeder, parallel, blocker, or co-invest vehicle. When an organization invests in a fund, its vehicle holds an interest in one of those entities.
+	4	Firms - a firm is a business or brand that sponsors, manages, or advises. Investment firms manage funds, legal, accounting, and management firms deliver services, and bank and custodian firms hold money. A firm is not a legal entity. A firm’s legal entity is typically a corporation known as the financial sponsor, while the firm’s personnel are employees of a legal entity known as a management company.
+	5	People - a person is a human the organization tracks, such as an investor, founder, beneficiary, lawyer, or accountant. A person has no single type. Their roles come from relationships to other records, so one person can be the founder of an asset and an advisor at a firm at the same time.
+To understand how records connect, examine the following:
+	•	The Alder family office invests through Alder Holdings LLC, its vehicle.
+	•	Alder Holdings commits $10 million to Kestrel Growth Fund III, a fund managed by the firm Kestrel Partners.
+	•	The commitment is made to Kestrel Growth Fund III, L.P., one of the fund's legal entities.
+	•	Alder Holdings also owns preferred shares in Acme Robotics, an asset whose issuer is Acme Robotics, Inc.
+	•	Dana Reyes, a person, founded Acme Robotics and advises Kestrel Partners.
+
+Problem Statement
+Build a system that turns a plain-English sentence into the correct set of records from the Library.
+Investors think in questions. A user should be able to type one sentence and see the right table, without assembling filters by hand. For example:
+	1	"Credit funds raising capital in Europe"
+	2	"Software companies we first invested in during 2022"
+	3	"Funds from Kestrel Partners with a net IRR of at least 15%"
+	4	"Real estate assets valued below cost"
+	5	"Assets we hold through Alder Holdings that have not been valued since March"
+	6	"Trusts that hold a stake in Acme Robotics"
+	7	"Founders of companies in our portfolio"
+	8	"Firms that manage more than one buyout fund"
+This looks like a language problem, but most of the difficulty is in the data system around the language model:
+	•	The model's output cannot be trusted by default. It can be wrong, malformed, or influenced by hostile input.
+	•	Names are messy. A sentence can refer to a record by a partial or ambiguous name.
+	•	Precision matters. "Above" and "at least" are different filters, and a wrong row in a financial view can lead to a wrong decision.
+	•	Managed service organizations share one database. One organization must never see or infer another organization's records.
+	•	The model can be slow or unavailable, and a careless query can become slow as data grows.
+This is a real system in our product. Your approach does not need to match ours.
+
+Your Task
+Address all three parts below. You decide how deep to go on each one.
+1. Define the filter representation
+Design the structured form that sits between a sentence and a database query. Cover fields, operators, values, sorting, and text search. Explain how a filter is validated and how a new field is added.
+2. Translate sentences into queries
+Use a language model to turn a sentence into your representation. Resolve the names in the sentence to records the reader's organization can see. Produce Postgres queries that return the correct rows, in a stable order, across pages. Decide what happens when part of a sentence is ambiguous or cannot be applied.
+3. Keep it correct in production
+Show or explain how the system behaves under each of these conditions:
+	1	Large data volumes.
+	2	Model timeouts, errors, and invalid output.
+	3	Traffic spikes.
+	4	Hostile input.
+Explain how you would know the system is healthy once it is running.
+Ground rules
+	1	You may use any programming language. Postgres is the data store.
+	2	No frontend is required.
+	3	You design the schema. The Data Pack page, linked at the end of this brief, has a domain primer, an annotated example, and an optional synthetic dataset.
+	4	We will give you a spend-capped model API key. Use it for your system's model calls, not for your coding agent.
+	5	Code that parses sentences must call the real model on its normal path. Tests may inject timeouts, malformed output, and hostile output.
+	6	A design-only submission is acceptable.
+
+Evaluation Criteria
+We will look at the following:
+	1	Correctness - sentences return the right records, including ambiguous names and boundaries.
+	2	Isolation - one organization can never see another organization's records.
+	3	Architecture - the system has clear boundaries, deliberate tradeoffs, and room to change.
+	4	Performance - queries hold up at realistic volume.
+	5	Failure behavior - the system responds well to model errors, overload, and hostile input.
+	6	Auditability - you can answer "why did this sentence return this record?"
+	7	Developer experience - another engineer can run, test, and change it easily.
+	8	Communication - a reader understands what you built, what you chose, and what you left out.
+
+Submission
+Submit any one or combination of the following: design documents, diagrams, schemas, code, repositories, demos, or a written report. Choose whatever best shows your thinking.
+If you used an AI agent, include your complete session transcripts in Markdown. Remove any secrets first. We may use AI tools to help us read submissions.
+The process has three steps:
+	1	Friday - we meet to go through this brief and the data pack, and we share your API key.
+	2	Weekend - you work on your submission. We are available for questions.
+	3	Monday - we review your submission together and discuss how your design would respond to a new requirement.
+You keep ownership of everything you create. We use it only to evaluate you. Please use personal devices and accounts, and nothing that belongs to your current employer.
+Data Pack
+This page has three parts: a domain primer, an annotated example, and an optional dataset. Use as much of it as you find useful.
+
+Domain primer
+Who uses Rainier
+Rainier's customers are capital allocators, such as family offices, endowments, and foundations. Each customer is an organization. An organization invests in two ways:
+	1	Directly - one of its vehicles buys securities of an asset, such as preferred shares in a company or an interest in a property.
+	2	Through funds - one of its vehicles commits capital to a fund, and the fund's manager invests that capital in assets.
+The Background section of the brief defines vehicles, assets, funds, firms, people, and legal entities.
+Strategies
+A strategy describes the kind of investing. Funds and assets both carry one.
+	1	Venture - minority stakes in young, fast-growing companies.
+	2	Growth - minority stakes in established companies that are still growing quickly.
+	3	Buyout - control of mature companies, often funded partly with debt.
+	4	Credit - loans to companies, which pay interest.
+	5	Real estate - buildings and land, or loans secured by them.
+	6	Infrastructure - long-lived physical assets, such as energy and logistics.
+	7	Secondaries - buying existing fund interests from other investors.
+The life of a fund
+A fund's vintage year is the year it starts investing. A fund then moves through four statuses:
+	1	Raising - the manager is collecting commitments from investors.
+	2	Investing - the fund is buying assets.
+	3	Harvesting - the fund is selling assets and returning money.
+	4	Closed - the fund has wound down.
+Measures
+	1	Commitment - the amount an investor promises to a fund. The fund draws it over several years.
+	2	Cost - the amount paid for a direct holding.
+	3	Valuation, or mark - an estimate of a holding's value on a date. Private assets have no market price, so they are valued periodically, usually at the end of each quarter.
+	4	Multiple of cost - a holding's latest value divided by its cost.
+	5	Net IRR - a fund's annualized return to its investors after fees, as reported by the fund's manager on a date.
+
+Annotated example
+These rows come from the dataset. They follow the example in the brief's Background section.
+File
+Row
+What it means
+organizations.csv
+Alder Family Office
+The customer.
+legal_entities.csv
+Alder Holdings LLC, owned_by_organization = true, no fund_id
+One of Alder's vehicles.
+firms.csv
+Kestrel Partners, kind = manager
+A firm that manages funds.
+funds.csv
+Kestrel Growth Fund III, growth, vintage 2023, investing, no net IRR
+A fund managed by Kestrel Partners. It is too young to report a net IRR.
+legal_entities.csv
+Kestrel Growth Fund III, L.P., fund_entity_role = primary
+The fund's main legal entity.
+holdings.csv
+Alder Holdings LLC holds Kestrel Growth Fund III, L.P., lp_interest, commitment 10,000,000 USD, 2023-04-12
+Alder's commitment to the fund.
+assets.csv
+Acme Robotics, company, growth, robotics
+An asset. Its issuer_legal_entity_id points to Acme Robotics, Inc.
+legal_entities.csv
+Acme Robotics, Inc., owned_by_organization = false
+The company's issuer, an outside legal entity.
+holdings.csv
+Alder Holdings LLC holds Acme Robotics, preferred_equity, cost 4,000,000 USD, 2021-06-15
+A direct holding.
+valuations.csv
+That holding, 2021-06-30, 4,172,000 USD
+The holding's first quarter-end mark.
+people.csv
+Dana Reyes, Boston
+A person Alder tracks.
+person_relationships.csv
+Dana Reyes, founded Acme Robotics, 2016. Dana Reyes, advises Kestrel Partners, 2023.
+Two of Dana's roles.
+
+Dataset
+rainier-take-home-data.zip
+The zip holds synthetic data for two organizations, Alder Family Office and Birchwood Endowment. Every name is invented. You may change, extend, or replace the data. A README.md inside the zip repeats the details below.
+File
+Rows
+One row is
+organizations.csv
+2
+a Rainier customer
+firms.csv
+601
+a firm. kind is manager, service_provider, bank_or_custodian, family_office, or other.
+funds.csv
+1,003
+a fund, managed by one firm through manager_firm_id
+legal_entities.csv
+11,629
+a legal entity: a vehicle, one of a fund's legal entities, or an outside entity such as an issuer
+assets.csv
+9,998
+an asset. kind is company, property, or credit.
+holdings.csv
+4,603
+one vehicle's holding of an asset or of a fund's legal entity
+valuations.csv
+98,248
+one mark of an asset holding
+people.csv
+6,003
+a person an organization tracks
+person_relationships.csv
+13,440
+one relationship between a person and an asset or a firm
+watches.csv
+500
+an asset an organization watches without holding it
+fx_rates.csv
+332
+a month-end exchange rate, in US dollars per unit
+Conventions:
+	1	Every file is CSV with a header row, encoded as UTF-8.
+	2	An empty cell means the value is unknown.
+	3	Every id is a UUID. A column ending in _id refers to the id of another file. A valuation is identified by its holding and its date.
+	4	Every record except an exchange rate belongs to one organization through organization_id.
+	5	Dates use the format YYYY-MM-DD.
+	6	Amounts are in the currency named on the same row.
+	7	Percentages are numbers, so 15.00 means 15%.
+	8	A vehicle is a legal entity with owned_by_organization = true and no fund_id.
+	9	A holding with an exit_date is no longer held.
+	10	The data is a snapshot taken on 2026-11-01. The latest marks are for 2026-09-30.

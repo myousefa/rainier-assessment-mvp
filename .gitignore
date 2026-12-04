@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+
+# Secrets: never commit. Copy .env.example to .env.
+.env
+.env.*
+!.env.example
+
+# Agent worktrees (one per builder branch)
+.worktrees/
