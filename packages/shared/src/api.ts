@@ -74,7 +74,10 @@ export type Page = {
   entity: Entity;
   columns: ColumnInfo[];
   rows: RecordRow[];
-  /** Opaque, signed. Null on the last page. */
+  /**
+   * Opaque. Null on the last page. Signed over the organization and the whole filter (entity,
+   * where, sort): sent with any other filter, it is rejected with 422 `bad_request`.
+   */
   nextCursor: string | null;
 };
 

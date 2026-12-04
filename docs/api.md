@@ -33,11 +33,13 @@ HTTP errors use `ErrorResponse`:
 ## `/api/records`
 
 Runs a `BoundFilter` directly. The page uses it to:
-- fetch the next page (`cursor` from `page.nextCursor`)
-- re-run after the user edits filter rows
+- fetch the next page (`cursor` from `page.nextCursor`, sent with the unchanged filter)
+- re-run after the user edits filter rows (no cursor)
 - browse a tab with no filter (`{ "filter": { "entity": "fund" } }`)
 
 The filter goes through the same field-list checks as a model draft. The sentence checks are skipped, because there is no sentence. In each `RecordRef`, only `id` is input: the API checks it against the field's `referenceTo` type in the caller's organization (an unknown id is a 422) and re-reads `type` and `name` from the database.
+
+A cursor is signed over the organization and the whole filter (entity, where, sort). Sent with any other filter, it is a 422 `bad_request`, so paging can never resume at a position taken from a different query.
 
 ## Cell values
 
