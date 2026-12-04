@@ -1,6 +1,7 @@
 // Check 1 (docs/design.md §4): the filter against the field list. Every field exists on
-// its target, every operator suits the field's type, every value is allowed, and every
-// mention reference resolves. Enum values come back in their stored form ("UK" → GB).
+// its target, every operator suits the field's type, every value is allowed, every
+// mention reference resolves, and every unapplied phrase is marked where it belongs.
+// Enum values come back in their stored form ("UK" → GB).
 //
 // Drafts and bound filters get the same checks (docs/api.md). Only how names and dates
 // are written differs: a draft names records by mention and dates by period; a bound
@@ -32,6 +33,7 @@ import {
   type TargetDef,
 } from "../registry/index.ts";
 import { type CheckError, type CheckResult, checkError } from "./errors.ts";
+import { checkUnappliedPlacement } from "./unapplied.ts";
 import { mapWhere } from "./walk.ts";
 
 type Errors = CheckError[];
@@ -50,6 +52,7 @@ export function checkDraftFields(draft: FilterDraft): CheckResult<FilterDraft> {
   const entity = entities[draft.entity];
   const where = draft.where && checkWhere(draft.where, entity, draftRules(mentions), errors);
   checkSort(draft.sort, entity, errors);
+  errors.push(...checkUnappliedPlacement(draft));
 
   const used = new Set(draft.where ? refsIn(draft.where) : []);
   draft.mentions.forEach((mention, i) => {

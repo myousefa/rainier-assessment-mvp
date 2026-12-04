@@ -10,6 +10,7 @@ export type CheckErrorCode =
   | "value" // missing, extra, or malformed value
   | "enum" // value not in the field's list
   | "ref" // mention reference that doesn't resolve, or a mention never used
+  | "unapplied" // unapplied phrase marked in the wrong place, more than once, or not at all
   | "number" // number not written in the sentence
   | "name" // mention text not written in the sentence
   | "comparison"; // comparison with no known wording beside its number
