@@ -1,0 +1,102 @@
+// The field registry's shapes. The registry is the single description of what a filter
+// can say. The model's field list, the checks, the SQL fragments, and GET /api/catalog
+// are all generated from it, so adding a field is one entry in one target file.
+
+import type { DraftValue, Entity, FieldType, Where } from "@app/shared";
+
+/** Relation-only targets are reached through a relation and are never returned as rows. */
+export type TargetName = Entity | "holding" | "relationship" | "fund_entity";
+
+/**
+ * A SQL expression for one row of a target, given the row's table alias. Only fixed text
+ * goes here: values are always bind parameters, added by the compiler.
+ */
+export type Sql = (alias: string) => string;
+
+export type EnumValue = { value: string; label: string; synonyms?: string[] };
+
+type FieldBase = {
+  label: string;
+  /** Shown to the model in the field list. */
+  description: string;
+  sql: Sql;
+  /** Words a user might write for this field ("IRR" for net_irr). */
+  synonyms: string[];
+  sortable: boolean;
+  /** Unknown (NULL) is possible. Only nullable fields take is_null and is_not_null. */
+  nullable: boolean;
+  /** False for a record's own name: names are matched through mentions, never as values. */
+  filterable: boolean;
+};
+
+export type FieldDef = FieldBase &
+  (
+    | { type: "enum"; values: readonly EnumValue[] }
+    | { type: "reference"; referenceTo: Entity }
+    | { type: Exclude<FieldType, "enum" | "reference"> }
+  );
+
+export type RelationDef = {
+  target: TargetName;
+  label: string;
+  description: string;
+  /** Joins a related row (inner alias) to the row it belongs to (outer alias). */
+  on: (outer: string, inner: string) => string;
+};
+
+/** A phrase with a fixed meaning, set here rather than left to the model. */
+export type VocabularyEntry = { phrases: string[]; means: Where<DraftValue> };
+
+export type TargetDef = {
+  name: TargetName;
+  label: string;
+  description: string;
+  /** The FROM item for one row of the target, under the given alias. */
+  from: Sql;
+  /** Which rows of the table are this target's, when the table holds more than one kind. */
+  rowCondition?: Sql;
+  fields: Record<string, FieldDef>;
+  relations: Record<string, RelationDef>;
+  vocabulary: VocabularyEntry[];
+};
+
+export type ColumnDef = { key: string; label: string; type: FieldType; sql: Sql };
+
+/** A record type a sentence can ask for: a tab in the page. */
+export type EntityDef = TargetDef & {
+  name: Entity;
+  pluralLabel: string;
+  /** The field that names a record: the default sort and the resolver's match column. */
+  nameField: string;
+  columns: ColumnDef[];
+};
+
+// ---- Helpers for writing entries -----------------------------------------------------
+
+type Defaulted = "synonyms" | "sortable" | "filterable";
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type FieldInput = DistributiveOmit<FieldDef, Defaulted> & Partial<Pick<FieldBase, Defaulted>>;
+
+/** A field entry, filterable and unsorted unless it says otherwise. */
+export function field(input: FieldInput): FieldDef {
+  return { synonyms: [], sortable: false, filterable: true, ...input } as FieldDef;
+}
+
+/** A column of the target's own table. */
+export const column =
+  (name: string): Sql =>
+  (alias) =>
+    `${alias}.${name}`;
+
+/** A column of the target's metrics view, joined in its `from` as `<alias>_m`. */
+export const metric =
+  (name: string): Sql =>
+  (alias) =>
+    `${alias}_m.${name}`;
+
+/** A page column that shows a field as it is stored. */
+export function columnOf(fields: Record<string, FieldDef>, key: string): ColumnDef {
+  const def = fields[key];
+  if (!def) throw new Error(`No field ${key} to show as a column`);
+  return { key, label: def.label, type: def.type, sql: def.sql };
+}
