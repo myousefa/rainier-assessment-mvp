@@ -45,6 +45,10 @@ A cursor is signed over the organization and the whole filter (entity, where, so
 
 A row's `values` are keyed by column. A column that shows a field has the field's name as its key, and the name column comes first. The page uses the key to find the column's field in the catalog, for example for an enum's labels. Money is `{ "amount": "475000000.00", "currency": "EUR" }`, in the currency it is stored in: a fund's target size in the fund's currency, an asset's cost and value as USD sums ([data-model.md](data-model.md) §5.3). The page shows the currency with every amount. Percents and other exact decimals are strings.
 
+## Condition values
+
+A comparison on a money field takes a decimal string in that field's currency, such as `"500000000"`. Only USD money fields (an asset's cost and latest value) offer comparisons. Money fields in mixed currencies, such as a fund's target size, offer only `is_null` and `is_not_null` (design.md §8). Percents are plain numbers: `15` means 15%.
+
 ## Organizations in the page
 
 The organization switcher lists the development keys from the page's own env (see `apps/web/.env.example`). Switching changes the `Authorization` header and reloads. This is for local development only; production would use real sign-in.
