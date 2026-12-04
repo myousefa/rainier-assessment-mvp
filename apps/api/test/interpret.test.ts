@@ -65,16 +65,23 @@ describe("interpreting a sentence", () => {
     });
   });
 
-  test("keeps an ok draft's tree as checked, with nothing dropped", async () => {
+  test("keeps an ok draft's tree exactly as checked", async () => {
     const where = {
-      and: [{ field: "strategy", op: "eq" as const, value: "credit" }, { or: [] }],
+      and: [
+        { field: "strategy", op: "eq" as const, value: "credit" },
+        {
+          or: [
+            { field: "geography", op: "eq" as const, value: "europe" },
+            { field: "geography", op: "eq" as const, value: "global" },
+          ],
+        },
+      ],
     };
     const draft: FilterDraft = { entity: "fund", where, mentions: [], unapplied: [] };
     const { model } = scripted(answer(draft));
-    expect(await interpret("Credit funds", model, quiet)).toMatchObject({
-      status: "ok",
-      draft: { where },
-    });
+    const result = await interpret("Credit funds in Europe or global", model, quiet);
+    expect(result).toMatchObject({ status: "ok" });
+    expect(result.status === "ok" && result.draft.where).toEqual(where);
   });
 
   test("rejects the sentence as uninterpretable when the repair fails too", async () => {
