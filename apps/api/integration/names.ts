@@ -1,6 +1,7 @@
 // The name resolver against the database (design.md §5). Run with `bun run test:api`.
 
 import { afterAll, expect, test } from "bun:test";
+import type { Entity } from "@app/shared";
 import { createPool, withOrg } from "../src/db/index.ts";
 import { resolveName } from "../src/names/resolve.ts";
 
@@ -10,8 +11,33 @@ const BIRCHWOOD = "859fe279-b298-4f14-ba99-7bc4d2c6d280";
 const pool = createPool(Bun.env.DATABASE_URL ?? "");
 afterAll(() => pool.end());
 
-const resolve = (orgId: string, text: string) =>
-  withOrg(pool, orgId, (db) => resolveName(db, text, "vehicle"));
+const resolve = (orgId: string, text: string, type: Entity = "vehicle") =>
+  withOrg(pool, orgId, (db) => resolveName(db, text, type));
+
+test('One clear match: "Kestrel Partners" is found, not Kestrel Capital Partners', async () => {
+  expect(await resolve(ALDER, "Kestrel Partners", "firm")).toMatchObject({
+    found: true,
+    record: { type: "firm", name: "Kestrel Partners" },
+    alternatives: [],
+  });
+});
+
+test('Several matches: Alder\'s two people named "Dana Reyes" are told apart by city', async () => {
+  expect(await resolve(ALDER, "Dana Reyes", "person")).toMatchObject({
+    found: false,
+    problem: "ambiguous",
+    candidates: [
+      { name: "Dana Reyes", detail: "Boston · United States" },
+      { name: "Dana Reyes", detail: "New York · United States" },
+    ],
+  });
+});
+
+test('No match: "Kestrel Growth Fund I" never finds Fund IV, which is suggested first', async () => {
+  const result = await resolve(BIRCHWOOD, "Kestrel Growth Fund I", "fund");
+  expect(result).toMatchObject({ found: false, problem: "not_found" });
+  expect(result.found ? undefined : result.candidates[0]?.name).toBe("Kestrel Growth Fund IV");
+});
 
 test('"Alder Quarry" is ambiguous: the LP and the Trust share the name without legal form', async () => {
   expect(await resolve(ALDER, "Alder Quarry")).toMatchObject({
