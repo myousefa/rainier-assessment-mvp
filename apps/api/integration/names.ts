@@ -32,6 +32,16 @@ test("The exact name wins, ignoring case, and the near name is listed", async ()
   });
 });
 
+test("The exact name ignores punctuation and spaces, so a dotted legal form picks one", async () => {
+  for (const typed of ["Alder Quarry L.P.", "Alder Quarry, LP", "alder quarry lp"]) {
+    expect(await resolve(ALDER, typed)).toMatchObject({
+      found: true,
+      record: { type: "vehicle", name: "Alder Quarry LP" },
+      alternatives: [{ name: "Alder Quarry Trust" }],
+    });
+  }
+});
+
 test("Birchwood can't see Alder's vehicle", async () => {
   expect(await resolve(BIRCHWOOD, "Alder Holdings")).toEqual({
     found: false,

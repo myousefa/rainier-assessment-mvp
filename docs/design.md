@@ -199,8 +199,8 @@ The model returns a corrected filter, which is checked again. If it still fails,
 ## 5. Names: rejected as `invalid` when unclear
 
 The resolver searches only the user's organization, using a normalized-name column and index on each table. The mention's type (firm, fund, asset, vehicle, person) decides which tables it searches. It tries, in this order:
-1. Exact name.
-2. The same name ignoring punctuation and a legal-form word (LLC, L.P., Inc., Ltd, GmbH, Trust, …).
+1. Exact name, ignoring case, spaces, and punctuation: "Alder Quarry L.P." is the LP.
+2. The same name also ignoring a legal-form word (LLC, L.P., Inc., Ltd, GmbH, Trust, …).
 3. A prefix of whole words that completes exactly one name.
 
 Anything looser only produces suggestions. Numerals must match exactly: "Fund I" is never "Fund IV".
