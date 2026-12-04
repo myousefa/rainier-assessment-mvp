@@ -437,6 +437,14 @@ SET LOCAL statement_timeout = '3s';
 COMMIT;
 ```
 
+**The API's login role.** The API logs in as `rainier_app`. It owns nothing, has no `BYPASSRLS`, and holds no privileges of its own. Its only grant is membership in `rainier_query` without inheritance, so a query that skips `SET LOCAL ROLE` fails instead of running:
+
+```sql
+CREATE ROLE rainier_app LOGIN NOINHERIT PASSWORD '…' IN ROLE rainier_query;
+```
+
+A login role belongs to the environment, not the schema, so it isn't a migration. `bun run db:reset` creates it from `DATABASE_URL`. In production it would be provisioned with a managed secret.
+
 ## 6. Field catalog (MVP registry)
 
 This is the query surface the model is shown. Each field maps to one SQL expression in the compiler.
