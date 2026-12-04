@@ -49,7 +49,7 @@ A row's `values` are keyed by column. A column that shows a field has the field'
 
 A comparison on a money field takes a decimal string in that field's currency, such as `"500000000"`. Only money fields with a single currency offer comparisons; the catalog gives that currency as `FieldInfo.currency` (today: an asset's cost and latest value, in USD). Money fields in mixed currencies, such as a fund's target size, offer only `is_null` and `is_not_null` (design.md §8). Percents are plain numbers: `15` means 15%.
 
-Values outside what the database can compare are a 422 `bad_request`, never a 500. A year (a fund's vintage, a firm's founding year) is a whole number from 1000 to 9999. A relation's count is a whole number from 0 to 1,000,000. A date is a real calendar date from `1000-01-01` to `9999-12-31`. Every other number is finite.
+Values outside what the database can compare are a 422 `bad_request`, never a 500. A year (a fund's vintage, a firm's founding year) is a whole number from 1000 to 9999. A relation's count is a whole number from 0 to 1,000,000. A money amount has at most 15 digits before the decimal point and 2 after, such as `"999999999999999.99"`. A date is a real calendar date from `1000-01-01` to `9999-12-31`. Every other number is finite.
 
 ## Organizations in the page
 

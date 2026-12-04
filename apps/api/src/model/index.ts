@@ -8,7 +8,8 @@ import { fakeModelClient } from "./fake.ts";
 export type * from "./client.ts";
 export { ModelUnavailableError } from "./client.ts";
 
-const DEFAULT_MODEL = "claude-opus-5-5";
+/** The model used when ANTHROPIC_MODEL is empty. */
+export const DEFAULT_MODEL = "claude-opus-5-5";
 
 export function createModelClient(
   env: { ANTHROPIC_API_KEY?: string; ANTHROPIC_MODEL?: string },

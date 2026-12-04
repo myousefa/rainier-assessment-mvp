@@ -117,10 +117,12 @@ export type BoundValue =
 
 /**
  * A money amount compared in a bound filter: a decimal string, digits with an optional decimal
- * point ("500000000", "12.5"), so it stays exact (docs/api.md, "Condition values").
+ * point ("500000000", "12.5"), so it stays exact (docs/api.md, "Condition values"). At most 15
+ * digits before the point and 2 after: past any real amount, and short enough that the
+ * database never overflows comparing it.
  */
 export function isDecimalAmount(text: string): boolean {
-  return /^\d+(\.\d+)?$/.test(text);
+  return /^\d{1,15}(\.\d{1,2})?$/.test(text);
 }
 
 /** A checked filter with names and dates bound. The page shows it, edits it, and sends it back. */

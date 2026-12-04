@@ -1,8 +1,7 @@
-// A sentence to a checked draft (docs/design.md §4, §6): the model's answer is parsed, its
-// groups turned back into and, or, and not (wire.ts), and checked against the field list and
-// the sentence. Problems the model can fix get exactly one repair round; anything still wrong
-// rejects the sentence as uninterpretable. Then the unapplied phrases decide between ok,
-// partial, and unsupported. Pure apart from the model.
+// A sentence to a checked draft (docs/design.md §4, §6): the model's answer is parsed and
+// checked against the field list and the sentence. Problems the model can fix get exactly
+// one repair round; anything still wrong rejects the sentence as uninterpretable. Then the
+// unapplied phrases decide between ok, partial, and unsupported. Pure apart from the model.
 //
 // Names are still mention text and dates still periods: binding them needs the database
 // and the reference date, and happens after this.
@@ -13,7 +12,6 @@ import { checkAgainstSentence, type SentenceCheck } from "../filter/check-senten
 import { type CheckError, checkError, formatCheckError } from "../filter/errors.ts";
 import { parseFilterDraft } from "../filter/parse.ts";
 import { unappliedOutcome, withoutUnapplied } from "../filter/unapplied.ts";
-import { fromWire } from "../filter/wire.ts";
 import type { Log, ModelClient } from "../model/index.ts";
 import { repairMessage } from "../model/prompt.ts";
 
@@ -63,14 +61,12 @@ export async function interpret(
 function check(answer: string, sentence: string): SentenceCheck {
   let json: unknown;
   try {
-    json = JSON.parse(answer);
+    json = parseAnswer(answer);
   } catch {
     const error = checkError("shape", "filter", "The answer is not valid JSON.");
     return { ok: false, repairable: true, errors: [error] };
   }
-  const converted = fromWire(json);
-  if (!converted.ok) return { ok: false, repairable: true, errors: converted.errors };
-  const parsed = parseFilterDraft(converted.value);
+  const parsed = parseFilterDraft(json);
   if (!parsed.ok) return { ok: false, repairable: true, errors: parsed.errors };
 
   // Both checks run even when the first fails, so the one repair round hears every problem.
@@ -79,6 +75,15 @@ function check(answer: string, sentence: string): SentenceCheck {
   if (fields.ok || (!bySentence.ok && !bySentence.repairable)) return bySentence;
   const sentenceErrors = bySentence.ok ? [] : bySentence.errors;
   return { ok: false, repairable: true, errors: [...fields.errors, ...sentenceErrors] };
+}
+
+/**
+ * The JSON object the model was told to reply with. One surrounding ```json fence is
+ * tolerated, since models often add one; any other text around it makes the answer invalid.
+ */
+function parseAnswer(answer: string): unknown {
+  const fenced = /^```json\s*([\s\S]*?)\s*```$/.exec(answer.trim());
+  return JSON.parse(fenced?.[1] ?? answer);
 }
 
 function conclude(checked: SentenceCheck, log: Log): Interpretation {

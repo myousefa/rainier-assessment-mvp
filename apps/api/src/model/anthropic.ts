@@ -1,9 +1,9 @@
-// The real model client (docs/design.md §4): one request per model turn, with the output
-// held to the filter's JSON Schema. Failures become ModelUnavailableError, a 503 to the
-// caller; a refusal is an answer of its own, which the pipeline reports as uninterpretable.
+// The real model client (docs/design.md §4): one request per model turn. The answer comes
+// back as plain text, and the pipeline parses and checks it. Failures become
+// ModelUnavailableError, a 503 to the caller; a refusal is an answer of its own, which the
+// pipeline reports as uninterpretable.
 
 import Anthropic from "@anthropic-ai/sdk";
-import { wireDraftJsonSchema } from "../filter/schema.ts";
 import {
   type Log,
   type ModelClient,
@@ -37,10 +37,7 @@ export function anthropicModelClient(
             // the model rejects both. Low effort is enough to fill in a filter.
             system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
             messages: messagesFor(request),
-            output_config: {
-              effort: "low",
-              format: { type: "json_schema", schema: wireDraftJsonSchema },
-            },
+            output_config: { effort: "low" },
           },
           // One attempt, one timeout, then 503 (design §8). A retry would double the wait,
           // and a 429's retry-after could add any amount to it.
