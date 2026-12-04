@@ -1,6 +1,9 @@
 // The database's test. Logs in as the API's role and runs every query the way the API will
 // (data-model.md §5.5), then checks tenant isolation and the golden answers in data-model.md §2,
-// read as chosen in design.md §9. Prints PASS or FAIL per check; exits 1 if any fail.
+// read as chosen in design.md §9. Run it with `bun run db:check`: it needs the database, so its
+// name keeps it out of a plain `bun test`. Tests in a file run in order.
+
+import { afterAll, expect, test } from "bun:test";
 import { SQL, type TransactionSQL } from "bun";
 
 const ALDER = "0c337ce6-e04d-4c56-9974-92230a99c8c3";
@@ -10,9 +13,9 @@ const BIRCHWOOD = "859fe279-b298-4f14-ba99-7bc4d2c6d280";
 const app = new SQL(requireEnv("DATABASE_URL"), { max: 1 });
 // The superuser skips row-level security, so the only thing that can stop its insert is the key.
 const admin = new SQL(requireEnv("ADMIN_DATABASE_URL"), { max: 1 });
+afterAll(() => Promise.all([app.close(), admin.close()]));
 
 type Tx = TransactionSQL;
-type Check = { name: string; expected: unknown; actual: () => Promise<unknown> };
 
 function requireEnv(name: string): string {
   const value = Bun.env[name];
@@ -36,17 +39,6 @@ function withoutOrg() {
     await tx`SET LOCAL ROLE rainier_query`;
     return tx`SELECT count(*) FROM funds`;
   });
-}
-
-/** Resolves to the SQLSTATE the query failed with, or "no error". */
-async function errorCode(query: Promise<unknown>): Promise<string> {
-  try {
-    await query;
-    return "no error";
-  } catch (error) {
-    if (error instanceof SQL.PostgresError && error.errno) return error.errno;
-    throw error;
-  }
 }
 
 async function count(rows: Promise<{ n: number }[]>): Promise<number> {
@@ -81,9 +73,9 @@ const TENANT_RELATIONS = [
 
 async function otherOrgsRows(tx: Tx, orgId: string): Promise<number> {
   let total = await count(tx`SELECT count(*)::int AS n FROM organizations WHERE id <> ${orgId}`);
-  for (const relation of TENANT_RELATIONS) {
+  for (const name of TENANT_RELATIONS) {
     total += await count(
-      tx.unsafe(`SELECT count(*)::int AS n FROM ${relation} WHERE organization_id <> $1`, [orgId]),
+      tx.unsafe(`SELECT count(*)::int AS n FROM ${name} WHERE organization_id <> $1`, [orgId]),
     );
   }
   return total;
@@ -98,18 +90,6 @@ function insertCrossOrgWatch() {
       FROM assets WHERE organization_id = ${BIRCHWOOD} LIMIT 1`;
     throw new Error("cross-org insert was accepted");
   });
-}
-
-async function appRoleProblems(): Promise<string[]> {
-  const [role] = await app`
-    SELECT rolsuper, rolbypassrls,
-           (SELECT count(*)::int FROM pg_class WHERE relowner = r.oid) AS owned
-    FROM pg_roles r WHERE rolname = current_user`;
-  const problems: string[] = [];
-  if (role.rolsuper) problems.push("superuser");
-  if (role.rolbypassrls) problems.push("bypassrls");
-  if (role.owned > 0) problems.push(`owns ${role.owned} relations`);
-  return problems;
 }
 
 // No query below filters by organization: row-level security alone scopes each answer.
@@ -218,66 +198,40 @@ const golden: {
   },
 ];
 
-// Order matters: the first check needs a connection that has never had an org set.
-const checks: Check[] = [
-  {
-    name: "No org set, fresh connection: query fails",
-    expected: "42704", // unrecognized configuration parameter
-    actual: () => errorCode(withoutOrg()),
-  },
-  {
-    name: "App role: not superuser, no BYPASSRLS, owns nothing",
-    expected: [],
-    actual: appRoleProblems,
-  },
-  {
-    name: "Alder sees no other organization's rows",
-    expected: 0,
-    actual: () => asOrg(ALDER, (tx) => otherOrgsRows(tx, ALDER)),
-  },
-  {
-    name: "Birchwood sees no other organization's rows",
-    expected: 0,
-    actual: () => asOrg(BIRCHWOOD, (tx) => otherOrgsRows(tx, BIRCHWOOD)),
-  },
-  {
-    name: "No org set, reused connection: query fails",
-    expected: "22P02", // invalid input syntax for type uuid: ""
-    actual: () => errorCode(withoutOrg()),
-  },
-  {
-    name: "Cross-org foreign key insert is rejected",
-    expected: "23503", // foreign_key_violation
-    actual: () => errorCode(insertCrossOrgWatch()),
-  },
-  ...golden.map(({ sentence, expected, query }) => ({
-    name: sentence,
-    expected,
-    actual: async () => [await asOrg(ALDER, query), await asOrg(BIRCHWOOD, query)],
-  })),
-];
+// The first test needs a connection that has never had an org set.
+test("No org set, fresh connection: query fails", async () => {
+  // unrecognized configuration parameter
+  await expect(withoutOrg()).rejects.toMatchObject({ errno: "42704" });
+});
 
-function show(value: unknown): string {
-  if (!Array.isArray(value)) return String(value);
-  if (value.length === 0) return "none";
-  return value.map((item) => (Array.isArray(item) ? item.join(", ") : String(item))).join(" | ");
+test("App role: not superuser, no BYPASSRLS, owns nothing", async () => {
+  const [role] = await app`
+    SELECT rolsuper, rolbypassrls,
+           (SELECT count(*)::int FROM pg_class WHERE relowner = r.oid) AS owned
+    FROM pg_roles r WHERE rolname = current_user`;
+  expect(role).toEqual({ rolsuper: false, rolbypassrls: false, owned: 0 });
+});
+
+test("Alder sees no other organization's rows", async () => {
+  expect(await asOrg(ALDER, (tx) => otherOrgsRows(tx, ALDER))).toBe(0);
+});
+
+test("Birchwood sees no other organization's rows", async () => {
+  expect(await asOrg(BIRCHWOOD, (tx) => otherOrgsRows(tx, BIRCHWOOD))).toBe(0);
+});
+
+test("No org set, reused connection: query fails", async () => {
+  // invalid input syntax for type uuid: ""
+  await expect(withoutOrg()).rejects.toMatchObject({ errno: "22P02" });
+});
+
+test("Cross-org foreign key insert is rejected", async () => {
+  // foreign_key_violation
+  await expect(insertCrossOrgWatch()).rejects.toMatchObject({ errno: "23503" });
+});
+
+for (const { sentence, expected, query } of golden) {
+  test(sentence, async () => {
+    expect([await asOrg(ALDER, query), await asOrg(BIRCHWOOD, query)]).toEqual(expected);
+  });
 }
-
-const width = Math.max(...checks.map((check) => check.name.length));
-let failures = 0;
-for (const check of checks) {
-  let actual: unknown;
-  try {
-    actual = await check.actual();
-  } catch (error) {
-    actual = `error: ${error instanceof Error ? error.message : error}`;
-  }
-  const pass = Bun.deepEquals(actual, check.expected);
-  if (!pass) failures++;
-  const detail = pass ? show(actual) : `${show(actual)}  (expected ${show(check.expected)})`;
-  console.log(`${pass ? "PASS" : "FAIL"}  ${check.name.padEnd(width)}  ${detail}`);
-}
-console.log(`\n${checks.length - failures} of ${checks.length} checks passed`);
-
-await Promise.all([app.close(), admin.close()]);
-process.exit(failures === 0 ? 0 : 1);
