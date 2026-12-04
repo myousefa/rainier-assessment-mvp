@@ -8,6 +8,8 @@ export type RecordsQuery = { filter: BoundFilter; firstPage?: Page };
 export type RecordsState = {
   /** The rows on screen. While another filter loads, they stay (dimmed) until its rows arrive. */
   page: Page | null;
+  /** The filter that produced `page`. Its cursor goes back with this filter, never another. */
+  filter: BoundFilter | null;
   loading: boolean;
   error: string | null;
   loadingMore: boolean;
@@ -16,6 +18,7 @@ export type RecordsState = {
 
 const INITIAL: RecordsState = {
   page: null,
+  filter: null,
   loading: true,
   error: null,
   loadingMore: false,
@@ -35,13 +38,15 @@ export function useRecords(api: Api, query: RecordsQuery) {
   const load = useCallback(async () => {
     const run = ++latest.current;
     if (query.firstPage) {
-      setState({ ...INITIAL, page: query.firstPage, loading: false });
+      setState({ ...INITIAL, page: query.firstPage, filter: query.filter, loading: false });
       return;
     }
     setState((current) => ({ ...current, loading: true, error: null, moreError: null }));
     try {
       const { page } = await api.records({ filter: query.filter });
-      if (run === latest.current) setState({ ...INITIAL, page, loading: false });
+      if (run === latest.current) {
+        setState({ ...INITIAL, page, filter: query.filter, loading: false });
+      }
     } catch (error) {
       if (run === latest.current) {
         setState({ ...INITIAL, loading: false, error: errorMessage(error) });
@@ -54,13 +59,13 @@ export function useRecords(api: Api, query: RecordsQuery) {
   }, [load]);
 
   const loadMore = useCallback(async () => {
-    const { page } = state;
-    if (!page?.nextCursor || state.loading || state.loadingMore) return;
+    const { page, filter } = state;
+    if (!page?.nextCursor || !filter || state.loading || state.loadingMore) return;
     const run = latest.current;
     setState({ ...state, loadingMore: true, moreError: null });
     try {
       // A cursor is signed over the filter that produced it, so it goes back with that filter.
-      const next = await api.records({ filter: query.filter, cursor: page.nextCursor });
+      const next = await api.records({ filter, cursor: page.nextCursor });
       if (run !== latest.current) return;
       const rows = [...page.rows, ...next.page.rows];
       setState({ ...state, page: { ...next.page, rows }, loadingMore: false, moreError: null });
@@ -68,7 +73,7 @@ export function useRecords(api: Api, query: RecordsQuery) {
       if (run !== latest.current) return;
       setState({ ...state, loadingMore: false, moreError: errorMessage(error) });
     }
-  }, [api, query, state]);
+  }, [api, state]);
 
   return { state, loadMore: () => void loadMore(), retry: () => void load() };
 }
