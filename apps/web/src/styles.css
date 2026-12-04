@@ -940,6 +940,18 @@ h1 {
   background: transparent;
 }
 
+/* The character count under the box, shown only near the limit. */
+.ai-count {
+  margin: 0;
+  font-size: 13px;
+  text-align: right;
+  color: var(--muted);
+}
+
+.ai-count.over {
+  color: var(--error);
+}
+
 .send {
   width: 40px;
   height: 40px;
