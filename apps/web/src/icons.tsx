@@ -42,6 +42,43 @@ export const CheckIcon = () => (
   </Svg>
 );
 
+export const FilterIcon = () => (
+  <Svg size={20}>
+    <path d="M3 6h18M6 12h12M10 18h4" />
+  </Svg>
+);
+
+export const CloseIcon = () => (
+  <Svg size={14} strokeWidth={2}>
+    <path d="M18 6 6 18M6 6l12 12" />
+  </Svg>
+);
+
+export const TrashIcon = () => (
+  <Svg>
+    <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
+  </Svg>
+);
+
+export const ChatIcon = () => (
+  <Svg size={18} strokeWidth={1.9}>
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    <path d="M8 9h8M8 13h5" />
+  </Svg>
+);
+
+export const SendIcon = () => (
+  <Svg size={18} strokeWidth={2.2}>
+    <path d="M12 19V5M5 12l7-7 7 7" />
+  </Svg>
+);
+
+export const PlusIcon = () => (
+  <Svg strokeWidth={2}>
+    <path d="M12 5v14M5 12h14" />
+  </Svg>
+);
+
 /** The column-header icon for a field type. */
 export function TypeIcon({ type }: { type: FieldType }) {
   switch (type) {

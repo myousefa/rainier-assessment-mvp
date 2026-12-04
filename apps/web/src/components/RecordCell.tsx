@@ -1,6 +1,7 @@
 import type { CellValue, ColumnInfo, FieldInfo } from "@app/shared";
-import { formatCell, groupDigits, humanize } from "../format.ts";
+import { formatCell, formatMoneyExact } from "../format.ts";
 import { CheckIcon } from "../icons.tsx";
+import { EnumTag } from "./Tags.tsx";
 
 type Props = {
   column: ColumnInfo;
@@ -11,15 +12,10 @@ type Props = {
   isName: boolean;
 };
 
-/** The number of tag colors in styles.css (.tag-0 to .tag-6). */
-const TAG_COLORS = 7;
-const NEUTRAL_TAG = 5;
-
 export function RecordCell({ column, value, field, isName }: Props) {
   const className = `type-${column.type}${isName ? " cell-name" : ""}`;
   // Money is shown rounded, so the exact amount is a hover away.
-  const title =
-    column.type === "money" && typeof value === "string" ? groupDigits(value) : undefined;
+  const title = typeof value === "object" && value !== null ? formatMoneyExact(value) : undefined;
 
   return (
     <td className={className} title={title}>
@@ -32,15 +28,6 @@ export function RecordCell({ column, value, field, isName }: Props) {
       )}
     </td>
   );
-}
-
-/** An enum value as a colored tag. Each value keeps its color: its position in the catalog's list. */
-function EnumTag({ value, field }: { value: string; field: FieldInfo | undefined }) {
-  const options = field?.values ?? [];
-  const index = options.findIndex((option) => option.value === value);
-  const label = options[index]?.label ?? humanize(value);
-  const color = index >= 0 ? index % TAG_COLORS : NEUTRAL_TAG;
-  return <span className={`tag tag-${color}`}>{label}</span>;
 }
 
 function BooleanMark({ value }: { value: boolean }) {

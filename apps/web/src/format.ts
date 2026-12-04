@@ -1,7 +1,7 @@
-// Cell values as display text. Money and percent values arrive as exact decimal strings and are
+// Cell values as display text. Money amounts and percents arrive as exact decimal strings and are
 // never parsed into floating-point numbers, so formatting can't change their digits: rounding is
 // done on whole numbers with BigInt.
-import type { CellValue, FieldType } from "@app/shared";
+import type { CellValue, FieldType, Money } from "@app/shared";
 
 /** Shown for a missing value. */
 export const EMPTY = "—";
@@ -13,10 +13,9 @@ const MILLION = 1_000_000n;
 export function formatCell(value: CellValue | undefined, type: FieldType): string {
   if (value === null || value === undefined) return EMPTY;
   if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "object") return formatMoney(value);
   const text = String(value);
   switch (type) {
-    case "money":
-      return formatMoney(text);
     case "percent":
       return `${text}%`;
     case "date":
@@ -30,11 +29,23 @@ export function formatCell(value: CellValue | undefined, type: FieldType): strin
 }
 
 /**
- * Money, compact: millions to one decimal from a million up ("12345678" → "12.3M"), whole units
- * below ("950000.50" → "950,001"). No currency symbol: the contract doesn't say which currency
- * an amount is in.
+ * "EUR 475M". Amounts in one column can be in different currencies, so every amount shows its
+ * own. The amount is compact (see formatAmount); formatMoneyExact gives every digit.
  */
-export function formatMoney(value: string): string {
+export function formatMoney({ amount, currency }: Money): string {
+  return `${currency} ${formatAmount(amount)}`;
+}
+
+/** "EUR 475,000,000.00": every digit, for hover text. */
+export function formatMoneyExact({ amount, currency }: Money): string {
+  return `${currency} ${groupDigits(amount)}`;
+}
+
+/**
+ * A decimal amount, compact: millions to one decimal from a million up ("12345678" → "12.3M"),
+ * whole units below ("950000.50" → "950,001").
+ */
+export function formatAmount(value: string): string {
   const match = /^(-?)(\d+)(?:\.(\d+))?$/.exec(value);
   if (!match) return value;
   const [, sign = "", digits = "", decimals = ""] = match;

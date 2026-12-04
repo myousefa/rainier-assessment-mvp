@@ -1,5 +1,14 @@
 import { describe, expect, test } from "bun:test";
-import { EMPTY, formatCell, formatDate, formatMoney, groupDigits, humanize } from "./format.ts";
+import {
+  EMPTY,
+  formatAmount,
+  formatCell,
+  formatDate,
+  formatMoney,
+  formatMoneyExact,
+  groupDigits,
+  humanize,
+} from "./format.ts";
 
 describe("formatCell", () => {
   test("shows a dash for a missing value of any type", () => {
@@ -23,32 +32,45 @@ describe("formatCell", () => {
   });
 
   test("routes money, dates and enums to their formatters", () => {
-    expect(formatCell("475000000.00", "money")).toBe("475M");
+    expect(formatCell({ amount: "475000000.00", currency: "EUR" }, "money")).toBe("EUR 475M");
     expect(formatCell("2026-09-30", "date")).toBe("30 Sep 2026");
     expect(formatCell("real_estate", "enum")).toBe("Real estate");
   });
 });
 
 describe("formatMoney", () => {
+  test("puts the currency before the compact amount", () => {
+    expect(formatMoney({ amount: "475000000.00", currency: "EUR" })).toBe("EUR 475M");
+    expect(formatMoney({ amount: "950000.00", currency: "USD" })).toBe("USD 950,000");
+  });
+
+  test("gives every digit in the exact form", () => {
+    expect(formatMoneyExact({ amount: "475000000.00", currency: "EUR" })).toBe(
+      "EUR 475,000,000.00",
+    );
+  });
+});
+
+describe("formatAmount", () => {
   test("shows millions to one decimal, without a trailing .0", () => {
-    expect(formatMoney("475000000.00")).toBe("475M");
-    expect(formatMoney("12345678")).toBe("12.3M");
-    expect(formatMoney("1008000000")).toBe("1,008M");
+    expect(formatAmount("475000000.00")).toBe("475M");
+    expect(formatAmount("12345678")).toBe("12.3M");
+    expect(formatAmount("1008000000")).toBe("1,008M");
   });
 
   test("rounds half up exactly at the boundary", () => {
-    expect(formatMoney("1049999.99")).toBe("1M");
-    expect(formatMoney("1050000.00")).toBe("1.1M");
+    expect(formatAmount("1049999.99")).toBe("1M");
+    expect(formatAmount("1050000.00")).toBe("1.1M");
   });
 
   test("shows amounts under a million in whole units", () => {
-    expect(formatMoney("950000.49")).toBe("950,000");
-    expect(formatMoney("950000.50")).toBe("950,001");
-    expect(formatMoney("-2500")).toBe("-2,500");
+    expect(formatAmount("950000.49")).toBe("950,000");
+    expect(formatAmount("950000.50")).toBe("950,001");
+    expect(formatAmount("-2500")).toBe("-2,500");
   });
 
   test("returns anything that isn't a decimal unchanged", () => {
-    expect(formatMoney("n/a")).toBe("n/a");
+    expect(formatAmount("n/a")).toBe("n/a");
   });
 });
 

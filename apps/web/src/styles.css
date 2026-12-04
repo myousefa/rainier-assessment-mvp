@@ -6,11 +6,21 @@
   --line: #e7e7e4;
   --line-soft: #efefed;
   --control: #dadce0;
+  --control-strong: #c9cdd3;
   --surface: #ffffff;
+  --surface-2: #fafaf9;
   --tab-on: #f1f1ef;
   --accent: #2563eb;
+  --blue: #1d4ed8;
+  --blue-bg: #eaf0fe;
+  --ai-bg: #f5f8ff;
+  --ai-line: #c7d5f8;
+  --ai-tag-bg: #dce6fd;
+  --bubble: #ecedef;
+  --popover-line: #e2e4e8;
   --mark-off: #8c9198;
   --error: #b42318;
+  --warn: #8a3f0f;
   font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 14px;
   line-height: 1.45;
@@ -62,6 +72,10 @@ button:disabled {
   color: var(--muted);
 }
 
+.small {
+  font-size: 13px;
+}
+
 .page {
   max-width: 1440px;
   margin: 0 auto;
@@ -111,6 +125,13 @@ h1 {
   max-width: 760px;
 }
 
+.topbar-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
 .org-switcher {
   display: flex;
   align-items: center;
@@ -140,6 +161,36 @@ h1 {
   border-radius: 10px;
   background: var(--surface);
   font-weight: 500;
+}
+
+.btn-small {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--fg-2);
+}
+
+.link-btn {
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .select {
@@ -199,7 +250,113 @@ h1 {
   font-weight: 600;
 }
 
-/* ── Tags: an enum value's color is its position in the catalog's list ─────────────────────── */
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tool {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--fg-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.icon-btn:hover,
+.link-btn:hover,
+.tool:hover {
+  background: var(--tab-on);
+}
+
+.tool.is-on,
+.tool.is-open {
+  background: var(--blue-bg);
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.ai-button {
+  height: 44px;
+  margin-left: 8px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── Chips ──────────────────────────────────────────────────────────────────────────────────── */
+
+.chips {
+  list-style: none;
+  margin: 0;
+  padding: 10px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.chip {
+  min-height: 32px;
+  padding: 0 6px 0 12px;
+  border: 1px solid var(--control);
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--fg-2);
+}
+
+.chip strong {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.chip.is-ai {
+  padding-left: 8px;
+  border-color: var(--ai-line);
+  background: var(--ai-bg);
+}
+
+.chip-remove {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ai-tag {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--ai-tag-bg);
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.45;
+}
+
+/* ── Tags: a listed enum value's color comes from its position in the catalog's list ──────── */
 
 .tag {
   display: inline-block;
@@ -236,13 +393,14 @@ h1 {
 }
 
 .tag-5 {
-  background: #ececea;
-  color: #45474d;
-}
-
-.tag-6 {
   background: #f9e3ec;
   color: #8e2453;
+}
+
+/* A value the catalog doesn't list. */
+.tag-neutral {
+  background: #ececea;
+  color: #45474d;
 }
 
 /* ── Table ──────────────────────────────────────────────────────────────────────────────────── */
@@ -253,10 +411,18 @@ h1 {
   border-bottom: 1px solid var(--line);
 }
 
+.chips + .table-box {
+  border-top: 1px solid var(--line);
+}
+
 .table-box table {
   min-width: 100%;
   border-collapse: separate;
   border-spacing: 0;
+}
+
+.table-box table.is-loading tbody {
+  opacity: 0.5;
 }
 
 .table-box th {
@@ -402,6 +568,391 @@ h1 {
   font-size: 13px;
 }
 
+.warn-text {
+  color: var(--warn);
+}
+
+/* ── Popover and filter rows ────────────────────────────────────────────────────────────────── */
+
+.popover {
+  position: absolute;
+  top: 60px;
+  right: 0;
+  z-index: 5;
+  width: min(520px, 100%);
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--popover-line);
+  border-radius: 14px;
+  box-shadow:
+    0 16px 40px rgba(17, 24, 39, 0.14),
+    0 2px 6px rgba(17, 24, 39, 0.06);
+}
+
+.menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 6px;
+}
+
+.menu-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.filter-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 12px 12px;
+}
+
+.filter-rows > .muted {
+  margin: 0;
+  padding: 4px;
+}
+
+.filter-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 0.95fr) minmax(0, 0.7fr) minmax(0, 1.6fr) 32px;
+  gap: 4px;
+  align-items: center;
+  padding: 4px;
+  border-radius: 10px;
+}
+
+.filter-row.is-ai {
+  background: var(--ai-bg);
+}
+
+.row-lead {
+  padding-left: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.fixed-text {
+  grid-column: 2 / span 3;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.fixed-text > .clip {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.filter-row > .icon-btn {
+  width: 32px;
+}
+
+.value-box {
+  min-height: 36px;
+  min-width: 0;
+  padding: 0 6px;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  background: var(--surface);
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.value-box .tag {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.value-box > .ai-tag {
+  margin-left: auto;
+}
+
+.value-button {
+  text-align: left;
+}
+
+.value-none {
+  background: var(--surface-2);
+}
+
+.placeholder {
+  color: var(--muted);
+}
+
+.bare-input,
+.bare-select {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+}
+
+.bare-input.num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.number-input {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.unit {
+  color: var(--muted);
+}
+
+.row-extra {
+  grid-column: 2 / span 3;
+  padding: 6px 8px;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.choice-list {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.add-btn {
+  align-self: flex-start;
+  height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg-2);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ── AI search ──────────────────────────────────────────────────────────────────────────────── */
+
+.ai-panel {
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ai-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ai-icon {
+  display: inline-flex;
+  color: var(--blue);
+}
+
+.examples {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.example {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--control);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--fg-2);
+  font-size: 13px;
+  text-align: left;
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bubble {
+  align-self: flex-end;
+  max-width: 86%;
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 12px 12px 4px 12px;
+  background: var(--bubble);
+  overflow-wrap: anywhere;
+}
+
+.reply-card {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--popover-line);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.reply-card p {
+  margin: 0;
+}
+
+.reply-title {
+  font-weight: 500;
+}
+
+.reply-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: var(--fg-2);
+  line-height: 1.55;
+}
+
+.reply-banner {
+  margin: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.reply-banner p {
+  margin: 0;
+}
+
+.name-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.name-chip {
+  padding: 0 12px;
+  cursor: help;
+}
+
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.candidates {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.candidate {
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 1px solid var(--control-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.candidate-name {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.candidate-meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ai-box {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid var(--control-strong);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.ai-label {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.ai-box textarea {
+  border: 0;
+  outline: none;
+  resize: none;
+  font-size: 14px;
+  padding: 4px 0;
+  background: transparent;
+}
+
+.send {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* ── Small screens ──────────────────────────────────────────────────────────────────────────── */
 
 @media (max-width: 720px) {
@@ -411,5 +962,27 @@ h1 {
 
   h1 {
     font-size: 28px;
+  }
+
+  .tools {
+    flex-wrap: wrap;
+  }
+
+  .filter-row {
+    grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1fr) 36px;
+  }
+
+  .filter-row > .value-box,
+  .filter-row > .value-button {
+    grid-column: 2 / span 2;
+  }
+
+  .fixed-text,
+  .row-extra {
+    grid-column: 2 / span 2;
+  }
+
+  .candidates {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
