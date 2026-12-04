@@ -14,6 +14,7 @@
     "dev:api": "bun --watch apps/api/src/main.ts",
     "dev:web": "bun run --cwd apps/web dev",
     "test": "bun test",
+    "test:api": "bun test ./apps/api/integration/api.ts ./apps/api/integration/names.ts",
     "typecheck": "tsc --noEmit -p apps/api && tsc --noEmit -p apps/web && tsc --noEmit -p packages/shared && tsc --noEmit -p db",
     "lint": "biome check .",
     "format": "biome check --write ."

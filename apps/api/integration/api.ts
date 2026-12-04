@@ -1,0 +1,124 @@
+// The API against the database, through its routes: the brief's sentences for both
+// organizations, isolation, and cursors. Run with `bun run test:api`. It needs the database
+// (`bun run db:up && bun run db:reset`), so its name keeps it out of a plain `bun test`.
+// The fake model answers from recordings, so no model is called.
+
+import { afterAll, expect, test } from "bun:test";
+import type { BoundFilter, Page, RecordsResponse, SearchResponse } from "@app/shared";
+import Fastify from "fastify";
+import { api } from "../src/app.ts";
+import { authenticator } from "../src/auth.ts";
+import { createPool } from "../src/db/index.ts";
+import { fakeModelClient } from "../src/model/fake.ts";
+import { BRIEF_SENTENCES } from "../src/model/recordings.ts";
+import { cursors } from "../src/query/cursor.ts";
+
+const ALDER = "alder";
+const BIRCHWOOD = "birchwood";
+
+const pool = createPool(requireEnv("DATABASE_URL"));
+const app = Fastify();
+await app.register(api, {
+  prefix: "/api",
+  pool,
+  authenticate: authenticator([
+    { key: ALDER, orgId: "0c337ce6-e04d-4c56-9974-92230a99c8c3" },
+    { key: BIRCHWOOD, orgId: "859fe279-b298-4f14-ba99-7bc4d2c6d280" },
+  ]),
+  model: fakeModelClient(),
+  cursors: cursors("a secret for the integration tests only"),
+});
+afterAll(async () => {
+  await app.close();
+  await pool.end();
+});
+
+function requireEnv(name: string): string {
+  const value = Bun.env[name];
+  if (!value) throw new Error(`${name} is not set. Copy .env.example to .env.`);
+  return value;
+}
+
+async function post<T>(key: string, url: string, body: unknown) {
+  const response = await app.inject({
+    method: "POST",
+    url,
+    headers: { authorization: `Bearer ${key}` },
+    payload: body as object,
+  });
+  return { status: response.statusCode, body: response.json<T>() };
+}
+
+/** Every row of a search's result, page by page, each row once. */
+async function allNames(key: string, filter: BoundFilter, first: Page): Promise<string[]> {
+  const names: string[] = [];
+  const ids = new Set<string>();
+  let page: Page | undefined = first;
+  while (page) {
+    for (const row of page.rows) {
+      ids.add(row.id);
+      names.push(String(row.values[page.columns[0]?.key ?? ""]));
+    }
+    const cursor: string | null = page.nextCursor;
+    page = cursor
+      ? (await post<RecordsResponse>(key, "/api/records", { filter, cursor })).body.page
+      : undefined;
+  }
+  expect(ids.size).toBe(names.length);
+  return names.sort();
+}
+
+/** A sentence's answer for one organization, the way data-model.md §2 states it. */
+async function answer(key: string, sentence: string, form: "count" | "names") {
+  const { body } = await post<SearchResponse>(key, "/api/search", { sentence });
+  if (body.status === "invalid") return body.names[0]?.problem.replace("_", " ");
+  if (body.status !== "ok") throw new Error(`${sentence}: ${body.status}`);
+  const names = await allNames(key, body.filter, body.page);
+  return form === "count" ? names.length : names;
+}
+
+const golden: [number | string[], number | string[] | string][] = [
+  [4, 1],
+  [12, 22],
+  [["Kestrel Growth Fund I", "Kestrel Growth Fund II"], ["Kestrel Growth Fund IV"]],
+  [123, 118],
+  [18, "not found"],
+  [["Alder Family Trust"], ["Birchwood Pooled Trust"]],
+  [1247, 1253],
+  [44, 56],
+];
+
+BRIEF_SENTENCES.forEach(({ sentence }, i) => {
+  const expected = golden[i];
+  test(sentence, async () => {
+    const form = typeof expected?.[0] === "number" ? "count" : "names";
+    expect([await answer(ALDER, sentence, form), await answer(BIRCHWOOD, sentence, form)]).toEqual(
+      expected ?? [],
+    );
+  });
+});
+
+test("A record from another organization is unknown to /api/records", async () => {
+  const kestrel = BRIEF_SENTENCES[2]?.sentence;
+  const { body } = await post<SearchResponse>(BIRCHWOOD, "/api/search", { sentence: kestrel });
+  if (body.status !== "ok") throw new Error(`Birchwood's search was ${body.status}`);
+
+  const asAlder = await post(ALDER, "/api/records", { filter: body.filter });
+  expect(asAlder.status).toBe(422);
+  expect((await post(BIRCHWOOD, "/api/records", { filter: body.filter })).status).toBe(200);
+});
+
+test("A cursor works only with the organization and filter it was made for", async () => {
+  const realEstate = BRIEF_SENTENCES[3]?.sentence;
+  const { body } = await post<SearchResponse>(ALDER, "/api/search", { sentence: realEstate });
+  if (body.status !== "ok") throw new Error(`Alder's search was ${body.status}`);
+  const cursor = body.page.nextCursor;
+  expect(cursor).not.toBeNull();
+
+  const sameFilter = await post(ALDER, "/api/records", { filter: body.filter, cursor });
+  const otherFilter = await post(ALDER, "/api/records", { filter: { entity: "asset" }, cursor });
+  const otherOrganization = await post(BIRCHWOOD, "/api/records", { filter: body.filter, cursor });
+  expect([sameFilter.status, otherFilter.status, otherOrganization.status]).toEqual([
+    200, 422, 422,
+  ]);
+});

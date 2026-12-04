@@ -27,6 +27,11 @@ const envSchema = z.object({
   ANTHROPIC_API_KEY: z.string().optional(),
   ANTHROPIC_MODEL: z.string().optional(),
   PORT: z.coerce.number().int().min(1).max(65535).default(3001),
+  // Signs page cursors. Left empty, the API makes one up at startup (see main.ts).
+  CURSOR_SECRET: z.preprocess(
+    (value) => value || undefined,
+    z.string().min(32, "must be at least 32 characters").optional(),
+  ),
 });
 
 export type Env = z.infer<typeof envSchema>;

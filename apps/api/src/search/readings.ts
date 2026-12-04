@@ -3,9 +3,9 @@
 // reference-date reading (§9.5) comes with the dates themselves (periods.ts).
 
 import type { BoundFilter, BoundValue, Condition, Where } from "@app/shared";
+import { formatDate } from "../dates.ts";
 import { mapWhere } from "../filter/walk.ts";
 import { entities, type TargetName } from "../registry/index.ts";
-import { formatDate } from "./periods.ts";
 
 type Reading = { target: TargetName; text: string } & (
   | { field: string; value?: string }
