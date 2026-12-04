@@ -63,6 +63,7 @@ export const holding: TargetDef = {
       label: "Cost",
       description: "What an asset holding cost, in the holding's currency.",
       sql: column("cost_amount"),
+      currency: column("currency"),
       nullable: true,
     }),
     commitment: field({
@@ -70,6 +71,7 @@ export const holding: TargetDef = {
       label: "Commitment",
       description: "What was committed to a fund, in the holding's currency.",
       sql: column("commitment_amount"),
+      currency: column("currency"),
       nullable: true,
     }),
     latest_mark_date: field({

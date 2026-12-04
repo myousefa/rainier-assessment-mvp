@@ -49,6 +49,7 @@ const fields = {
     label: "Target size",
     description: "The fund's target size, in its own currency.",
     sql: column("target_size"),
+    currency: column("currency"),
     nullable: true,
     synonyms: ["fund size"],
   }),
@@ -119,9 +120,10 @@ export const fund: EntityDef = {
   columns: [
     columnOf(fields, "name"),
     {
+      // The manager field holds an id; the column shows the firm's name.
       key: "manager",
       label: "Manager",
-      type: "text",
+      type: "reference",
       sql: (t) =>
         `(SELECT m.name FROM firms m ` +
         `WHERE m.organization_id = ${t}.organization_id AND m.id = ${t}.manager_firm_id)`,
@@ -133,6 +135,5 @@ export const fund: EntityDef = {
     columnOf(fields, "net_irr"),
     columnOf(fields, "net_irr_as_of"),
     columnOf(fields, "target_size"),
-    { key: "currency", label: "Currency", type: "text", sql: column("currency") },
   ],
 };

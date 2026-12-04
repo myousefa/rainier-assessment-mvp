@@ -29,11 +29,15 @@ type FieldBase = {
   filterable: boolean;
 };
 
+/** An amount's ISO 4217 currency code, for the same row as the amount's own SQL. */
+type Currency = { currency: Sql };
+
 export type FieldDef = FieldBase &
   (
     | { type: "enum"; values: readonly EnumValue[] }
     | { type: "reference"; referenceTo: Entity }
-    | { type: Exclude<FieldType, "enum" | "reference"> }
+    | ({ type: "money" } & Currency)
+    | { type: Exclude<FieldType, "enum" | "reference" | "money"> }
   );
 
 export type RelationDef = {
@@ -60,7 +64,11 @@ export type TargetDef = {
   vocabulary: VocabularyEntry[];
 };
 
-export type ColumnDef = { key: string; label: string; type: FieldType; sql: Sql };
+/** A page column. A money cell carries its currency, since one column can mix currencies. */
+export type ColumnDef = { key: string; label: string; sql: Sql } & (
+  | ({ type: "money" } & Currency)
+  | { type: Exclude<FieldType, "money"> }
+);
 
 /** A record type a sentence can ask for: a tab in the page. */
 export type EntityDef = TargetDef & {
@@ -94,9 +102,12 @@ export const metric =
   (alias) =>
     `${alias}_m.${name}`;
 
-/** A page column that shows a field as it is stored. */
+/** A page column that shows a field as it is stored, keyed by the field's name. */
 export function columnOf(fields: Record<string, FieldDef>, key: string): ColumnDef {
   const def = fields[key];
   if (!def) throw new Error(`No field ${key} to show as a column`);
-  return { key, label: def.label, type: def.type, sql: def.sql };
+  const { label, sql } = def;
+  return def.type === "money"
+    ? { key, label, sql, type: def.type, currency: def.currency }
+    : { key, label, sql, type: def.type };
 }
