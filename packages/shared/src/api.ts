@@ -97,7 +97,10 @@ export type SearchRequest = { sentence: string };
 export type MatchedName = {
   text: string;
   record: { id: string; type: Entity; name: string };
-  /** Near names the user might have meant, shown for transparency. */
+  /**
+   * Other records the name also found: the same name apart from punctuation and legal form, or
+   * a longer name that starts with the typed words (design.md §5). Shown for transparency.
+   */
   alternatives: { id: string; name: string }[];
 };
 

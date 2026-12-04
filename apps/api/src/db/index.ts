@@ -9,8 +9,15 @@ export { join, raw, Sql, sql } from "./sql.ts";
 
 export type Pool = pg.Pool;
 
-/** Queries inside one organization's transaction. Rows only: nothing here commits or ends it. */
-export type OrgDb = { query<Row extends pg.QueryResultRow>(query: Sql): Promise<Row[]> };
+/**
+ * Queries inside one organization's transaction. Rows only: nothing here commits or ends it.
+ * `orgId` is the organization the transaction is set to, so every explicit
+ * `organization_id = …` predicate uses the same one row-level security does.
+ */
+export type OrgDb = {
+  orgId: string;
+  query<Row extends pg.QueryResultRow>(query: Sql): Promise<Row[]>;
+};
 
 /** The database ran a query past the 3-second statement timeout. */
 export class QueryTimeoutError extends Error {
@@ -44,6 +51,7 @@ export async function withOrg<T>(
     await client.query("SELECT set_config('app.org_id', $1, true)", [orgId]);
     await client.query("SET LOCAL statement_timeout = '3s'");
     const result = await work({
+      orgId,
       query: async (query) => (await client.query(query.toQuery())).rows,
     });
     await client.query("COMMIT");

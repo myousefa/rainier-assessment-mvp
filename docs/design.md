@@ -199,15 +199,15 @@ The model returns a corrected filter, which is checked again. If it still fails,
 ## 5. Names: rejected as `invalid` when unclear
 
 The resolver searches only the user's organization, using a normalized-name column and index on each table. The mention's type (firm, fund, asset, vehicle, person) decides which tables it searches. It tries, in this order:
-1. Exact name.
-2. The same name ignoring punctuation and a legal-form word (LLC, L.P., Inc., Ltd, GmbH, Trust, …).
+1. Exact name, ignoring case, spaces, and punctuation: "Alder Quarry L.P." is the LP.
+2. The same name also ignoring a legal-form word (LLC, L.P., Inc., Ltd, GmbH, Trust, …).
 3. A prefix of whole words that completes exactly one name.
 
 Anything looser only produces suggestions. Numerals must match exactly: "Fund I" is never "Fund IV".
 
 | Case | Example | Result |
 |---|---|---|
-| One clear match | "Kestrel Partners" | Resolved; near names are listed as alternatives |
+| One clear match | "Kestrel Partners"; "Alder Holdings" | Resolved. Other records that steps 2 and 3 found are listed as alternatives: the same name apart from punctuation and legal form, or a longer name that starts with the typed words. "Alder Holdings" resolves to Alder Holdings LLC and lists Alder Holdings II LLC. "Kestrel Partners" lists none: Kestrel Capital Partners is only similar, and similar names are looked up only when nothing matches. |
 | Several matches | Alder has two people named Dana Reyes (New York and Boston); "Alder Quarry" could be the LP or the Trust | **Rejected as `invalid`:** no rows, and "which did you mean?" with the candidates and the details that tell them apart |
 | No match | "Kestrel Growth Fund I" in Birchwood, which has only Growth Fund IV | **Rejected as `invalid`:** no rows, with suggestions. The message is identical whether the record doesn't exist or belongs to another organization. |
 

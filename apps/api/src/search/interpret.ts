@@ -30,7 +30,6 @@ export type Interpretation =
   | {
       status: "ok" | "partial";
       draft: CheckedDraft;
-      assumptions: string[];
       /** The phrases left out of a partial result. */
       unapplied: Unapplied[];
     }
@@ -105,7 +104,6 @@ function conclude(checked: SentenceCheck, log: Log): Interpretation {
   return {
     status: outcome.status,
     draft: { ...draft, where: kept },
-    assumptions: kept && hasNot(kept) ? [NOT_INCLUDES_UNKNOWN] : [],
     unapplied,
   };
 }
@@ -133,15 +131,4 @@ function whyUnsupported({ text, reason }: Unapplied): string {
     `"${text}" can't be applied, and it sits inside an "or", a "not", or a negated or ` +
     "counted relation, so leaving it out could remove records as well as add them."
   );
-}
-
-// design.md §3: an unknown value never matches a condition, so `not` includes it.
-const NOT_INCLUDES_UNKNOWN = "A negated condition also matches records where the value is unknown.";
-
-function hasNot(where: Where<DraftValue>): boolean {
-  if ("not" in where) return true;
-  if ("and" in where) return where.and.some(hasNot);
-  if ("or" in where) return where.or.some(hasNot);
-  if ("relation" in where) return where.where !== undefined && hasNot(where.where);
-  return false;
 }

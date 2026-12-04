@@ -95,6 +95,7 @@ describe("binding a checked draft", () => {
       assumptions: [
         "March is March 2026, the latest one by 1 Nov 2026.",
         `A negated "since" means nothing after the period's last day, 31 Mar 2026.`,
+        "A negated condition also matches records where the value is unknown.",
       ],
     });
   });

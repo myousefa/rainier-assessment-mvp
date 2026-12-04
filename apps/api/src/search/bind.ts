@@ -30,8 +30,9 @@ export type FoundFor = (mentionId: string, type: Entity) => FoundRecord;
 export type Bound = {
   filter: BoundFilter;
   /**
-   * The readings the filter relies on (design.md §9), including how the reference date chose
-   * each period's year when the sentence didn't say it.
+   * Every assumption the filter relies on: the readings in design.md §9, including how the
+   * reference date chose each period's year when the sentence didn't say it, and that a
+   * negated condition includes unknown values (§3).
    */
   assumptions: string[];
 };

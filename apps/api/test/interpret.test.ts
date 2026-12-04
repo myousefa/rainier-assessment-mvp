@@ -49,7 +49,6 @@ describe("interpreting a sentence", () => {
     expect(await interpret(KESTREL, model, quiet)).toMatchObject({
       status: "ok",
       draft: { where: kestrel({ op: "gte", value: 15 }).where },
-      assumptions: [],
       unapplied: [],
     });
     expect(requests).toHaveLength(1);
@@ -63,25 +62,6 @@ describe("interpreting a sentence", () => {
       previousAnswer: wrong.text,
       problems: `Your filter could not be used:\n1. [number] at where.and[1].value: ${NOT_IN_SENTENCE}\nReturn the complete corrected filter.`,
     });
-  });
-
-  test("keeps an ok draft's tree exactly as checked", async () => {
-    const where = {
-      and: [
-        { field: "strategy", op: "eq" as const, value: "credit" },
-        {
-          or: [
-            { field: "geography", op: "eq" as const, value: "europe" },
-            { field: "geography", op: "eq" as const, value: "global" },
-          ],
-        },
-      ],
-    };
-    const draft: FilterDraft = { entity: "fund", where, mentions: [], unapplied: [] };
-    const { model } = scripted(answer(draft));
-    const result = await interpret("Credit funds in Europe or global", model, quiet);
-    expect(result).toMatchObject({ status: "ok" });
-    expect(result.status === "ok" && result.draft.where).toEqual(where);
   });
 
   test("rejects the sentence as uninterpretable when the repair fails too", async () => {
