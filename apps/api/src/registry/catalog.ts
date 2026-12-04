@@ -56,5 +56,9 @@ function fieldInfo(name: string, field: FieldDef, ownField: boolean): FieldInfo 
     info.values = field.values.map(({ value, label }) => ({ value, label }));
   }
   if (field.type === "reference") info.referenceTo = field.referenceTo;
+  // Only an amount in one fixed currency can be compared, so only it names that currency.
+  if (field.type === "money" && typeof field.currency === "string") {
+    info.currency = field.currency;
+  }
   return info;
 }
