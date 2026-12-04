@@ -1,5 +1,7 @@
 // The filter: the contract between the model and the code (docs/design.md §3).
-// Types only. The API validates filters at runtime with its own Zod schemas.
+// Types only. The API validates filters at runtime with Zod schemas declared as
+// `z.ZodType<FilterDraft>` and `z.ZodType<BoundFilter>`: a schema that accepts a shape these
+// types don't allow then fails to compile.
 
 /** The record types a sentence can ask for. */
 export type Entity = "fund" | "asset" | "firm" | "vehicle" | "person";
@@ -35,7 +37,8 @@ export type Mention = { id: string; text: string; types: Entity[] };
 
 /**
  * A phrase the filter could not express. Code, not the model, decides what it does to the result:
- * - `instruction` and `sort_or_limit` phrases sit nowhere in `where`. They make the result `unsupported`.
+ * - Phrases with reason `instruction` or `sort_or_limit` sit nowhere in `where` and always make
+ *   the result `unsupported`.
  * - Every other phrase sits in the draft's `where` exactly once, as an `UnappliedRef`. If the path
  *   from the root passes only through `and` and `exists` relations, code drops it and the result is
  *   `partial`: leaving it out can only add rows. Anywhere else, the result is `unsupported`.
@@ -45,7 +48,7 @@ export type Unapplied = {
   reason: "no_matching_field" | "vague" | "out_of_scope" | "sort_or_limit" | "instruction";
 };
 
-/** Draft only: where an unapplied phrase sat in the tree, as its index in `FilterDraft.unapplied`. */
+/** Draft only: marks where an unapplied phrase sat, by its index in `FilterDraft.unapplied`. */
 export type UnappliedRef = { unapplied: number };
 
 export type Condition<V> = { field: string; op: Op; value?: V };
@@ -92,8 +95,9 @@ export type FilterDraft = {
 // Values after binding: names are record ids, periods are exact dates.
 
 /**
- * A name bound to a record. In a filter the page sends back, only `id` is input: the API checks it
- * against the field's `referenceTo` type in the caller's organization and re-reads `type` and `name`.
+ * A name bound to a record. In a filter the page sends back, only `id` is input: the API
+ * checks it against the field's `referenceTo` type in the caller's organization and
+ * re-reads `type` and `name`.
  */
 export type RecordRef = { record: { id: string; type: Entity; name: string } };
 /** ISO dates. A range is half-open: from <= d < to. */
