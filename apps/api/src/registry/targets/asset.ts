@@ -184,6 +184,10 @@ export const asset: EntityDef = {
     columnOf(fields, "latest_mark_date"),
     columnOf(fields, "cost"),
     columnOf(fields, "latest_value"),
-    columnOf(fields, "multiple_of_cost"),
+    {
+      // Shown to two decimals, as a multiple usually is: the division carries twenty.
+      ...columnOf(fields, "multiple_of_cost"),
+      sql: (t) => `round(${metric("multiple_of_cost")(t)}, 2)`,
+    },
   ],
 };
