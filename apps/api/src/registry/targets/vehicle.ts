@@ -57,7 +57,7 @@ export const vehicle: EntityDef = {
     },
     all_holdings: {
       target: "holding",
-      label: "All holdings",
+      label: "Past or current holdings",
       description: "What the vehicle holds or has held, exited holdings included.",
       on: (vehicle, holding) => `${holding}.vehicle_id = ${vehicle}.id`,
     },

@@ -176,7 +176,14 @@ function checkValue<V>(
       break;
     case "number":
     case "percent":
-      if (typeof value !== "number" || !Number.isFinite(value)) {
+      // A year column is a smallint: Postgres would fail on any other number, not match none.
+      if (field.type === "number" && field.year) {
+        if (!isWholeIn(value, FIRST_YEAR, LAST_YEAR)) {
+          errors.push(
+            checkError("value", path, `${name} is a year, a whole number from 1000 to 9999`),
+          );
+        }
+      } else if (typeof value !== "number" || !Number.isFinite(value)) {
         errors.push(checkError("value", path, `${name} needs a number`));
       }
       break;
@@ -218,16 +225,27 @@ function checkRelation<V, Leaf>(
       ),
     );
   }
-  if (relation.quantifier === "count") {
-    const { value } = relation.count;
-    if (!(Number.isInteger(value) && value >= 0)) {
-      errors.push(checkError("value", `${path}.count.value`, "a count is a whole number"));
-    }
+  // A count compares with a bigint, so it stays well inside one.
+  if (relation.quantifier === "count" && !isWholeIn(relation.count.value, 0, MAX_COUNT)) {
+    errors.push(
+      checkError("value", `${path}.count.value`, "a count is a whole number from 0 to 1,000,000"),
+    );
   }
   return relation;
 }
 
 // ---- Values that read the same in drafts and bound filters ----------------------------
+
+// The values Postgres can compare. Outside them the query fails with a 500 instead of a 422.
+const FIRST_YEAR = 1000;
+const LAST_YEAR = 9999;
+const FIRST_DATE = "1000-01-01";
+const LAST_DATE = "9999-12-31";
+const MAX_COUNT = 1_000_000;
+
+function isWholeIn(value: unknown, min: number, max: number): boolean {
+  return typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;
+}
 
 /** The value in its stored form, or as given when it isn't allowed (an error is recorded). */
 function canonicalEnum(
@@ -391,11 +409,17 @@ const boundRules: ValueRules<BoundValue> = {
       const range = isObject(value) && "range" in value ? value.range : undefined;
       if (!range || (range.from === undefined && range.to === undefined)) {
         errors.push(checkError("value", path, 'during needs a {"range":{"from","to"}}'));
-      } else if (range.from !== undefined && range.to !== undefined && range.from >= range.to) {
+        return;
+      }
+      checkDate(range.from, `${path}.range.from`, errors);
+      checkDate(range.to, `${path}.range.to`, errors);
+      if (range.from !== undefined && range.to !== undefined && range.from >= range.to) {
         errors.push(checkError("value", path, "a range's from must be before its to"));
       }
     } else if (!isObject(value) || !("date" in value)) {
       errors.push(checkError("value", path, `${op} needs a {"date":"YYYY-MM-DD"}`));
+    } else {
+      checkDate(value.date, `${path}.date`, errors);
     }
   },
   // A decimal string stays exact all the way to its numeric SQL parameter; a number could not.
@@ -420,6 +444,22 @@ const boundRules: ValueRules<BoundValue> = {
     }
   },
 };
+
+/** A calendar date Postgres can compare: "0000-01-01" is ISO, but Postgres has no year 0. */
+function checkDate(date: string | undefined, path: string, errors: Errors): void {
+  if (date === undefined) return;
+  const day = new Date(`${date}T00:00:00Z`);
+  const valid = !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === date;
+  if (!valid || date < FIRST_DATE || date > LAST_DATE) {
+    errors.push(
+      checkError(
+        "value",
+        path,
+        `${JSON.stringify(date)} is not a date from 1000-01-01 to 9999-12-31`,
+      ),
+    );
+  }
+}
 
 function isRecordRef(value: unknown): value is RecordRef {
   return isObject(value) && "record" in value;

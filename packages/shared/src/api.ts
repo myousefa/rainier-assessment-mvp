@@ -128,6 +128,7 @@ export type SearchResponse =
   | (SearchBase & {
       status: "uninterpretable" | "unsupported";
       message: string;
+      /** For `unsupported`: one sentence per `unapplied` phrase, in the same order. */
       problems: string[];
       unapplied: Unapplied[];
     })

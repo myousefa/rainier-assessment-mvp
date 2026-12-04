@@ -219,4 +219,51 @@ describe("filters from outside: the model's draft and the page's bound filter", 
       if (bound.ok) expect(placesOf(checkBoundFields(bound.value))).toEqual([place]);
     }
   });
+
+  test("a value Postgres can't compare is a 422, not a 500 from the query", () => {
+    const places = (entity: "fund" | "firm", where: unknown) => {
+      const parsed = parseBoundFilter({ entity, where });
+      const bound = parsed.ok ? placesOf(checkBoundFields(parsed.value)) : placesOf(parsed);
+      // The same tree as a model's draft, where its values are ones a draft can hold.
+      const draft = placesOf(
+        checkDraftFields({
+          entity,
+          where: where as FilterDraft["where"],
+          mentions: [],
+          unapplied: [],
+        }),
+      );
+      return { bound, draft };
+    };
+    const vintage = (op: string, value: number) =>
+      places("fund", { field: "vintage_year", op, value });
+    const funds = (value: number) =>
+      places("firm", {
+        relation: "managed_funds",
+        quantifier: "count",
+        count: { op: "gt", value },
+      });
+    const asOf = (value: unknown) =>
+      places("fund", { field: "net_irr_as_of", op: "before", value });
+    const both = (place: string) => ({ bound: [place], draft: [place] });
+
+    // A year column is a smallint: 40000 and 2015.5 would fail in Postgres.
+    expect(vintage("gt", 40000)).toEqual(both("value where.value"));
+    expect(vintage("gt", -40000)).toEqual(both("value where.value"));
+    expect(vintage("eq", 2015.5)).toEqual(both("value where.value"));
+    expect(vintage("gte", 2015)).toEqual({ bound: [], draft: [] });
+    // A count compares with a bigint.
+    expect(funds(1e20)).toEqual(both("value where.count.value"));
+    expect(funds(1_000_000)).toEqual({ bound: [], draft: [] });
+    // Postgres has no year 0. A draft writes dates as periods, so only a bound filter has one.
+    expect(asOf({ date: "0000-01-01" }).bound).toEqual(["value where.value.date"]);
+    expect(asOf({ date: "1000-01-01" }).bound).toEqual([]);
+    expect(
+      places("fund", {
+        field: "net_irr_as_of",
+        op: "during",
+        value: { range: { from: "0999-12-31", to: "2026-01-01" } },
+      }).bound,
+    ).toEqual(["value where.value.range.from"]);
+  });
 });

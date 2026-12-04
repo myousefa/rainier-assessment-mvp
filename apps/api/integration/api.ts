@@ -8,13 +8,16 @@ import type { BoundFilter, Page, RecordsResponse, SearchResponse } from "@app/sh
 import Fastify from "fastify";
 import { api } from "../src/app.ts";
 import { authenticator } from "../src/auth.ts";
-import { createPool } from "../src/db/index.ts";
+import { createPool, raw, sql, withOrg } from "../src/db/index.ts";
 import { fakeModelClient } from "../src/model/fake.ts";
 import { BRIEF_SENTENCES } from "../src/model/recordings.ts";
 import { cursors } from "../src/query/cursor.ts";
+import { requireEnv } from "./env.ts";
+import { briefSentence, goldenFor } from "./golden.ts";
 
 const ALDER = "alder";
 const BIRCHWOOD = "birchwood";
+const ALDER_ID = "0c337ce6-e04d-4c56-9974-92230a99c8c3";
 
 const pool = createPool(requireEnv("DATABASE_URL"));
 const app = Fastify();
@@ -22,7 +25,7 @@ await app.register(api, {
   prefix: "/api",
   pool,
   authenticate: authenticator([
-    { key: ALDER, orgId: "0c337ce6-e04d-4c56-9974-92230a99c8c3" },
+    { key: ALDER, orgId: ALDER_ID },
     { key: BIRCHWOOD, orgId: "859fe279-b298-4f14-ba99-7bc4d2c6d280" },
   ]),
   model: fakeModelClient(),
@@ -32,12 +35,6 @@ afterAll(async () => {
   await app.close();
   await pool.end();
 });
-
-function requireEnv(name: string): string {
-  const value = Bun.env[name];
-  if (!value) throw new Error(`${name} is not set. Copy .env.example to .env.`);
-  return value;
-}
 
 async function post<T>(key: string, url: string, body: unknown) {
   const response = await app.inject({
@@ -77,29 +74,32 @@ async function answer(key: string, sentence: string, form: "count" | "names") {
   return form === "count" ? names.length : names;
 }
 
-const golden: [number | string[], number | string[] | string][] = [
-  [4, 1],
-  [12, 22],
-  [["Kestrel Growth Fund I", "Kestrel Growth Fund II"], ["Kestrel Growth Fund IV"]],
-  [123, 118],
-  [18, "not found"],
-  [["Alder Family Trust"], ["Birchwood Pooled Trust"]],
-  [1247, 1253],
-  [44, 56],
-];
-
-BRIEF_SENTENCES.forEach(({ sentence }, i) => {
-  const expected = golden[i];
+for (const { sentence } of BRIEF_SENTENCES) {
   test(sentence, async () => {
-    const form = typeof expected?.[0] === "number" ? "count" : "names";
-    expect([await answer(ALDER, sentence, form), await answer(BIRCHWOOD, sentence, form)]).toEqual(
-      expected ?? [],
-    );
+    const [alder, birchwood] = goldenFor(sentence);
+    const form = typeof alder === "number" ? "count" : "names";
+    expect([await answer(ALDER, sentence, form), await answer(BIRCHWOOD, sentence, form)]).toEqual([
+      alder,
+      birchwood,
+    ]);
   });
+}
+
+test("A sentence over 500 characters is a 422 before the model, as typed or once normalized", async () => {
+  const sentences = [
+    "a".repeat(501),
+    // 500 characters as typed, but NFKC turns each one into 18.
+    "\uFDFA".repeat(500),
+  ];
+  const statuses = [];
+  for (const sentence of sentences) {
+    statuses.push((await post(ALDER, "/api/search", { sentence })).status);
+  }
+  expect(statuses).toEqual([422, 422]);
 });
 
 test("A record from another organization is unknown to /api/records", async () => {
-  const kestrel = BRIEF_SENTENCES[2]?.sentence;
+  const kestrel = briefSentence("Funds from Kestrel");
   const { body } = await post<SearchResponse>(BIRCHWOOD, "/api/search", { sentence: kestrel });
   if (body.status !== "ok") throw new Error(`Birchwood's search was ${body.status}`);
 
@@ -108,8 +108,51 @@ test("A record from another organization is unknown to /api/records", async () =
   expect((await post(BIRCHWOOD, "/api/records", { filter: body.filter })).status).toBe(200);
 });
 
+test("A value Postgres can't compare is a 422 from /api/records, not a 500", async () => {
+  const filters = [
+    { entity: "fund", where: { field: "vintage_year", op: "gt", value: 40000 } },
+    { entity: "fund", where: { field: "vintage_year", op: "gt", value: -40000 } },
+    { entity: "fund", where: { field: "vintage_year", op: "eq", value: 2015.5 } },
+    {
+      entity: "firm",
+      where: { relation: "managed_funds", quantifier: "count", count: { op: "gt", value: 1e20 } },
+    },
+    {
+      entity: "fund",
+      where: { field: "net_irr_as_of", op: "before", value: { date: "0000-01-01" } },
+    },
+  ];
+  const statuses = [];
+  for (const filter of filters)
+    statuses.push((await post(ALDER, "/api/records", { filter })).status);
+  expect(statuses).toEqual([422, 422, 422, 422, 422]);
+});
+
+test("Paging a sort on a nullable field matches one ordered query, both ways", async () => {
+  for (const direction of ["desc", "asc"] as const) {
+    const filter: BoundFilter = { entity: "fund", sort: [{ field: "net_irr", direction }] };
+    const paged: string[] = [];
+    let cursor: string | null | undefined;
+    do {
+      const { body } = await post<RecordsResponse>(ALDER, "/api/records", { filter, cursor });
+      paged.push(...body.page.rows.map((row) => row.id));
+      cursor = body.page.nextCursor;
+    } while (cursor);
+
+    // Unknown IRRs come last either way, then name and id break ties.
+    const all = await withOrg(pool, ALDER_ID, (db) =>
+      db.query<{ id: string; net_irr: string | null }>(sql`
+        SELECT id, net_irr FROM funds WHERE organization_id = ${db.orgId}
+        ORDER BY net_irr ${raw(direction.toUpperCase())} NULLS LAST, name, id`),
+    );
+    // Enough rows for several pages, with unknowns that span a page boundary.
+    expect(all.filter((row) => row.net_irr === null).length).toBeGreaterThan(50);
+    expect(paged).toEqual(all.map((row) => row.id));
+  }
+});
+
 test("A cursor works only with the organization and filter it was made for", async () => {
-  const realEstate = BRIEF_SENTENCES[3]?.sentence;
+  const realEstate = briefSentence("Real estate");
   const { body } = await post<SearchResponse>(ALDER, "/api/search", { sentence: realEstate });
   if (body.status !== "ok") throw new Error(`Alder's search was ${body.status}`);
   const cursor = body.page.nextCursor;

@@ -15,14 +15,18 @@ export function searchRoute(app: FastifyInstance, deps: SearchDeps): void {
     const body = searchRequest.safeParse(request.body);
     if (!body.success) throw badRequest('The body must be {"sentence": "…"}.');
 
-    // Checked before the model is called (design.md §6).
-    const length = sentenceLength(body.data.sentence);
-    if (length > MAX_SENTENCE_LENGTH) {
+    // Checked before the model is called (design.md §6): as typed, which is how the page's
+    // counter counts, and once cleaned, because NFKC can turn one character into up to 18.
+    const typed = sentenceLength(body.data.sentence);
+    const sentence = cleanSentence(body.data.sentence);
+    const cleaned = sentenceLength(sentence);
+    if (typed > MAX_SENTENCE_LENGTH || cleaned > MAX_SENTENCE_LENGTH) {
+      const length =
+        typed > MAX_SENTENCE_LENGTH ? `${typed}` : `${cleaned} once its characters are normalized`;
       throw badRequest(
         `The sentence is ${length} characters long; the limit is ${MAX_SENTENCE_LENGTH}.`,
       );
     }
-    const sentence = cleanSentence(body.data.sentence);
     if (sentence === "") throw badRequest("The sentence is empty.");
 
     const queryId = randomUUID();

@@ -4,11 +4,12 @@ import { afterAll, expect, test } from "bun:test";
 import type { Entity } from "@app/shared";
 import { createPool, withOrg } from "../src/db/index.ts";
 import { resolveName } from "../src/names/resolve.ts";
+import { requireEnv } from "./env.ts";
 
 const ALDER = "0c337ce6-e04d-4c56-9974-92230a99c8c3";
 const BIRCHWOOD = "859fe279-b298-4f14-ba99-7bc4d2c6d280";
 
-const pool = createPool(Bun.env.DATABASE_URL ?? "");
+const pool = createPool(requireEnv("DATABASE_URL"));
 afterAll(() => pool.end());
 
 const resolve = (orgId: string, text: string, type: Entity = "vehicle") =>
