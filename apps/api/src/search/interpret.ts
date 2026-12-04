@@ -9,10 +9,10 @@
 import type { DraftValue, FilterDraft, SearchResponse, Unapplied, Where } from "@app/shared";
 import { checkDraftFields } from "../filter/check-fields.ts";
 import { checkAgainstSentence, type SentenceCheck } from "../filter/check-sentence.ts";
-import { checkError, formatCheckError } from "../filter/errors.ts";
+import { type CheckError, checkError, formatCheckError } from "../filter/errors.ts";
 import { parseFilterDraft } from "../filter/parse.ts";
 import { unappliedOutcome, withoutUnapplied } from "../filter/unapplied.ts";
-import type { ModelClient } from "../model/index.ts";
+import type { Log, ModelClient } from "../model/index.ts";
 import { repairMessage } from "../model/prompt.ts";
 
 /** A draft that passed every check, with its unapplied markers left out of the tree. */
@@ -38,17 +38,24 @@ export type Interpretation =
 
 const DECLINED = "The model declined this sentence.";
 
-/** Throws the model client's ModelUnavailableError when the model can't answer. */
-export async function interpret(sentence: string, model: ModelClient): Promise<Interpretation> {
+/**
+ * Throws the model client's ModelUnavailableError when the model can't answer. Failed checks
+ * are logged with their codes and paths; the person reading the response gets the messages.
+ */
+export async function interpret(
+  sentence: string,
+  model: ModelClient,
+  log: Log,
+): Promise<Interpretation> {
   const first = await model.reply({ sentence });
   if (first.kind === "refused") return uninterpretable([DECLINED]);
   const checked = check(first.text, sentence);
-  if (checked.ok || !checked.repairable) return conclude(checked);
+  if (checked.ok || !checked.repairable) return conclude(checked, log);
 
   const repair = { previousAnswer: first.text, problems: repairMessage(checked.errors) };
   const second = await model.reply({ sentence, repair });
   if (second.kind === "refused") return uninterpretable([DECLINED]);
-  return conclude(check(second.text, sentence));
+  return conclude(check(second.text, sentence), log);
 }
 
 /** Every check on one answer. The operators in a passing draft are the sentence's, not the model's. */
@@ -71,8 +78,11 @@ function check(answer: string, sentence: string): SentenceCheck {
   return { ok: false, repairable: true, errors: [...fields.errors, ...sentenceErrors] };
 }
 
-function conclude(checked: SentenceCheck): Interpretation {
-  if (!checked.ok) return uninterpretable(checked.errors.map(formatCheckError));
+function conclude(checked: SentenceCheck, log: Log): Interpretation {
+  if (!checked.ok) {
+    for (const error of checked.errors) log.info(`Check failed: ${formatCheckError(error)}`);
+    return uninterpretable(readable(checked.errors));
+  }
 
   const { where, unapplied, ...draft } = checked.draft;
   const outcome = unappliedOutcome(checked.draft);
@@ -102,6 +112,11 @@ function uninterpretable(problems: string[]): Rejection {
     problems,
     unapplied: [],
   };
+}
+
+/** The messages without their codes and paths, which only mean something to a developer. */
+function readable(errors: CheckError[]): string[] {
+  return [...new Set(errors.map((error) => error.message))];
 }
 
 function whyUnsupported({ text, reason }: Unapplied): string {
