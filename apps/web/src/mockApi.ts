@@ -156,6 +156,7 @@ function entityInfo(entity: Entity): EntityInfo {
     label,
     pluralLabel,
     columns: columns(entity),
+    relations: [],
     // Mock fields only label the table's enum values; nothing filters or sorts on them yet.
     fields: specs.map(([name, fieldLabel, type, values]) => ({
       name,
