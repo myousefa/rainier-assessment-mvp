@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import type { FilterDraft } from "@app/shared";
-import { toWire } from "../src/filter/wire.ts";
 import type { Log, ModelClient, ModelReply, ModelRequest } from "../src/model/client.ts";
 import { fakeModelClient } from "../src/model/fake.ts";
 import { BRIEF_SENTENCES, WORKED_EXAMPLES } from "../src/model/recordings.ts";
@@ -20,11 +19,7 @@ function scripted(...replies: ModelReply[]) {
   return { model, requests };
 }
 
-/** The draft as the model writes it, with groups for and, or, and not. */
-const answer = (draft: FilterDraft) => ({
-  kind: "answer" as const,
-  text: JSON.stringify(toWire(draft)),
-});
+const answer = (draft: FilterDraft) => ({ kind: "answer" as const, text: JSON.stringify(draft) });
 
 const KESTREL = "Funds from Kestrel Partners with a net IRR of at least 15%";
 const kestrel = (irr: { op: "gt" | "gte"; value: number }): FilterDraft => ({
@@ -59,40 +54,14 @@ describe("interpreting a sentence", () => {
     expect(requests).toHaveLength(1);
   });
 
-  test("repairs once, sending the previous answer and the numbered errors at its own places", async () => {
+  test("repairs once, sending the previous answer and the numbered errors", async () => {
     const wrong = answer(kestrel({ op: "gte", value: 0.15 }));
     const { model, requests } = scripted(wrong, answer(kestrel({ op: "gte", value: 15 })));
     expect(await interpret(KESTREL, model, quiet)).toMatchObject({ status: "ok" });
     expect(requests[1]?.repair).toEqual({
       previousAnswer: wrong.text,
-      problems: `Your filter could not be used:\n1. [number] at where.items[1].value: ${NOT_IN_SENTENCE}\nReturn the complete corrected filter.`,
+      problems: `Your filter could not be used:\n1. [number] at where.and[1].value: ${NOT_IN_SENTENCE}\nReturn the complete corrected filter.`,
     });
-  });
-
-  test("repairs a not group that doesn't have exactly one item", async () => {
-    const twoItems = {
-      kind: "answer" as const,
-      text: JSON.stringify({
-        entity: "fund",
-        where: {
-          group: "not",
-          items: [
-            { field: "status", op: "eq", value: "raising" },
-            { field: "status", op: "eq", value: "closed" },
-          ],
-        },
-        mentions: [],
-        unapplied: [],
-      }),
-    };
-    const { model, requests } = scripted(twoItems, twoItems);
-    expect(await interpret("Funds that are not raising", model, quiet)).toMatchObject({
-      status: "uninterpretable",
-      problems: ["a not group takes one item, not 2"],
-    });
-    expect(requests[1]?.repair?.problems).toContain(
-      "1. [shape] at where.items: a not group takes one item, not 2",
-    );
   });
 
   test("rejects the sentence as uninterpretable when the repair fails too", async () => {

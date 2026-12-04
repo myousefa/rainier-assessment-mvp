@@ -3,7 +3,7 @@
 // caller; a refusal is an answer of its own, which the pipeline reports as uninterpretable.
 
 import Anthropic from "@anthropic-ai/sdk";
-import { wireDraftJsonSchema } from "../filter/schema.ts";
+import { filterDraftJsonSchema } from "../filter/schema.ts";
 import {
   type Log,
   type ModelClient,
@@ -39,7 +39,7 @@ export function anthropicModelClient(
             messages: messagesFor(request),
             output_config: {
               effort: "low",
-              format: { type: "json_schema", schema: wireDraftJsonSchema },
+              format: { type: "json_schema", schema: filterDraftJsonSchema },
             },
           },
           // One attempt, one timeout, then 503 (design §8). A retry would double the wait,

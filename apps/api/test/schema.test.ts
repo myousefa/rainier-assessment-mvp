@@ -1,8 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { parseFilterDraft } from "../src/filter/parse.ts";
-import { wireDraftJsonSchema, wireDraftSchema } from "../src/filter/schema.ts";
-import { toWire } from "../src/filter/wire.ts";
-import { BRIEF_SENTENCES, WORKED_EXAMPLES } from "../src/model/recordings.ts";
+import { filterDraftJsonSchema } from "../src/filter/schema.ts";
 
 type Node = Record<string, unknown>;
 
@@ -28,12 +26,6 @@ describe("size limits", () => {
 });
 
 describe("the model's JSON Schema", () => {
-  test("holds every recorded draft, written with groups", () => {
-    for (const { draft } of [...WORKED_EXAMPLES, ...BRIEF_SENTENCES]) {
-      expect(wireDraftSchema.safeParse(toWire(draft)).success).toBe(true);
-    }
-  });
-
   // Structured outputs: no recursion, no numeric or length constraints, closed objects,
   // and a budget of 24 optional and 16 union-typed properties (each $def counted once).
   test("stays within what the provider accepts", () => {
@@ -67,7 +59,7 @@ describe("the model's JSON Schema", () => {
       }
     };
 
-    const { $defs, ...root } = wireDraftJsonSchema as Node & { $defs: Record<string, Node> };
+    const { $defs, ...root } = filterDraftJsonSchema as Node & { $defs: Record<string, Node> };
     refs.set("#", new Set());
     visit(root, "#");
     for (const [name, def] of Object.entries($defs)) {
