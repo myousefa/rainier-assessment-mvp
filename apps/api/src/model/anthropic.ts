@@ -42,7 +42,9 @@ export function anthropicModelClient(
               format: { type: "json_schema", schema: filterDraftJsonSchema },
             },
           },
-          { timeout: TIMEOUT_MS, maxRetries: 1 },
+          // One attempt, one timeout, then 503 (design §8). A retry would double the wait,
+          // and a 429's retry-after could add any amount to it.
+          { timeout: TIMEOUT_MS, maxRetries: 0 },
         );
       } catch (error) {
         if (error instanceof Anthropic.APIError) {
@@ -73,8 +75,9 @@ function readReply(message: Anthropic.Beta.BetaMessage, log: Log): ModelReply {
     log.error("Model answer was cut off at max_tokens");
     throw new ModelUnavailableError("The model's answer was cut off.");
   }
-  // A fallback model continues where a declining one stopped, after a fallback block, so
-  // the answer is every text block in order.
+  // After a fallback, a non-streaming reply leaves out the declined attempt's output: the
+  // fallback model answers the whole request again, after a fallback block. So the text
+  // blocks hold only the serving model's answer, and joining them gives it.
   const text = message.content
     .flatMap((block) => (block.type === "text" ? [block.text] : []))
     .join("");
