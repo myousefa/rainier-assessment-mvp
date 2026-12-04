@@ -62,6 +62,10 @@ button:disabled {
   color: var(--muted);
 }
 
+.small {
+  font-size: 13px;
+}
+
 .page {
   max-width: 1440px;
   margin: 0 auto;
@@ -109,6 +113,13 @@ h1 {
   font-size: 15px;
   color: var(--muted);
   max-width: 760px;
+}
+
+.topbar-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
 }
 
 .org-switcher {

@@ -1,7 +1,18 @@
 // Temporary: canned answers so the page can be built while the API is still in progress.
 // On with VITE_USE_MOCK=1. It ignores the API key and every filter condition except the entity.
 // Delete this file once the page runs against the API.
-import type { CellValue, ColumnInfo, Entity, EntityInfo, FieldType, RecordRow } from "@app/shared";
+import type {
+  CellValue,
+  ColumnInfo,
+  Entity,
+  EntityInfo,
+  FieldInfo,
+  FieldType,
+  Money,
+  Op,
+  RecordRow,
+  RelationInfo,
+} from "@app/shared";
 import type { Api } from "./api.ts";
 import { humanize } from "./format.ts";
 
@@ -10,13 +21,30 @@ const PAGE_SIZE = 2;
 /** Long enough to see the loading states. */
 const DELAY_MS = 400;
 
-type MockTable = {
-  label: string;
-  pluralLabel: string;
-  /** key, label, type, and the enum values for enum columns. */
-  columns: [string, string, FieldType, string[]?][];
-  rows: CellValue[][];
+/** The operators per field type (design.md §3). Money and text aren't filterable in the MVP. */
+const OPS: Record<FieldType, Op[]> = {
+  enum: ["eq", "in", "is_null", "is_not_null"],
+  number: ["eq", "gt", "gte", "lt", "lte", "is_null", "is_not_null"],
+  percent: ["eq", "gt", "gte", "lt", "lte", "is_null", "is_not_null"],
+  money: [],
+  date: ["before", "after", "on_or_before", "on_or_after", "during", "is_null", "is_not_null"],
+  boolean: ["eq"],
+  text: [],
+  reference: ["eq", "in"],
 };
+
+/** The record type each reference field points at. */
+const REFERENCES: Record<string, Entity> = { manager: "firm", vehicle: "vehicle" };
+
+/** name, label, type, and the values of an enum field. */
+type Spec = [string, string, FieldType, string[]?];
+
+type MockTable = { label: string; pluralLabel: string; columns: Spec[]; rows: CellValue[][] };
+
+const usd = (amount: string): Money => ({ amount, currency: "USD" });
+const eur = (amount: string): Money => ({ amount, currency: "EUR" });
+
+const FUND_STRATEGIES = ["venture", "growth", "buyout", "real_estate"];
 
 // biome-ignore format: one line per row and column reads as a table.
 const TABLES: Record<Entity, MockTable> = {
@@ -26,7 +54,7 @@ const TABLES: Record<Entity, MockTable> = {
     columns: [
       ["name", "Name", "text"],
       ["manager", "Manager", "reference"],
-      ["strategy", "Strategy", "enum", ["venture", "growth", "buyout", "real_estate"]],
+      ["strategy", "Strategy", "enum", FUND_STRATEGIES],
       ["status", "Status", "enum", ["raising", "investing", "harvesting", "closed"]],
       ["vintage_year", "Vintage", "number"],
       ["target_size", "Target size", "money"],
@@ -34,9 +62,9 @@ const TABLES: Record<Entity, MockTable> = {
       ["net_irr_as_of", "Net IRR as of", "date"],
     ],
     rows: [
-      ["Kestrel Growth Fund III, L.P.", "Kestrel Partners", "growth", "investing", 2021, "750000000.00", "18.40", "2026-09-30"],
-      ["Kestrel Growth Fund IV, L.P.", "Kestrel Partners", "growth", "raising", 2025, "1200000000.00", null, null],
-      ["Harborlight Buyout Fund II", "Harborlight Capital", "buyout", "harvesting", 2016, "475000000.00", "12.75", "2026-06-30"],
+      ["Kestrel Growth Fund III, L.P.", "Kestrel Partners", "growth", "investing", 2021, usd("750000000.00"), "18.40", "2026-09-30"],
+      ["Kestrel Growth Fund IV, L.P.", "Kestrel Partners", "growth", "raising", 2025, usd("1200000000.00"), null, null],
+      ["Harborlight Buyout Fund II", "Harborlight Capital", "buyout", "harvesting", 2016, eur("475000000.00"), "12.75", "2026-06-30"],
     ],
   },
   asset: {
@@ -49,11 +77,12 @@ const TABLES: Record<Entity, MockTable> = {
       ["is_held", "Held", "boolean"],
       ["cost", "Cost", "money"],
       ["multiple_of_cost", "Multiple of cost", "number"],
+      ["latest_mark_date", "Latest mark", "date"],
     ],
     rows: [
-      ["Acme Robotics", "company", "US", true, "4000000.00", "1.04"],
-      ["Lindenhof Residences", "property", "DE", true, "18750000.00", "0.92"],
-      ["Quarry Labs", "company", "GB", false, "950000.00", null],
+      ["Acme Robotics", "company", "US", true, usd("4000000.00"), "1.04", "2026-06-30"],
+      ["Lindenhof Residences", "property", "DE", true, usd("18750000.00"), "0.92", "2026-03-31"],
+      ["Quarry Labs", "company", "GB", false, usd("950000.00"), null, null],
     ],
   },
   firm: {
@@ -102,6 +131,24 @@ const TABLES: Record<Entity, MockTable> = {
   },
 };
 
+// biome-ignore format: one line per field reads as a table.
+const RELATIONS: Partial<Record<Entity, RelationInfo[]>> = {
+  asset: [
+    relation("holdings", "Holdings", [
+      ["vehicle", "Vehicle", "reference"],
+      ["first_investment_date", "First investment", "date"],
+      ["exit_date", "Exit date", "date"],
+      ["latest_mark_date", "Latest mark", "date"],
+    ]),
+  ],
+  firm: [
+    relation("managed_funds", "Managed funds", [
+      ["strategy", "Strategy", "enum", FUND_STRATEGIES],
+      ["vintage_year", "Vintage", "number"],
+    ]),
+  ],
+};
+
 export function createMockApi(): Api {
   return {
     me: () =>
@@ -145,6 +192,22 @@ function reply<T>(value: T): Promise<T> {
   return new Promise((resolve) => setTimeout(() => resolve(value), DELAY_MS));
 }
 
+function field([name, label, type, values]: Spec): FieldInfo {
+  return {
+    name,
+    label,
+    type,
+    ops: OPS[type],
+    values: values?.map((value) => ({ value, label: humanize(value) })),
+    referenceTo: REFERENCES[name],
+    sortable: type !== "boolean",
+  };
+}
+
+function relation(name: string, label: string, specs: Spec[]): RelationInfo {
+  return { name, label, fields: specs.map(field), relations: [] };
+}
+
 function columns(entity: Entity): ColumnInfo[] {
   return TABLES[entity].columns.map(([key, label, type]) => ({ key, label, type }));
 }
@@ -155,17 +218,9 @@ function entityInfo(entity: Entity): EntityInfo {
     entity,
     label,
     pluralLabel,
+    fields: specs.map(field),
+    relations: RELATIONS[entity] ?? [],
     columns: columns(entity),
-    relations: [],
-    // Mock fields only label the table's enum values; nothing filters or sorts on them yet.
-    fields: specs.map(([name, fieldLabel, type, values]) => ({
-      name,
-      label: fieldLabel,
-      type,
-      ops: [],
-      sortable: false,
-      values: values?.map((value) => ({ value, label: humanize(value) })),
-    })),
   };
 }
 

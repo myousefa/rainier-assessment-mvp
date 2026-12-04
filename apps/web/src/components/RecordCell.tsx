@@ -1,5 +1,5 @@
 import type { CellValue, ColumnInfo, FieldInfo } from "@app/shared";
-import { formatCell, groupDigits, humanize } from "../format.ts";
+import { formatCell, formatMoneyExact, humanize } from "../format.ts";
 import { CheckIcon } from "../icons.tsx";
 
 type Props = {
@@ -18,8 +18,7 @@ const NEUTRAL_TAG = 5;
 export function RecordCell({ column, value, field, isName }: Props) {
   const className = `type-${column.type}${isName ? " cell-name" : ""}`;
   // Money is shown rounded, so the exact amount is a hover away.
-  const title =
-    column.type === "money" && typeof value === "string" ? groupDigits(value) : undefined;
+  const title = typeof value === "object" && value !== null ? formatMoneyExact(value) : undefined;
 
   return (
     <td className={className} title={title}>

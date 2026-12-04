@@ -11,11 +11,12 @@ import type {
   SearchResponse,
 } from "@app/shared";
 
+/** Plain functions that don't depend on `this`, so components can pass `api.catalog` around. */
 export type Api = {
-  me(): Promise<MeResponse>;
-  catalog(): Promise<CatalogResponse>;
-  search(request: SearchRequest): Promise<SearchResponse>;
-  records(request: RecordsRequest): Promise<RecordsResponse>;
+  me: () => Promise<MeResponse>;
+  catalog: () => Promise<CatalogResponse>;
+  search: (request: SearchRequest) => Promise<SearchResponse>;
+  records: (request: RecordsRequest) => Promise<RecordsResponse>;
 };
 
 /** A failed call. The message is ready to show on the page. */
@@ -39,9 +40,14 @@ export function createApi(apiKey: string): Api {
   };
 }
 
+/** Anything a call threw, as an ApiError. */
+export function toApiError(error: unknown): ApiError {
+  return error instanceof ApiError ? error : new ApiError("internal", "Something went wrong.");
+}
+
 /** The text the page shows for anything a call threw. */
 export function errorMessage(error: unknown): string {
-  return error instanceof ApiError ? error.message : "Something went wrong.";
+  return toApiError(error).message;
 }
 
 // Successful bodies are not re-validated here: they are typed by the same shared contract the API
