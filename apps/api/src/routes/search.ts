@@ -17,14 +17,16 @@ export function searchRoute(app: FastifyInstance, deps: SearchDeps): void {
 
     // Checked before the model is called (design.md §6): as typed, which is how the page's
     // counter counts, and once cleaned, because NFKC can turn one character into up to 18.
+    const limit = `the limit is ${MAX_SENTENCE_LENGTH}.`;
     const typed = sentenceLength(body.data.sentence);
+    if (typed > MAX_SENTENCE_LENGTH) {
+      throw badRequest(`The sentence is ${typed} characters long; ${limit}`);
+    }
     const sentence = cleanSentence(body.data.sentence);
     const cleaned = sentenceLength(sentence);
-    if (typed > MAX_SENTENCE_LENGTH || cleaned > MAX_SENTENCE_LENGTH) {
-      const length =
-        typed > MAX_SENTENCE_LENGTH ? `${typed}` : `${cleaned} once its characters are normalized`;
+    if (cleaned > MAX_SENTENCE_LENGTH) {
       throw badRequest(
-        `The sentence is ${length} characters long; the limit is ${MAX_SENTENCE_LENGTH}.`,
+        `Once its characters are normalized, the sentence is ${cleaned} characters long; ${limit}`,
       );
     }
     if (sentence === "") throw badRequest("The sentence is empty.");

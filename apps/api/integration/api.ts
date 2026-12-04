@@ -4,7 +4,13 @@
 // The fake model answers from recordings, so no model is called.
 
 import { afterAll, expect, test } from "bun:test";
-import type { BoundFilter, Page, RecordsResponse, SearchResponse } from "@app/shared";
+import type {
+  BoundFilter,
+  ErrorResponse,
+  Page,
+  RecordsResponse,
+  SearchResponse,
+} from "@app/shared";
 import Fastify from "fastify";
 import { api } from "../src/app.ts";
 import { authenticator } from "../src/auth.ts";
@@ -91,11 +97,19 @@ test("A sentence over 500 characters is a 422 before the model, as typed or once
     // 500 characters as typed, but NFKC turns each one into 18.
     "\uFDFA".repeat(500),
   ];
-  const statuses = [];
+  const answers = [];
   for (const sentence of sentences) {
-    statuses.push((await post(ALDER, "/api/search", { sentence })).status);
+    const { status, body } = await post<ErrorResponse>(ALDER, "/api/search", { sentence });
+    answers.push({ status, message: body.error.message });
   }
-  expect(statuses).toEqual([422, 422]);
+  expect(answers).toEqual([
+    { status: 422, message: "The sentence is 501 characters long; the limit is 500." },
+    {
+      status: 422,
+      message:
+        "Once its characters are normalized, the sentence is 9000 characters long; the limit is 500.",
+    },
+  ]);
 });
 
 test("A record from another organization is unknown to /api/records", async () => {
