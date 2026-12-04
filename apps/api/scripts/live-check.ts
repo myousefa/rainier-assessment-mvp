@@ -68,7 +68,7 @@ for (const [i, { sentence }] of BRIEF_SENTENCES.entries()) {
   const golden = goldenFor(sentence);
   results.forEach((result, org) => {
     const expected = golden[org];
-    const pass = expected !== undefined && matches(result.answer, expected);
+    const pass = expected !== undefined && matches(result, expected);
     if (pass) passed++;
     else failed++;
     const name = names.get(ORGANIZATIONS[org]?.key ?? "") ?? "";
@@ -171,8 +171,14 @@ async function call<T>(key: string, method: "GET" | "POST", url: string, body?: 
   return response.json<T>();
 }
 
-/** A count compares with the number of rows, names with the rows' names. */
-function matches(answer: Result["answer"], expected: Golden): boolean {
+/**
+ * The golden answers assume every phrase was applied, so rows pass only from an `ok` answer,
+ * never a `partial` one: a count against the number of rows, names against the rows' names.
+ * "not found" passes only as an `invalid` answer.
+ */
+function matches({ status, answer }: Result, expected: Golden): boolean {
+  if (expected === "not found") return status === "invalid" && answer === expected;
+  if (status !== "ok") return false;
   if (typeof expected === "number") return Array.isArray(answer) && answer.length === expected;
   return JSON.stringify(answer) === JSON.stringify(expected);
 }
