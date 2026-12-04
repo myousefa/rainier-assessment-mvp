@@ -108,6 +108,26 @@ test("A record from another organization is unknown to /api/records", async () =
   expect((await post(BIRCHWOOD, "/api/records", { filter: body.filter })).status).toBe(200);
 });
 
+test("A value Postgres can't compare is a 422 from /api/records, not a 500", async () => {
+  const filters = [
+    { entity: "fund", where: { field: "vintage_year", op: "gt", value: 40000 } },
+    { entity: "fund", where: { field: "vintage_year", op: "gt", value: -40000 } },
+    { entity: "fund", where: { field: "vintage_year", op: "eq", value: 2015.5 } },
+    {
+      entity: "firm",
+      where: { relation: "managed_funds", quantifier: "count", count: { op: "gt", value: 1e20 } },
+    },
+    {
+      entity: "fund",
+      where: { field: "net_irr_as_of", op: "before", value: { date: "0000-01-01" } },
+    },
+  ];
+  const statuses = [];
+  for (const filter of filters)
+    statuses.push((await post(ALDER, "/api/records", { filter })).status);
+  expect(statuses).toEqual([422, 422, 422, 422, 422]);
+});
+
 test("A cursor works only with the organization and filter it was made for", async () => {
   const realEstate = BRIEF_SENTENCES[3]?.sentence;
   const { body } = await post<SearchResponse>(ALDER, "/api/search", { sentence: realEstate });

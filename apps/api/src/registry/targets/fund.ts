@@ -37,6 +37,7 @@ const fields = {
   }),
   vintage_year: field({
     type: "number",
+    year: true,
     label: "Vintage",
     description: "The year the fund started investing.",
     sql: column("vintage_year"),

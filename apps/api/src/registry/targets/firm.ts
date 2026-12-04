@@ -38,6 +38,7 @@ const fields = {
   }),
   founded_year: field({
     type: "number",
+    year: true,
     label: "Founded",
     description: "The year the firm was founded.",
     sql: column("founded_year"),

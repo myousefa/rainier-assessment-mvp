@@ -40,7 +40,12 @@ export type FieldDef = FieldBase &
     | { type: "enum"; values: readonly EnumValue[] }
     | { type: "reference"; referenceTo: Entity }
     | ({ type: "money" } & Currency)
-    | { type: Exclude<FieldType, "enum" | "reference" | "money"> }
+    | {
+        type: "number";
+        /** A year, stored as a smallint: only whole numbers from 1000 to 9999 compare. */
+        year?: true;
+      }
+    | { type: Exclude<FieldType, "enum" | "reference" | "money" | "number"> }
   );
 
 export type RelationDef = {
