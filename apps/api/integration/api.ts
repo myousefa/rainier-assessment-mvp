@@ -12,6 +12,7 @@ import { createPool, raw, sql, withOrg } from "../src/db/index.ts";
 import { fakeModelClient } from "../src/model/fake.ts";
 import { BRIEF_SENTENCES } from "../src/model/recordings.ts";
 import { cursors } from "../src/query/cursor.ts";
+import { requireEnv } from "./env.ts";
 
 const ALDER = "alder";
 const BIRCHWOOD = "birchwood";
@@ -33,12 +34,6 @@ afterAll(async () => {
   await app.close();
   await pool.end();
 });
-
-function requireEnv(name: string): string {
-  const value = Bun.env[name];
-  if (!value) throw new Error(`${name} is not set. Copy .env.example to .env.`);
-  return value;
-}
 
 async function post<T>(key: string, url: string, body: unknown) {
   const response = await app.inject({
