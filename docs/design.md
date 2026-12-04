@@ -16,7 +16,7 @@ This is an MVP. It builds the main path end to end. Everything else is written d
 
 ```mermaid
 flowchart LR
-  page["Web page<br/>React + Vite"] -->|"JSON over HTTP<br/>API key = one organization"| api["API<br/>Node + Fastify"]
+  page["Web page<br/>React + Vite"] -->|"JSON over HTTP<br/>API key = one organization"| api["API<br/>Bun + Fastify"]
   api -->|"sentence + fixed instructions<br/>(no library data)"| llm["Model API<br/>schema-enforced output"]
   llm -->|"filter draft (untrusted)"| api
   api -->|"parameterized SQL,<br/>one organization per transaction"| db[("Postgres 16<br/>row-level security")]
@@ -42,7 +42,7 @@ flowchart LR
 
 | Layer | Choice | Why |
 |---|---|---|
-| Language | TypeScript on Bun (runtime, package manager, test runner), one repo for the API and the page | One fast toolchain end to end; the code stays plain TypeScript that would also run on Node |
+| Runtime | Bun: runs TypeScript directly, installs packages, and runs tests. One repo for the API and the page | One fast toolchain end to end, with no build step for the API |
 | API | Fastify | Small, typed, easy to test |
 | Filter schema | Zod | One definition gives runtime checks and the JSON Schema sent to the model |
 | Model | Anthropic SDK, with a schema-enforced output | See §4 |
