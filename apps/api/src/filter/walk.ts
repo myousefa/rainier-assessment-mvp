@@ -5,6 +5,8 @@ import type { Condition, RelationCondition, UnappliedRef, Where } from "@app/sha
 import { lookup, type TargetDef, targets } from "../registry/index.ts";
 
 export type WhereVisitor<V, W, Leaf> = {
+  /** Sees each `and` or `or` list as it is, before its items are rebuilt. */
+  group?(op: "and" | "or", items: Where<V, Leaf>[], path: string): void;
   condition(node: Condition<V>, target: TargetDef, path: string): Condition<W>;
   /** Returns the relation without its `where`; that is rebuilt against the relation's target. */
   relation(
@@ -23,11 +25,13 @@ export function mapWhere<V, W, Leaf extends UnappliedRef = never>(
 ): Where<W, Leaf> {
   if ("unapplied" in where) return where;
   if ("and" in where) {
+    visit.group?.("and", where.and, `${path}.and`);
     return {
       and: where.and.map((child, i) => mapWhere(child, target, `${path}.and[${i}]`, visit)),
     };
   }
   if ("or" in where) {
+    visit.group?.("or", where.or, `${path}.or`);
     return { or: where.or.map((child, i) => mapWhere(child, target, `${path}.or[${i}]`, visit)) };
   }
   if ("not" in where) return { not: mapWhere(where.not, target, `${path}.not`, visit) };
