@@ -144,7 +144,7 @@ export const asset: EntityDef = {
     },
     all_holdings: {
       target: "holding",
-      label: "All holdings",
+      label: "Past or current holdings",
       description: "Our vehicles' holdings of the asset, exited ones included.",
       on: (asset, holding) => `${holding}.asset_id = ${asset}.id`,
     },
