@@ -8,7 +8,8 @@ import { parseDevOrgs } from "./devOrgs.ts";
 import { LogoIcon } from "./icons.tsx";
 import { createMockApi } from "./mockApi.ts";
 
-const DEV_ORGS = parseDevOrgs(import.meta.env.VITE_DEV_ORGS ?? "");
+// Development only: a build has no switcher (and no keys in its bundle) until sign-in exists.
+const DEV_ORGS = import.meta.env.DEV ? parseDevOrgs(import.meta.env.VITE_DEV_ORGS ?? "") : [];
 // Temporary: canned answers while the API is in progress (see mockApi.ts).
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === "1";
 
@@ -43,7 +44,9 @@ export function App() {
 
       {DEV_ORGS.length === 0 ? (
         <p className="banner" role="alert">
-          No organizations to show. Add them to VITE_DEV_ORGS in apps/web/.env (see .env.example).
+          {import.meta.env.DEV
+            ? "No organizations to show. Add them to VITE_DEV_ORGS in apps/web/.env (see .env.example)."
+            : "The organization switcher is for development only, and sign-in doesn't exist yet. Run the page with bun run dev:web."}
         </p>
       ) : (
         // A new key per organization remounts the Library, which drops all of the previous

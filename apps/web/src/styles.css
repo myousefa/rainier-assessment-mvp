@@ -210,7 +210,7 @@ h1 {
   font-weight: 600;
 }
 
-/* ── Tags: an enum value's color is its position in the catalog's list ─────────────────────── */
+/* ── Tags: a listed enum value's color comes from its position in the catalog's list ──────── */
 
 .tag {
   display: inline-block;
@@ -247,13 +247,14 @@ h1 {
 }
 
 .tag-5 {
-  background: #ececea;
-  color: #45474d;
-}
-
-.tag-6 {
   background: #f9e3ec;
   color: #8e2453;
+}
+
+/* A value the catalog doesn't list. */
+.tag-neutral {
+  background: #ececea;
+  color: #45474d;
 }
 
 /* ── Table ──────────────────────────────────────────────────────────────────────────────────── */

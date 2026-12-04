@@ -11,9 +11,8 @@ type Props = {
   isName: boolean;
 };
 
-/** The number of tag colors in styles.css (.tag-0 to .tag-6). */
-const TAG_COLORS = 7;
-const NEUTRAL_TAG = 5;
+/** The number of tag colors in styles.css (.tag-0 to .tag-5). */
+const TAG_COLORS = 6;
 
 export function RecordCell({ column, value, field, isName }: Props) {
   const className = `type-${column.type}${isName ? " cell-name" : ""}`;
@@ -38,8 +37,9 @@ function EnumTag({ value, field }: { value: string; field: FieldInfo | undefined
   const options = field?.values ?? [];
   const index = options.findIndex((option) => option.value === value);
   const label = options[index]?.label ?? humanize(value);
-  const color = index >= 0 ? index % TAG_COLORS : NEUTRAL_TAG;
-  return <span className={`tag tag-${color}`}>{label}</span>;
+  // Grey is kept for values the catalog doesn't list, so a listed value never looks unknown.
+  const color = index >= 0 ? `tag-${index % TAG_COLORS}` : "tag-neutral";
+  return <span className={`tag ${color}`}>{label}</span>;
 }
 
 function BooleanMark({ value }: { value: boolean }) {
