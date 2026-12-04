@@ -78,29 +78,45 @@ async function answer(key: string, sentence: string, form: "count" | "names") {
   return form === "count" ? names.length : names;
 }
 
-const golden: [number | string[], number | string[] | string][] = [
-  [4, 1],
-  [12, 22],
-  [["Kestrel Growth Fund I", "Kestrel Growth Fund II"], ["Kestrel Growth Fund IV"]],
-  [123, 118],
-  [18, "not found"],
-  [["Alder Family Trust"], ["Birchwood Pooled Trust"]],
-  [1247, 1253],
-  [44, 56],
+type Golden = number | string[] | string;
+
+/** data-model.md §2: each brief sentence's answer for Alder and for Birchwood, by its start. */
+const GOLDEN: [start: string, alder: Golden, birchwood: Golden][] = [
+  ["Credit funds", 4, 1],
+  ["Software companies", 12, 22],
+  [
+    "Funds from Kestrel",
+    ["Kestrel Growth Fund I", "Kestrel Growth Fund II"],
+    ["Kestrel Growth Fund IV"],
+  ],
+  ["Real estate", 123, 118],
+  ["Assets we hold", 18, "not found"],
+  ["Trusts", ["Alder Family Trust"], ["Birchwood Pooled Trust"]],
+  ["Founders", 1247, 1253],
+  ["Firms", 44, 56],
 ];
 
-BRIEF_SENTENCES.forEach(({ sentence }, i) => {
-  const expected = golden[i];
+function briefSentence(start: string): string {
+  const found = BRIEF_SENTENCES.find(({ sentence }) => sentence.startsWith(start));
+  if (!found) throw new Error(`No brief sentence starts "${start}"`);
+  return found.sentence;
+}
+
+for (const { sentence } of BRIEF_SENTENCES) {
   test(sentence, async () => {
-    const form = typeof expected?.[0] === "number" ? "count" : "names";
-    expect([await answer(ALDER, sentence, form), await answer(BIRCHWOOD, sentence, form)]).toEqual(
-      expected ?? [],
-    );
+    const golden = GOLDEN.find(([start]) => sentence.startsWith(start));
+    if (!golden) throw new Error(`No golden answer for "${sentence}"`);
+    const [, alder, birchwood] = golden;
+    const form = typeof alder === "number" ? "count" : "names";
+    expect([await answer(ALDER, sentence, form), await answer(BIRCHWOOD, sentence, form)]).toEqual([
+      alder,
+      birchwood,
+    ]);
   });
-});
+}
 
 test("A record from another organization is unknown to /api/records", async () => {
-  const kestrel = BRIEF_SENTENCES[2]?.sentence;
+  const kestrel = briefSentence("Funds from Kestrel");
   const { body } = await post<SearchResponse>(BIRCHWOOD, "/api/search", { sentence: kestrel });
   if (body.status !== "ok") throw new Error(`Birchwood's search was ${body.status}`);
 
@@ -153,7 +169,7 @@ test("Paging a sort on a nullable field matches one ordered query, both ways", a
 });
 
 test("A cursor works only with the organization and filter it was made for", async () => {
-  const realEstate = BRIEF_SENTENCES[3]?.sentence;
+  const realEstate = briefSentence("Real estate");
   const { body } = await post<SearchResponse>(ALDER, "/api/search", { sentence: realEstate });
   if (body.status !== "ok") throw new Error(`Alder's search was ${body.status}`);
   const cursor = body.page.nextCursor;
