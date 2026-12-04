@@ -8,7 +8,7 @@ The contract between the page and the API. The source of truth for every shape i
 |---|---|---|---|
 | GET | `/api/health` | none | `{ "status": "ok" }`, or 503 if the database is down |
 | GET | `/api/me` | none | `MeResponse`: the caller's organization and reference date |
-| GET | `/api/catalog` | none | `CatalogResponse`: entities, filterable fields, and table columns |
+| GET | `/api/catalog` | none | `CatalogResponse`: entities, filterable fields, relations (with the related record's fields), and table columns |
 | POST | `/api/search` | `SearchRequest` | `SearchResponse`: a sentence through the model to records |
 | POST | `/api/records` | `RecordsRequest` | `RecordsResponse`: a bound filter to records, with no model call |
 

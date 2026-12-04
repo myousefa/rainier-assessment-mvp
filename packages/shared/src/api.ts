@@ -36,11 +36,22 @@ export type FieldInfo = {
 
 export type ColumnInfo = { key: string; label: string; type: FieldType };
 
+/** A relation a condition can follow to connected records, such as a fund's holdings. */
+export type RelationInfo = {
+  name: string;
+  label: string;
+  /** Fields of the related record, for conditions inside the relation. */
+  fields: FieldInfo[];
+  /** Relations of the related record, for nested conditions. Empty at the nesting limit. */
+  relations: RelationInfo[];
+};
+
 export type EntityInfo = {
   entity: Entity;
   label: string;
   pluralLabel: string;
   fields: FieldInfo[];
+  relations: RelationInfo[];
   columns: ColumnInfo[];
 };
 
