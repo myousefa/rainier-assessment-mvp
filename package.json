@@ -1,0 +1,24 @@
+{
+  "name": "rainier-assessment-mvp",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "db:up": "docker compose up -d --wait db",
+    "db:down": "docker compose down",
+    "dev:api": "bun --watch apps/api/src/main.ts",
+    "dev:web": "bun --cwd apps/web run dev",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit -p apps/api && tsc --noEmit -p apps/web && tsc --noEmit -p packages/shared",
+    "lint": "biome check .",
+    "format": "biome check --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2"
+  }
+}

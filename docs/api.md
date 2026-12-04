@@ -1,0 +1,44 @@
+# HTTP API
+
+The contract between the page and the API. The source of truth for every shape is [`packages/shared/src`](../packages/shared/src). This page explains how the endpoints are used.
+
+**Auth:** every endpoint except `/api/health` needs `Authorization: Bearer <api key>`. A key belongs to exactly one organization (`API_KEYS` in `.env`). The organization never comes from the request body.
+
+| Method | Path | Body | Returns |
+|---|---|---|---|
+| GET | `/api/health` | none | `{ "status": "ok" }`, or 503 if the database is down |
+| GET | `/api/me` | none | `MeResponse`: the caller's organization and reference date |
+| GET | `/api/catalog` | none | `CatalogResponse`: entities, filterable fields, and table columns |
+| POST | `/api/search` | `SearchRequest` | `SearchResponse`: a sentence through the model to records |
+| POST | `/api/records` | `RecordsRequest` | `RecordsResponse`: a bound filter to records, with no model call |
+
+## `/api/search`
+
+Turns one sentence into records (design.md §2). The response always has a `status`:
+
+| Status | Rows | The page shows |
+|---|---|---|
+| `ok` | `page` | The table, the interpretation, and the names it matched |
+| `partial` | `page` | The same, plus a warning listing `unapplied` phrases |
+| `uninterpretable` | none | `message` and `problems` (what failed) |
+| `unsupported` | none | `message` and the `unapplied` phrases that caused it |
+| `invalid` | none | "Which did you mean?" listing `names[].candidates` |
+
+HTTP errors use `ErrorResponse`:
+- **422 `bad_request`:** empty sentence, over 500 characters, or a malformed body.
+- **401 `unauthorized`:** missing or unknown API key.
+- **503 `model_unavailable`:** the model timed out or errored.
+- **503 `query_timeout`:** the database query ran longer than 3 seconds.
+
+## `/api/records`
+
+Runs a `BoundFilter` directly. The page uses it to:
+- fetch the next page (`cursor` from `page.nextCursor`)
+- re-run after the user edits filter rows
+- browse a tab with no filter (`{ "filter": { "entity": "fund" } }`)
+
+The filter goes through the same field-list checks as a model draft. The sentence checks are skipped, because there is no sentence. Record ids inside it are re-checked against the caller's organization: an unknown id is a 422.
+
+## Organizations in the page
+
+The organization switcher lists the development keys from the page's own env (see `apps/web/.env.example`). Switching changes the `Authorization` header and reloads. This is for local development only; production would use real sign-in.

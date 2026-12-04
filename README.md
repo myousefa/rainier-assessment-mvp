@@ -1,0 +1,37 @@
+# Sentence → Library records (MVP)
+
+Type a sentence such as *"Funds from Kestrel Partners with a net IRR of at least 15%"* and get back the matching Library records for your organization only.
+
+- **Design:** [docs/design.md](docs/design.md): how a sentence becomes a query, isolation, and what the MVP leaves out
+- **Data model:** [docs/data-model.md](docs/data-model.md): data findings, schema, and golden answers
+- **HTTP API:** [docs/api.md](docs/api.md)
+
+## Quick start
+
+Needs [Bun](https://bun.sh) and Docker.
+
+```sh
+bun install
+cp .env.example .env        # add ANTHROPIC_API_KEY for live model calls
+bun run db:up               # Postgres 16 in Docker
+bun run db:reset            # migrate and load sample-data/
+bun run dev:api             # http://localhost:3001
+bun run dev:web             # http://localhost:5173
+```
+
+## Layout
+
+| Path | What |
+|---|---|
+| `apps/api` | Fastify API: model call, checks, name lookup, SQL compiler |
+| `apps/web` | React + Vite page |
+| `packages/shared` | Types shared by the API and the page |
+| `db` | SQL migrations and the sample-data loader |
+
+## Scripts
+
+| Script | What |
+|---|---|
+| `bun test` | Unit tests |
+| `bun run lint` | Biome lint and format check |
+| `bun run typecheck` | TypeScript, every package |

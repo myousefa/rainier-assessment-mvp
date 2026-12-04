@@ -42,7 +42,7 @@ flowchart LR
 
 | Layer | Choice | Why |
 |---|---|---|
-| Language | TypeScript (Node 24), one repo for the API and the page | One toolchain end to end |
+| Language | TypeScript on Bun (runtime, package manager, test runner), one repo for the API and the page | One fast toolchain end to end; the code stays plain TypeScript that would also run on Node |
 | API | Fastify | Small, typed, easy to test |
 | Filter schema | Zod | One definition gives runtime checks and the JSON Schema sent to the model |
 | Model | Anthropic SDK, with a schema-enforced output | See §4 |

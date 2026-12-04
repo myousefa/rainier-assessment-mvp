@@ -1,0 +1,125 @@
+// HTTP request and response shapes (docs/api.md). Types only.
+
+import type { BoundFilter, Entity, Op, Unapplied } from "./filter.ts";
+
+export type Organization = { id: string; name: string };
+
+export type MeResponse = {
+  organization: Organization;
+  /** ISO date that relative dates count from: the org's data as-of date, or today. */
+  referenceDate: string;
+};
+
+// ---- Catalog: what the page can show and filter on --------------------------
+
+export type FieldType =
+  | "enum"
+  | "number"
+  | "percent"
+  | "money"
+  | "date"
+  | "boolean"
+  | "text"
+  | "reference";
+
+export type FieldInfo = {
+  name: string;
+  label: string;
+  type: FieldType;
+  ops: Op[];
+  /** Allowed values for enum fields. */
+  values?: { value: string; label: string }[];
+  /** For reference fields: the record type the field points at. */
+  referenceTo?: Entity;
+  sortable: boolean;
+};
+
+export type ColumnInfo = { key: string; label: string; type: FieldType };
+
+export type EntityInfo = {
+  entity: Entity;
+  label: string;
+  pluralLabel: string;
+  fields: FieldInfo[];
+  columns: ColumnInfo[];
+};
+
+export type CatalogResponse = { entities: EntityInfo[] };
+
+// ---- Records -----------------------------------------------------------------
+
+/** Exact decimals (money, percent) arrive as strings so no precision is lost. */
+export type CellValue = string | number | boolean | null;
+
+export type RecordRow = { id: string; values: Record<string, CellValue> };
+
+export type Page = {
+  entity: Entity;
+  columns: ColumnInfo[];
+  rows: RecordRow[];
+  /** Opaque, signed. Null on the last page. */
+  nextCursor: string | null;
+};
+
+// ---- Search (sentence -> records) --------------------------------------------
+
+export type SearchRequest = { sentence: string };
+
+export type MatchedName = {
+  text: string;
+  record: { id: string; type: Entity; name: string };
+  /** Near names the user might have meant, shown for transparency. */
+  alternatives: { id: string; name: string }[];
+};
+
+export type Candidate = { id: string; type: Entity; name: string; detail: string };
+
+export type NameProblem = {
+  text: string;
+  problem: "ambiguous" | "not_found";
+  /** Ambiguous: the matching records. Not found: suggestions. */
+  candidates: Candidate[];
+};
+
+type SearchBase = { queryId: string; sentence: string };
+
+export type SearchResponse =
+  | (SearchBase & {
+      status: "ok" | "partial";
+      interpretation: string;
+      filter: BoundFilter;
+      matchedNames: MatchedName[];
+      assumptions: string[];
+      unapplied: Unapplied[];
+      page: Page;
+    })
+  | (SearchBase & {
+      status: "uninterpretable" | "unsupported";
+      message: string;
+      problems: string[];
+      unapplied: Unapplied[];
+    })
+  | (SearchBase & {
+      status: "invalid";
+      message: string;
+      names: NameProblem[];
+    });
+
+export type SearchStatus = SearchResponse["status"];
+
+// ---- Records (bound filter -> records, no model call) -------------------------
+
+export type RecordsRequest = { filter: BoundFilter; cursor?: string | null };
+
+export type RecordsResponse = { interpretation: string; page: Page };
+
+// ---- Errors ------------------------------------------------------------------
+
+export type ErrorCode =
+  | "bad_request"
+  | "unauthorized"
+  | "model_unavailable"
+  | "query_timeout"
+  | "internal";
+
+export type ErrorResponse = { error: { code: ErrorCode; message: string } };
