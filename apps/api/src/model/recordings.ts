@@ -49,6 +49,7 @@ export const WORKED_EXAMPLES: (Recording & { pattern: string })[] = [
         and: [
           { field: "strategy", op: "eq", value: "infrastructure" },
           { field: "kind", op: "eq", value: "company" },
+          { field: "is_held", op: "eq", value: true },
           {
             relation: "holdings",
             quantifier: "exists",
@@ -270,21 +271,27 @@ export const BRIEF_SENTENCES: Recording[] = [
     },
   },
   {
-    // One holding must be both through the vehicle and not valued since March.
+    // "We hold" is the fixed phrase is_held. One holding must be both through the vehicle and
+    // not valued since March.
     sentence: "Assets we hold through Alder Holdings that have not been valued since March",
     draft: {
       entity: "asset",
       where: {
-        relation: "holdings",
-        quantifier: "exists",
-        where: {
-          and: [
-            { field: "vehicle", op: "eq", value: { ref: "m1" } },
-            {
-              not: { field: "latest_mark_date", op: "after", value: { period: { month: 3 } } },
+        and: [
+          { field: "is_held", op: "eq", value: true },
+          {
+            relation: "holdings",
+            quantifier: "exists",
+            where: {
+              and: [
+                { field: "vehicle", op: "eq", value: { ref: "m1" } },
+                {
+                  not: { field: "latest_mark_date", op: "after", value: { period: { month: 3 } } },
+                },
+              ],
             },
-          ],
-        },
+          },
+        ],
       },
       mentions: [{ id: "m1", text: "Alder Holdings", types: ["vehicle"] }],
       unapplied: [],
