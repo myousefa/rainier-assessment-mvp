@@ -25,7 +25,7 @@ Turns one sentence into records (design.md §2). The response always has a `stat
 | `invalid` | none | "Which did you mean?" listing `names[].candidates` |
 
 HTTP errors use `ErrorResponse`:
-- **422 `bad_request`:** empty sentence, over 500 characters, or a malformed body. Length is counted in Unicode code points after trimming, the same way the page's counter counts.
+- **422 `bad_request`:** empty sentence, over 500 characters, or a malformed body. Length is counted in Unicode code points after trimming, the same way the page's counter counts. It is counted again after Unicode normalization (NFKC), which can turn one character into several, and that count must also be 500 or fewer.
 - **401 `unauthorized`:** missing or unknown API key.
 - **503 `model_unavailable`:** the model timed out or errored.
 - **503 `query_timeout`:** the database query ran longer than 3 seconds.

@@ -110,6 +110,19 @@ for (const { sentence } of BRIEF_SENTENCES) {
   });
 }
 
+test("A sentence over 500 characters is a 422 before the model, as typed or once normalized", async () => {
+  const sentences = [
+    "a".repeat(501),
+    // 500 characters as typed, but NFKC turns each one into 18.
+    "\uFDFA".repeat(500),
+  ];
+  const statuses = [];
+  for (const sentence of sentences) {
+    statuses.push((await post(ALDER, "/api/search", { sentence })).status);
+  }
+  expect(statuses).toEqual([422, 422]);
+});
+
 test("A record from another organization is unknown to /api/records", async () => {
   const kestrel = briefSentence("Funds from Kestrel");
   const { body } = await post<SearchResponse>(BIRCHWOOD, "/api/search", { sentence: kestrel });
