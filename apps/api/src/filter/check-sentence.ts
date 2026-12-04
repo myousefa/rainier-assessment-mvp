@@ -9,7 +9,8 @@
 //   - Comparisons: code sets each operator from the known phrase beside its number. A >, ≥,
 //     <, or ≤ with no known phrase there, or any comparison beside a negated phrase ("not
 //     more than 15%"), is the user's wording, which asking the model again can't fix, so it
-//     isn't repairable.
+//     isn't repairable. Neither is a number written more than once that doesn't read the same
+//     way each time, "no phrase" included: a phrase beside one "2015" says nothing about another.
 
 import type {
   ComparisonOp,
@@ -41,13 +42,14 @@ export function checkAgainstSentence(draft: FilterDraft, sentence: string): Sent
   const notWritten = (value: number, path: string) =>
     repairable.push(checkError("number", path, `${value} does not appear in the sentence.`));
 
-  /** The operator the sentence states beside the number, or the model's if it states none. */
+  /**
+   * The operator the sentence states beside the number, or the model's if it states none.
+   * Every place the number is written must read the same way, with "no phrase" as a reading.
+   */
   const operatorFor = (value: number, op: ComparisonOp, path: string): ComparisonOp => {
     const readings = new Set(
       numbers.filter((n) => n.value === value).map((n) => readingAt(sentence, n)),
     );
-    // A number written without a phrase is left out when another place states one.
-    if (readings.size > 1) readings.delete("none");
     if (readings.size > 1) {
       unfixable.push(
         readings.has("unknown") ? unknownWording(value, path) : comparedTwice(value, path),

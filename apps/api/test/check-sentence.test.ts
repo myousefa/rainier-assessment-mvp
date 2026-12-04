@@ -61,6 +61,33 @@ describe("comparisons: code sets the operator from the phrase beside the number"
     );
   });
 
+  test("a number written twice must read the same way each time, no phrase included", () => {
+    const vintage = draft("fund", {
+      and: [
+        { field: "vintage_year", op: "eq", value: 2015 },
+        { field: "net_irr_as_of", op: "after", value: { period: { year: 2015 } } },
+      ],
+    });
+    expect(
+      checkAgainstSentence(vintage, "Funds with a 2015 vintage whose IRR was reported after 2015"),
+    ).toMatchObject({
+      ok: false,
+      repairable: false,
+      errors: [{ code: "comparison", path: "where.and[0].value" }],
+    });
+
+    const funds = (strategy: string): Where<DraftValue> => ({
+      relation: "managed_funds",
+      quantifier: "count",
+      count: { op: "gt", value: 2 },
+      where: { field: "strategy", op: "eq", value: strategy },
+    });
+    const firms = draft("firm", { and: [funds("buyout"), funds("venture")] });
+    expect(
+      checkAgainstSentence(firms, "Firms that manage more than 2 buyout funds and 2 venture funds"),
+    ).toMatchObject({ ok: false, repairable: false });
+  });
+
   test('"more than one" grounds 1 and means >', () => {
     const count = (op: "gt" | "gte"): Where<DraftValue> => ({
       relation: "managed_funds",
