@@ -31,6 +31,11 @@ export type FieldInfo = {
   values?: { value: string; label: string }[];
   /** For reference fields: the record type the field points at. */
   referenceTo?: Entity;
+  /**
+   * For money fields whose amounts all share one currency (ISO 4217): comparison values are in
+   * this currency. Absent on money fields that mix currencies, which offer only null checks.
+   */
+  currency?: string;
   sortable: boolean;
 };
 

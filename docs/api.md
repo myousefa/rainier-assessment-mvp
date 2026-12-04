@@ -47,7 +47,7 @@ A row's `values` are keyed by column. A column that shows a field has the field'
 
 ## Condition values
 
-A comparison on a money field takes a decimal string in that field's currency, such as `"500000000"`. Only USD money fields (an asset's cost and latest value) offer comparisons. Money fields in mixed currencies, such as a fund's target size, offer only `is_null` and `is_not_null` (design.md §8). Percents are plain numbers: `15` means 15%.
+A comparison on a money field takes a decimal string in that field's currency, such as `"500000000"`. Only money fields with a single currency offer comparisons; the catalog gives that currency as `FieldInfo.currency` (today: an asset's cost and latest value, in USD). Money fields in mixed currencies, such as a fund's target size, offer only `is_null` and `is_not_null` (design.md §8). Percents are plain numbers: `15` means 15%.
 
 ## Organizations in the page
 
