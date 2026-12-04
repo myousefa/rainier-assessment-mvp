@@ -43,7 +43,7 @@ A cursor is signed over the organization and the whole filter (entity, where, so
 
 ## Cell values
 
-A row's `values` are keyed by column. Money is `{ "amount": "475000000.00", "currency": "EUR" }`, in the currency it is stored in: a fund's target size in the fund's currency, an asset's cost and value as USD sums ([data-model.md](data-model.md) §5.3). The page shows the currency with every amount. Percents and other exact decimals are strings.
+A row's `values` are keyed by column. A column that shows a field has the field's name as its key, and the name column comes first. The page uses the key to find the column's field in the catalog, for example for an enum's labels. Money is `{ "amount": "475000000.00", "currency": "EUR" }`, in the currency it is stored in: a fund's target size in the fund's currency, an asset's cost and value as USD sums ([data-model.md](data-model.md) §5.3). The page shows the currency with every amount. Percents and other exact decimals are strings.
 
 ## Organizations in the page
 
