@@ -259,6 +259,7 @@ Anything looser only produces suggestions. Numerals must match exactly: "Fund I"
 **Limitations a user will notice:**
 - **Comparison wording must be in the phrase table** (§4). Typos and unlisted phrasing are rejected, not guessed.
 - **Size limits:** at most 3 levels of and/or/not, 20 conditions, and relations nested 2 deep (§3). Longer sentences are rejected.
+- **Money in mixed currencies can be shown but not compared or sorted.** A fund's target size is in the fund's currency, and a holding's cost and commitment are in the holding's currency, so comparing raw amounts would mix EUR, GBP, and USD. These fields offer only "is empty" and "is not empty". An asset's cost and latest value are USD sums, so they can be compared and sorted.
 - **No way to pick between same-name records.** A name rejection asks the user to rephrase, which can't separate identical names (§5).
 - **Left out of the filter language:**
   - "top N"
