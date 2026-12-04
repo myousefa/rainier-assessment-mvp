@@ -2,7 +2,7 @@ import type { Entity, EntityInfo } from "@app/shared";
 import { useEffect, useRef, useState } from "react";
 import type { Api } from "../api.ts";
 import { type FilterRow, rowsFromWhere, rowWhere, whereFromRows } from "../filterRows.ts";
-import { type RecordsQuery, useRecords } from "../hooks/useRecords.ts";
+import { type RecordsQuery, rowsReadingOf, useRecords } from "../hooks/useRecords.ts";
 import { type SearchAnswer, useSearch } from "../hooks/useSearch.ts";
 import { ChatIcon, FilterIcon } from "../icons.tsx";
 import { AiSearch } from "./AiSearch.tsx";
@@ -27,7 +27,8 @@ export function Workspace({ api, entities, initialEntity, onEntityChange }: Prop
   const [rows, setRows] = useState<FilterRow[]>([]);
   const [query, setQuery] = useState<RecordsQuery>({ filter: { entity: initialEntity.entity } });
   const [filtersOpen, setFiltersOpen] = useState(false);
-  // True once the filter rows are edited by hand: the table then shows how the API read them.
+  // True once the filter rows are edited by hand: AI search then shows how the API read the
+  // edited rows, in place of the search's reading.
   const [editedByHand, setEditedByHand] = useState(false);
   const [aiFocusRequests, setAiFocusRequests] = useState(0);
   const aiInput = useRef<HTMLTextAreaElement>(null);
@@ -149,7 +150,7 @@ export function Workspace({ api, entities, initialEntity, onEntityChange }: Prop
         <FilterPopover rows={rows} entity={entity} onChange={changeRows} onType={typeRows}>
           <AiSearch
             exchange={search.exchange}
-            rowsReading={editedByHand ? records.state.interpretation : null}
+            rowsReading={editedByHand ? rowsReadingOf(records.state, query.filter) : null}
             entities={entities}
             inputRef={aiInput}
             onAsk={search.ask}

@@ -1,5 +1,6 @@
 // The filter: the contract between the model and the code (docs/design.md §3).
-// Types only. The API validates filters at runtime with Zod schemas declared as
+// Types, plus `isDecimalAmount`: one check the page and the API share, so they accept the same
+// amounts. The API validates filters at runtime with Zod schemas declared as
 // `z.ZodType<FilterDraft>` and `z.ZodType<BoundFilter>`: a schema that accepts a shape these
 // types don't allow then fails to compile.
 
@@ -113,6 +114,14 @@ export type BoundValue =
   | { date: string }
   | { range: DateRange }
   | Array<string | number | RecordRef>;
+
+/**
+ * A money amount compared in a bound filter: a decimal string, digits with an optional decimal
+ * point ("500000000", "12.5"), so it stays exact (docs/api.md, "Condition values").
+ */
+export function isDecimalAmount(text: string): boolean {
+  return /^\d+(\.\d+)?$/.test(text);
+}
 
 /** A checked filter with names and dates bound. The page shows it, edits it, and sends it back. */
 export type BoundFilter = {

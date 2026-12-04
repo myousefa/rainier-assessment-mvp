@@ -1,5 +1,6 @@
 import type { EntityInfo, MatchedName, SearchResponse, Unapplied } from "@app/shared";
 import type { ApiError } from "../api.ts";
+import type { RowsReading } from "../hooks/useRecords.ts";
 import type { Exchange, SearchAnswer } from "../hooks/useSearch.ts";
 import { WhichDidYouMean } from "./WhichDidYouMean.tsx";
 
@@ -18,7 +19,7 @@ const REASONS: Record<Unapplied["reason"], string> = {
 type Props = {
   exchange: Exchange;
   /** How the API read the filter rows after they were edited by hand, if they were. */
-  rowsReading: string | null;
+  rowsReading: RowsReading | null;
   entities: EntityInfo[];
 };
 
@@ -49,11 +50,17 @@ export function SearchReply({ exchange, rowsReading, entities }: Props) {
  * Rows came back: what the sentence was read as, the names it matched, and what it assumed. Once
  * the rows are edited by hand, the title says how the API read the edited filter instead.
  */
-function Answer({ answer, rowsReading }: { answer: SearchAnswer; rowsReading: string | null }) {
+function Answer({ answer, rowsReading }: Pick<Props, "rowsReading"> & { answer: SearchAnswer }) {
   return (
     <div className="reply-card">
-      <p className="reply-title">{rowsReading ?? answer.interpretation}</p>
-      {rowsReading ? <p className="muted small">Filter rows edited since this search.</p> : null}
+      {rowsReading ? (
+        <>
+          <ReadingOfRows reading={rowsReading} />
+          <p className="muted small">Filter rows edited since this search.</p>
+        </>
+      ) : (
+        <p className="reply-title">{answer.interpretation}</p>
+      )}
       {answer.matchedNames.length > 0 ? (
         <ul className="name-chips" aria-label="Names matched">
           {answer.matchedNames.map((name) => (
@@ -76,6 +83,18 @@ function Answer({ answer, rowsReading }: { answer: SearchAnswer; rowsReading: st
       ) : null}
     </div>
   );
+}
+
+/** The title for edited rows: never an older run's reading, and the error if their run failed. */
+export function ReadingOfRows({ reading }: { reading: RowsReading }) {
+  switch (reading.state) {
+    case "running":
+      return <p className="reply-title muted">Reading your filter rows…</p>;
+    case "failed":
+      return <p className="reply-title">Your filter rows couldn't be run. {reading.error}</p>;
+    case "read":
+      return <p className="reply-title">{reading.text}</p>;
+  }
 }
 
 function MatchedNameChip({ name }: { name: MatchedName }) {

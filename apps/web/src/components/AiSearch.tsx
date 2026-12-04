@@ -1,8 +1,9 @@
 import type { EntityInfo } from "@app/shared";
 import { type RefObject, useId, useState } from "react";
+import type { RowsReading } from "../hooks/useRecords.ts";
 import type { Exchange } from "../hooks/useSearch.ts";
 import { ChatIcon, SendIcon } from "../icons.tsx";
-import { SearchReply } from "./SearchReply.tsx";
+import { ReadingOfRows, SearchReply } from "./SearchReply.tsx";
 
 /** The API rejects longer sentences (design.md §2, step 1). */
 const MAX_SENTENCE = 500;
@@ -18,7 +19,7 @@ const EXAMPLES = [
 type Props = {
   exchange: Exchange | null;
   /** How the API read the filter rows, once they are edited by hand. */
-  rowsReading: string | null;
+  rowsReading: RowsReading | null;
   entities: EntityInfo[];
   inputRef: RefObject<HTMLTextAreaElement | null>;
   onAsk: (sentence: string) => void;
@@ -66,7 +67,7 @@ export function AiSearch({ exchange, rowsReading, entities, inputRef, onAsk }: P
       </div>
       {exchange === null ? (
         <>
-          {rowsReading ? <RowsReading text={rowsReading} /> : null}
+          {rowsReading ? <RowsReadingCard reading={rowsReading} /> : null}
           <div className="examples">
             {EXAMPLES.map((example) => (
               <button
@@ -131,10 +132,10 @@ export function AiSearch({ exchange, rowsReading, entities, inputRef, onAsk }: P
 }
 
 /** With no search to answer, how the API read the filter rows shows in the reply's place. */
-function RowsReading({ text }: { text: string }) {
+function RowsReadingCard({ reading }: { reading: RowsReading }) {
   return (
     <div className="reply-card" aria-live="polite">
-      <p className="reply-title">{text}</p>
+      <ReadingOfRows reading={reading} />
       <p className="muted small">From your filter rows.</p>
     </div>
   );
