@@ -50,7 +50,11 @@ const OPS_BY_TYPE: Record<FieldType, readonly Op[]> = {
   money: NULL_OPS,
 };
 
-/** The operators a field takes: none for a name, no null checks on a field that is never unknown. */
+/**
+ * The operators a field takes: none for a name, no null checks on a field that is never unknown.
+ * Money in one fixed currency compares like a number, but only in a bound filter: a draft can't
+ * compare money (check-fields.ts), and the model's field list shows it null checks only.
+ */
 export function opsFor(field: FieldDef): Op[] {
   if (!field.filterable) return [];
   const fixedCurrency = field.type === "money" && typeof field.currency === "string";

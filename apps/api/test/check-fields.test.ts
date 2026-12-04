@@ -110,6 +110,21 @@ describe("field-list checks", () => {
     ).toEqual([
       "[op] at where.op: gt does not apply to target_size (money). Allowed: is_null, is_not_null",
     ]);
+
+    // A draft never compares money: an amount in a sentence is outside the filter language.
+    for (const value of [500, "500000000"]) {
+      expect(
+        errorsOf({
+          entity: "asset",
+          where: { field: "cost", op: "gt", value },
+          mentions: [],
+          unapplied: [],
+        }),
+      ).toEqual([
+        "[value] at where.value: cost can't be compared with an amount from a sentence. " +
+          "Leave the condition out and list the phrase in unapplied.",
+      ]);
+    }
   });
 });
 
