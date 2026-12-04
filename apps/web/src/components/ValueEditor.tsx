@@ -18,9 +18,10 @@ type Edit = (patch: Partial<EditableRow>) => void;
 
 /** The value part of a filter row: the input that suits the field's type and the operator. */
 export function ValueEditor({ row, field, label, onChange, onType }: Props) {
-  // Any edit by hand makes the row the user's own: it loses its AI tag.
-  const edit: Edit = (patch) => onChange({ ...row, ...patch, fromSearch: false });
-  const write: Edit = (patch) => onType({ ...row, ...patch, fromSearch: false });
+  // Any edit by hand makes the row the user's own: it loses its AI tag. A pick re-runs the
+  // records at once; typed values wait for a pause in typing.
+  const pick: Edit = (patch) => onChange({ ...row, ...patch, fromSearch: false });
+  const typeValue: Edit = (patch) => onType({ ...row, ...patch, fromSearch: false });
   const box = (input: ReactNode) => <ValueBox fromSearch={row.fromSearch}>{input}</ValueBox>;
 
   if (row.op === "is_null" || row.op === "is_not_null") {
@@ -29,14 +30,14 @@ export function ValueEditor({ row, field, label, onChange, onType }: Props) {
   switch (field.type) {
     case "enum":
       return row.op === "in" ? (
-        <EnumChoices row={row} field={field} label={label} edit={edit} />
+        <EnumChoices row={row} field={field} label={label} pick={pick} />
       ) : (
         box(
           <select
             className="bare-select"
             aria-label={label}
             value={row.values[0] ?? ""}
-            onChange={(event) => edit({ values: event.target.value ? [event.target.value] : [] })}
+            onChange={(event) => pick({ values: event.target.value ? [event.target.value] : [] })}
           >
             <option value="">Choose…</option>
             {field.values?.map((option) => (
@@ -53,7 +54,7 @@ export function ValueEditor({ row, field, label, onChange, onType }: Props) {
           className="bare-select"
           aria-label={label}
           value={row.text}
-          onChange={(event) => edit({ text: event.target.value })}
+          onChange={(event) => pick({ text: event.target.value })}
         >
           <option value="true">Yes</option>
           <option value="false">No</option>
@@ -66,17 +67,17 @@ export function ValueEditor({ row, field, label, onChange, onType }: Props) {
               <DateInput
                 label={`${label}, first day`}
                 value={row.text}
-                onInput={(text) => write({ text })}
+                onInput={(text) => typeValue({ text })}
               />
               <span className="muted">–</span>
               <DateInput
                 label={`${label}, last day`}
                 value={row.until}
-                onInput={(until) => write({ until })}
+                onInput={(until) => typeValue({ until })}
               />
             </>,
           )
-        : box(<DateInput label={label} value={row.text} onInput={(text) => write({ text })} />);
+        : box(<DateInput label={label} value={row.text} onInput={(text) => typeValue({ text })} />);
     case "number":
     case "percent":
       return box(
@@ -87,7 +88,7 @@ export function ValueEditor({ row, field, label, onChange, onType }: Props) {
             className="bare-input num"
             aria-label={label}
             value={row.text}
-            onChange={(event) => write({ text: event.target.value })}
+            onChange={(event) => typeValue({ text: event.target.value })}
           />
           {field.type === "percent" ? <span className="unit">%</span> : null}
         </span>,
@@ -98,7 +99,7 @@ export function ValueEditor({ row, field, label, onChange, onType }: Props) {
           label={label}
           value={row.text}
           fromSearch={row.fromSearch}
-          onInput={(text) => write({ text })}
+          onInput={(text) => typeValue({ text })}
         />
       );
     default:
@@ -109,7 +110,7 @@ export function ValueEditor({ row, field, label, onChange, onType }: Props) {
           maxLength={200}
           placeholder={row.op === "in" ? "Values, separated by commas" : undefined}
           value={row.text}
-          onChange={(event) => write({ text: event.target.value })}
+          onChange={(event) => typeValue({ text: event.target.value })}
         />,
       );
   }
@@ -176,11 +177,11 @@ function MoneyInput({ label, value, fromSearch, onInput }: MoneyProps) {
 }
 
 /** "is any of": the picked values as tags; a click opens the checkbox list below the row. */
-function EnumChoices(props: { row: EditableRow; field: FieldInfo; label: string; edit: Edit }) {
-  const { row, field, label, edit } = props;
+function EnumChoices(props: { row: EditableRow; field: FieldInfo; label: string; pick: Edit }) {
+  const { row, field, label, pick } = props;
   const [open, setOpen] = useState(false);
   const toggle = (value: string) =>
-    edit({
+    pick({
       values: row.values.includes(value)
         ? row.values.filter((picked) => picked !== value)
         : [...row.values, value],
