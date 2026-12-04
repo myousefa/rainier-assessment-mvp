@@ -177,6 +177,11 @@ describe("rows", () => {
     expect(formed && newRow(formed).op).toBe("on_or_after");
   });
 
+  test("a field with only the empty checks starts on is_not_null", () => {
+    const targetSize = editableFields(FIELDS).find((candidate) => candidate.name === "target_size");
+    expect(targetSize && newRow(targetSize).op).toBe("is_not_null");
+  });
+
   test("switching to eq keeps only the first picked value", () => {
     const [strategy] = editableFields(FIELDS);
     if (!strategy) throw new Error("fixture field missing");
