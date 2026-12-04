@@ -29,8 +29,11 @@ type FieldBase = {
   filterable: boolean;
 };
 
-/** An amount's ISO 4217 currency code, for the same row as the amount's own SQL. */
-type Currency = { currency: Sql };
+/**
+ * An amount's ISO 4217 currency: one fixed code for every row, or SQL for the row's own
+ * code. Only amounts in one fixed currency can be compared (design.md §8).
+ */
+type Currency = { currency: string | Sql };
 
 export type FieldDef = FieldBase &
   (
