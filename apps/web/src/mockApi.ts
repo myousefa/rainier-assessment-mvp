@@ -3,6 +3,7 @@
 // Delete this file once the page runs against the API.
 import type { CellValue, ColumnInfo, Entity, EntityInfo, FieldType, RecordRow } from "@app/shared";
 import type { Api } from "./api.ts";
+import { humanize } from "./format.ts";
 
 /** Small, so "Load more" has something to do. */
 const PAGE_SIZE = 2;
@@ -162,7 +163,7 @@ function entityInfo(entity: Entity): EntityInfo {
       type,
       ops: [],
       sortable: false,
-      values: values?.map((value) => ({ value, label: sentenceCase(value) })),
+      values: values?.map((value) => ({ value, label: humanize(value) })),
     })),
   };
 }
@@ -173,9 +174,4 @@ function recordRow(entity: Entity, index: number, values: CellValue[]): RecordRo
     id: `${entity}-${index}`,
     values: Object.fromEntries(keys.map((key, i) => [key, values[i] ?? null])),
   };
-}
-
-function sentenceCase(value: string): string {
-  const words = value.replaceAll("_", " ");
-  return words.charAt(0).toUpperCase() + words.slice(1);
 }

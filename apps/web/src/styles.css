@@ -199,6 +199,169 @@ h1 {
   font-weight: 600;
 }
 
+/* ── Tags: an enum value's color is its position in the catalog's list ─────────────────────── */
+
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tag-0 {
+  background: #efe7fb;
+  color: #5b2a9e;
+}
+
+.tag-1 {
+  background: #e3f3e6;
+  color: #1f6b35;
+}
+
+.tag-2 {
+  background: #fbe9db;
+  color: #8a3f0f;
+}
+
+.tag-3 {
+  background: #e2edfb;
+  color: #1d4f91;
+}
+
+.tag-4 {
+  background: #f7edd5;
+  color: #7a5410;
+}
+
+.tag-5 {
+  background: #ececea;
+  color: #45474d;
+}
+
+.tag-6 {
+  background: #f9e3ec;
+  color: #8e2453;
+}
+
+/* ── Table ──────────────────────────────────────────────────────────────────────────────────── */
+
+.table-box {
+  height: clamp(360px, calc(100vh - 300px), 720px);
+  overflow: auto;
+  border-bottom: 1px solid var(--line);
+}
+
+.table-box table {
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table-box th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 42px;
+  padding: 0 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line-soft);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.th-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.table-box th.num {
+  text-align: right;
+}
+
+.table-box th.num .th-inner {
+  justify-content: flex-end;
+}
+
+.table-box td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--line-soft);
+  border-right: 1px solid var(--line-soft);
+  white-space: nowrap;
+  max-width: 340px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--fg-2);
+}
+
+.table-box th:last-child,
+.table-box td:last-child {
+  border-right: 0;
+}
+
+.table-box td.cell-name {
+  min-width: 240px;
+  font-weight: 500;
+  color: var(--fg);
+}
+
+.table-box .type-reference {
+  min-width: 200px;
+}
+
+.table-box .type-enum {
+  min-width: 136px;
+}
+
+.table-box .type-date {
+  min-width: 140px;
+}
+
+.table-box td.type-number,
+.table-box td.type-percent,
+.table-box td.type-money {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+
+.table-box td.type-date {
+  font-variant-numeric: tabular-nums;
+}
+
+.table-box .type-money {
+  min-width: 132px;
+}
+
+.table-box .type-boolean {
+  min-width: 100px;
+}
+
+.mark {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+
+.mark-on {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.mark-off {
+  border: 1.5px solid var(--mark-off);
+}
+
 .table-message {
   margin: 0;
   padding: 24px 12px;
@@ -207,6 +370,36 @@ h1 {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
+}
+
+.table-message p {
+  margin: 0;
+  color: var(--error);
+}
+
+.table-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  min-height: 58px;
+}
+
+.table-count {
+  margin: 0;
+}
+
+.table-count strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.error-text {
+  margin: 0;
+  color: var(--error);
+  font-size: 13px;
 }
 
 /* ── Small screens ──────────────────────────────────────────────────────────────────────────── */
