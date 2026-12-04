@@ -13,6 +13,7 @@ const fundDraft = (where: FilterDraft["where"], unapplied = [esg]): FilterDraft 
   mentions: [],
   unapplied,
 });
+const statusOf = (draft: FilterDraft) => unappliedOutcome(draft).status;
 
 describe("what an unapplied phrase does to the result", () => {
   test("partial only under ands and exists relations, unsupported anywhere else", () => {
@@ -21,18 +22,21 @@ describe("what an unapplied phrase does to the result", () => {
       quantifier,
       where: { and: [{ field: "exit_date", op: "is_null" } as const, marker] },
     });
-    expect(unappliedOutcome(fundDraft({ and: [europe, marker] }))).toBe("partial");
-    expect(unappliedOutcome(fundDraft(committed("exists")))).toBe("partial");
+    expect(statusOf(fundDraft({ and: [europe, marker] }))).toBe("partial");
+    expect(statusOf(fundDraft(committed("exists")))).toBe("partial");
 
-    expect(unappliedOutcome(fundDraft({ or: [europe, marker] }))).toBe("unsupported");
-    expect(unappliedOutcome(fundDraft({ and: [europe, { not: marker }] }))).toBe("unsupported");
-    expect(unappliedOutcome(fundDraft(committed("not_exists")))).toBe("unsupported");
+    expect(statusOf(fundDraft({ or: [europe, marker] }))).toBe("unsupported");
+    expect(statusOf(fundDraft({ and: [europe, { not: marker }] }))).toBe("unsupported");
+    expect(statusOf(fundDraft(committed("not_exists")))).toBe("unsupported");
   });
 
   test("an instruction, ordering, or limit is unsupported wherever the rest sits", () => {
     const top5: Unapplied = { text: "the top 5", reason: "sort_or_limit" };
-    expect(unappliedOutcome(fundDraft(europe, [top5]))).toBe("unsupported");
-    expect(unappliedOutcome(fundDraft(europe, []))).toBe("ok");
+    expect(unappliedOutcome(fundDraft({ and: [europe, marker] }, [esg, top5]))).toEqual({
+      status: "unsupported",
+      causes: [top5],
+    });
+    expect(statusOf(fundDraft(europe, []))).toBe("ok");
   });
 });
 

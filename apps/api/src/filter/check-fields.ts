@@ -39,9 +39,11 @@ import { mapWhere } from "./walk.ts";
 type Errors = CheckError[];
 type ReferenceField = Extract<FieldDef, { type: "reference" }>;
 
-/** The checks that depend on how a filter writes names and dates. */
+/** The checks that depend on how a filter writes names, dates, and amounts. */
 type ValueRules<V> = {
   date(op: Op, value: V, path: string, errors: Errors): void;
+  /** An amount compared with a money field: only a fixed-currency field takes one. */
+  money(name: string, value: V, path: string, errors: Errors): void;
   /** One record reference: the value of `eq`, or one item of an `in` list. */
   reference(field: ReferenceField, name: string, item: unknown, path: string, errors: Errors): void;
 };
@@ -161,9 +163,11 @@ function checkValue<V>(
     case "text":
       checkText(op, value, path, errors);
       break;
+    case "money":
+      rules.money(name, value, path, errors);
+      break;
     case "number":
     case "percent":
-    case "money":
       if (typeof value !== "number" || !Number.isFinite(value)) {
         errors.push(checkError("value", path, `${name} needs a number`));
       }
@@ -284,6 +288,17 @@ function draftRules(mentions: Map<string, Mention>): ValueRules<DraftValue> {
         checkPeriod(value.period, `${path}.period`, errors);
       }
     },
+    // Amounts written in a sentence ("over $500m") are outside the filter language (design §8).
+    money(name, _value, path, errors) {
+      errors.push(
+        checkError(
+          "value",
+          path,
+          `${name} can't be compared with an amount from a sentence. ` +
+            "Leave the condition out and list the phrase in unapplied.",
+        ),
+      );
+    },
     reference(field, name, item, path, errors) {
       if (!isRef(item)) {
         errors.push(checkError("value", path, `${name} needs a mention reference {"ref": id}`));
@@ -362,6 +377,8 @@ function isRef(value: unknown): value is Ref {
 
 // ---- Bound filters: record ids and exact dates ---------------------------------------------
 
+const DECIMAL = /^\d+(\.\d+)?$/;
+
 const boundRules: ValueRules<BoundValue> = {
   date(op, value, path, errors) {
     if (op === "during") {
@@ -373,6 +390,18 @@ const boundRules: ValueRules<BoundValue> = {
       }
     } else if (!isObject(value) || !("date" in value)) {
       errors.push(checkError("value", path, `${op} needs a {"date":"YYYY-MM-DD"}`));
+    }
+  },
+  // A decimal string stays exact all the way to its numeric SQL parameter; a number could not.
+  money(name, value, path, errors) {
+    if (typeof value !== "string" || !DECIMAL.test(value)) {
+      errors.push(
+        checkError(
+          "value",
+          path,
+          `${name} takes an amount as a decimal string, such as "500000000"`,
+        ),
+      );
     }
   },
   // Only the id is input: its type and name are re-read when it is looked up in the

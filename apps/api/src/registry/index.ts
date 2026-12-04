@@ -37,12 +37,14 @@ const OPS_BY_TYPE: Record<FieldType, readonly Op[]> = {
   reference: ["eq", "in"],
   // Exact matches only: text search is outside the filter language (design §8).
   text: ["eq", "in", ...NULL_OPS],
-  // Amounts are in mixed currencies, and money in sentences is out of scope (design §8).
+  // Amounts in one fixed currency compare like numbers (see opsFor); mixed ones can't (design §8).
   money: NULL_OPS,
 };
 
 /** The operators a field takes: none for a name, no null checks on a field that is never unknown. */
 export function opsFor(field: FieldDef): Op[] {
   if (!field.filterable) return [];
-  return OPS_BY_TYPE[field.type].filter((op) => field.nullable || !NULL_OPS.includes(op));
+  const fixedCurrency = field.type === "money" && typeof field.currency === "string";
+  const ops = fixedCurrency ? OPS_BY_TYPE.number : OPS_BY_TYPE[field.type];
+  return ops.filter((op) => field.nullable || !NULL_OPS.includes(op));
 }

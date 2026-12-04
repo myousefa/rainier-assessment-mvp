@@ -1,9 +1,6 @@
 import { COUNTRIES } from "../countries.ts";
-import { column, columnOf, type EntityDef, field, metric, type Sql } from "../types.ts";
+import { column, columnOf, type EntityDef, field, metric } from "../types.ts";
 import { ASSET_KINDS, SECTORS, STRATEGIES } from "../values.ts";
-
-/** Cost and value are summed across holdings in US dollars (data-model.md §5.3). */
-const inUsd: Sql = () => "'USD'";
 
 /** The asset's watch row, if the organization watches it (at most one per asset). */
 const watch = (t: string) =>
@@ -101,7 +98,8 @@ const fields = {
     label: "Cost (USD)",
     description: "What our current holdings cost, in US dollars.",
     sql: metric("cost_usd"),
-    currency: inUsd,
+    // Summed across holdings in US dollars (data-model.md §5.3).
+    currency: "USD",
     nullable: true,
     sortable: true,
   }),
@@ -110,7 +108,8 @@ const fields = {
     label: "Value (USD)",
     description: "The latest value of our current holdings, in US dollars.",
     sql: metric("latest_value_usd"),
-    currency: inUsd,
+    // Summed across holdings in US dollars (data-model.md §5.3).
+    currency: "USD",
     nullable: true,
     sortable: true,
   }),

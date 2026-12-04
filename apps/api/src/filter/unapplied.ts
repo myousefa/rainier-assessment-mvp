@@ -18,14 +18,55 @@ type Marker = {
   droppable: boolean;
 };
 
+export type UnappliedOutcome =
+  | { status: "ok" | "partial" }
+  /** `causes` are the phrases that can't be left out safely. */
+  | { status: "unsupported"; causes: Unapplied[] };
+
 /**
  * What the unapplied phrases do to a draft's result. The draft must have passed
  * `checkUnappliedPlacement`, so every phrase that belongs in `where` is marked once.
  */
-export function unappliedOutcome(draft: FilterDraft): "ok" | "partial" | "unsupported" {
-  if (draft.unapplied.length === 0) return "ok";
-  if (draft.unapplied.some(sitsNowhere)) return "unsupported";
-  return markersIn(draft.where).every((marker) => marker.droppable) ? "partial" : "unsupported";
+export function unappliedOutcome(draft: FilterDraft): UnappliedOutcome {
+  if (draft.unapplied.length === 0) return { status: "ok" };
+  const undroppable = new Set(
+    markersIn(draft.where)
+      .filter((marker) => !marker.droppable)
+      .map((marker) => marker.index),
+  );
+  const causes = draft.unapplied.filter(
+    (phrase, index) => sitsNowhere(phrase) || undroppable.has(index),
+  );
+  return causes.length > 0 ? { status: "unsupported", causes } : { status: "partial" };
+}
+
+/**
+ * The tree with every marker left out: what runs when the result is partial. An `and` or a
+ * relation's `where` left empty goes too, so an `exists` then matches any related record.
+ */
+export function withoutUnapplied(
+  where: Where<DraftValue, UnappliedRef>,
+): Where<DraftValue> | undefined {
+  if ("unapplied" in where) return undefined;
+  if ("and" in where) {
+    const and = where.and.flatMap((child) => withoutUnapplied(child) ?? []);
+    return and.length > 0 ? { and } : undefined;
+  }
+  if ("or" in where) {
+    const or = where.or.flatMap((child) => withoutUnapplied(child) ?? []);
+    return or.length > 0 ? { or } : undefined;
+  }
+  // Never reached with a marker under it: such a draft is unsupported, not partial.
+  if ("not" in where) {
+    const not = withoutUnapplied(where.not);
+    return not && { not };
+  }
+  if ("relation" in where) {
+    const { where: inner, ...relation } = where;
+    const kept = inner && withoutUnapplied(inner);
+    return kept ? { ...relation, where: kept } : relation;
+  }
+  return where;
 }
 
 /** Every phrase sits in `where` exactly once, except those that sit nowhere. */

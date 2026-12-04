@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { FilterDraft } from "@app/shared";
-import { checkDraftFields } from "../src/filter/check-fields.ts";
+import type { BoundFilter, FilterDraft } from "@app/shared";
+import { checkBoundFields, checkDraftFields } from "../src/filter/check-fields.ts";
 import { formatCheckError } from "../src/filter/errors.ts";
 
 const errorsOf = (draft: FilterDraft) => {
@@ -87,5 +87,26 @@ describe("field-list checks", () => {
       unapplied: [],
     });
     expect(result.ok).toBe(true);
+  });
+
+  test("compares money only in one fixed currency, as a decimal string", () => {
+    const errors = (filter: BoundFilter) => {
+      const result = checkBoundFields(filter);
+      return result.ok ? [] : result.errors.map(formatCheckError);
+    };
+    const cost = (value: number | string): BoundFilter => ({
+      entity: "asset",
+      where: { field: "cost", op: "gte", value },
+    });
+
+    expect(errors(cost("500000000.50"))).toEqual([]);
+    expect(errors(cost(500000000))).toEqual([
+      '[value] at where.value: cost takes an amount as a decimal string, such as "500000000"',
+    ]);
+    expect(
+      errors({ entity: "fund", where: { field: "target_size", op: "gt", value: "500000000" } }),
+    ).toEqual([
+      "[op] at where.op: gt does not apply to target_size (money). Allowed: is_null, is_not_null",
+    ]);
   });
 });
