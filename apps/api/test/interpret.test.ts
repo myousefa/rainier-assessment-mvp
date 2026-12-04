@@ -49,7 +49,6 @@ describe("interpreting a sentence", () => {
     expect(await interpret(KESTREL, model, quiet)).toMatchObject({
       status: "ok",
       draft: { where: kestrel({ op: "gte", value: 15 }).where },
-      assumptions: [],
       unapplied: [],
     });
     expect(requests).toHaveLength(1);

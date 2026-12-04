@@ -70,7 +70,7 @@ export async function search(
       interpretation: interpretation(bound.filter),
       filter: bound.filter,
       matchedNames,
-      assumptions: [...interpreted.assumptions, ...bound.assumptions],
+      assumptions: bound.assumptions,
       unapplied: interpreted.unapplied,
       page: await readPage(db, bound.filter, cursors),
     };
