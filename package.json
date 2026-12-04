@@ -10,7 +10,7 @@
     "db:up": "docker compose up -d --wait db",
     "db:down": "docker compose down",
     "db:reset": "bun db/reset.ts",
-    "db:check": "bun db/check.ts",
+    "db:check": "bun test ./db/check.ts",
     "dev:api": "bun --watch apps/api/src/main.ts",
     "dev:web": "bun run --cwd apps/web dev",
     "test": "bun test",
