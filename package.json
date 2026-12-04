@@ -12,7 +12,7 @@
     "db:reset": "bun db/reset.ts",
     "db:check": "bun db/check.ts",
     "dev:api": "bun --watch apps/api/src/main.ts",
-    "dev:web": "bun --cwd apps/web run dev",
+    "dev:web": "bun run --cwd apps/web dev",
     "test": "bun test",
     "typecheck": "tsc --noEmit -p apps/api && tsc --noEmit -p apps/web && tsc --noEmit -p packages/shared && tsc --noEmit -p db",
     "lint": "biome check .",
