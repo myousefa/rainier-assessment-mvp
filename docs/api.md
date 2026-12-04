@@ -8,7 +8,7 @@ The contract between the page and the API. The source of truth for every shape i
 |---|---|---|---|
 | GET | `/api/health` | none | `{ "status": "ok" }`, or 503 if the database is down |
 | GET | `/api/me` | none | `MeResponse`: the caller's organization and reference date |
-| GET | `/api/catalog` | none | `CatalogResponse`: entities, filterable fields, and table columns |
+| GET | `/api/catalog` | none | `CatalogResponse`: entities, filterable fields, relations (with the related record's fields), and table columns |
 | POST | `/api/search` | `SearchRequest` | `SearchResponse`: a sentence through the model to records |
 | POST | `/api/records` | `RecordsRequest` | `RecordsResponse`: a bound filter to records, with no model call |
 
@@ -33,11 +33,17 @@ HTTP errors use `ErrorResponse`:
 ## `/api/records`
 
 Runs a `BoundFilter` directly. The page uses it to:
-- fetch the next page (`cursor` from `page.nextCursor`)
-- re-run after the user edits filter rows
+- fetch the next page (`cursor` from `page.nextCursor`, sent with the unchanged filter)
+- re-run after the user edits filter rows (no cursor)
 - browse a tab with no filter (`{ "filter": { "entity": "fund" } }`)
 
-The filter goes through the same field-list checks as a model draft. The sentence checks are skipped, because there is no sentence. Record ids inside it are re-checked against the caller's organization: an unknown id is a 422.
+The filter goes through the same field-list checks as a model draft. The sentence checks are skipped, because there is no sentence. In each `RecordRef`, only `id` is input: the API checks it against the field's `referenceTo` type in the caller's organization (an unknown id is a 422) and re-reads `type` and `name` from the database.
+
+A cursor is signed over the organization and the whole filter (entity, where, sort). Sent with any other filter, it is a 422 `bad_request`, so paging can never resume at a position taken from a different query.
+
+## Cell values
+
+A row's `values` are keyed by column. A column that shows a field has the field's name as its key, and the name column comes first. The page uses the key to find the column's field in the catalog, for example for an enum's labels. Money is `{ "amount": "475000000.00", "currency": "EUR" }`, in the currency it is stored in: a fund's target size in the fund's currency, an asset's cost and value as USD sums ([data-model.md](data-model.md) §5.3). The page shows the currency with every amount. Percents and other exact decimals are strings.
 
 ## Organizations in the page
 

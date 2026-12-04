@@ -36,7 +36,7 @@ Snapshot taken 2026-11-01. Two organizations: Alder Family Office and Birchwood 
 | 7 | Founders of companies in our portfolio | 1,247 | 1,253 | Count people, not names (2 same-name pairs in Alder's result). Current holdings only (counting past holdings gives 1,352). |
 | 8 | Firms that manage more than one buyout fund | 44 | 56 | Strictly more than one (`≥ 1` gives 84 / 89). Closed funds count (excluding them gives 32 / 39). |
 
-These become CI fixtures at two levels: IR → row ids is deterministic and runs on every commit; sentence → IR runs against recorded and live model responses.
+`bun run db:check` verifies these against the database with the readings in design.md §9. They also become CI fixtures at two levels: IR → row ids is deterministic and runs on every commit; sentence → IR runs against recorded and live model responses.
 
 ## 3. Entity model
 
@@ -436,6 +436,14 @@ SET LOCAL statement_timeout = '3s';
 <compiled, parameterized query>
 COMMIT;
 ```
+
+**The API's login role.** The API logs in as `rainier_app`. It owns nothing, has no `BYPASSRLS`, and holds no privileges of its own. Its only grant is membership in `rainier_query` without inheritance, so a query that skips `SET LOCAL ROLE` fails instead of running:
+
+```sql
+CREATE ROLE rainier_app LOGIN NOINHERIT PASSWORD '…' IN ROLE rainier_query;
+```
+
+A login role belongs to the environment, not the schema, so it isn't a migration. `bun run db:reset` creates it from `DATABASE_URL`. In production it would be provisioned with a managed secret.
 
 ## 6. Field catalog (MVP registry)
 

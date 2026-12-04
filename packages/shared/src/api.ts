@@ -34,13 +34,28 @@ export type FieldInfo = {
   sortable: boolean;
 };
 
+/**
+ * A table column. A column that shows a field has the field's name as its key, and the name
+ * column comes first.
+ */
 export type ColumnInfo = { key: string; label: string; type: FieldType };
+
+/** A relation a condition can follow to connected records, such as a fund's holdings. */
+export type RelationInfo = {
+  name: string;
+  label: string;
+  /** Fields of the related record, for conditions inside the relation. */
+  fields: FieldInfo[];
+  /** Relations of the related record, for nested conditions. Empty at the nesting limit. */
+  relations: RelationInfo[];
+};
 
 export type EntityInfo = {
   entity: Entity;
   label: string;
   pluralLabel: string;
   fields: FieldInfo[];
+  relations: RelationInfo[];
   columns: ColumnInfo[];
 };
 
@@ -48,8 +63,14 @@ export type CatalogResponse = { entities: EntityInfo[] };
 
 // ---- Records -----------------------------------------------------------------
 
-/** Exact decimals (money, percent) arrive as strings so no precision is lost. */
-export type CellValue = string | number | boolean | null;
+/** An exact decimal amount and its ISO 4217 currency code. */
+export type Money = { amount: string; currency: string };
+
+/**
+ * Money always arrives as `Money`: amounts in one column can be in different currencies.
+ * Other exact decimals (percent) arrive as strings so no precision is lost.
+ */
+export type CellValue = string | number | boolean | Money | null;
 
 export type RecordRow = { id: string; values: Record<string, CellValue> };
 
@@ -57,7 +78,10 @@ export type Page = {
   entity: Entity;
   columns: ColumnInfo[];
   rows: RecordRow[];
-  /** Opaque, signed. Null on the last page. */
+  /**
+   * Opaque. Null on the last page. Signed over the organization and the whole filter (entity,
+   * where, sort): sent with any other filter, it is rejected with 422 `bad_request`.
+   */
   nextCursor: string | null;
 };
 
