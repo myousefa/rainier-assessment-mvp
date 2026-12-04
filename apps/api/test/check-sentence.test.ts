@@ -34,6 +34,60 @@ describe("comparisons: code sets the operator from the phrase beside the number"
     });
   });
 
+  test("negated wording is unknown, whatever the model wrote: code never flips a phrase", () => {
+    const sentences: [string, "eq" | "gte" | "lte"][] = [
+      ["Funds with a net IRR not more than 15%", "lte"],
+      ["Funds with a net IRR not less than 15%", "gte"],
+      ["Funds whose net IRR isn't over 15%", "lte"],
+      // "lower than" sits inside the longer "no lower than", which means the opposite.
+      ["Funds with a net IRR no lower than 15%", "gte"],
+      ["Funds with a net IRR not above 15%", "eq"],
+    ];
+    for (const [sentence, op] of sentences) {
+      expect(checkAgainstSentence(irr(op, 15), sentence)).toMatchObject({
+        ok: false,
+        repairable: false,
+        errors: [{ code: "comparison", path: "where.value" }],
+      });
+    }
+  });
+
+  test('"no more than 15%" is a phrase of its own: ≤ 15', () => {
+    expect(checkAgainstSentence(irr("gt", 15), "Funds with a net IRR of no more than 15%")).toEqual(
+      {
+        ok: true,
+        draft: irr("lte", 15),
+      },
+    );
+  });
+
+  test("a number written twice must read the same way each time, no phrase included", () => {
+    const vintage = draft("fund", {
+      and: [
+        { field: "vintage_year", op: "eq", value: 2015 },
+        { field: "net_irr_as_of", op: "after", value: { period: { year: 2015 } } },
+      ],
+    });
+    expect(
+      checkAgainstSentence(vintage, "Funds with a 2015 vintage whose IRR was reported after 2015"),
+    ).toMatchObject({
+      ok: false,
+      repairable: false,
+      errors: [{ code: "comparison", path: "where.and[0].value" }],
+    });
+
+    const funds = (strategy: string): Where<DraftValue> => ({
+      relation: "managed_funds",
+      quantifier: "count",
+      count: { op: "gt", value: 2 },
+      where: { field: "strategy", op: "eq", value: strategy },
+    });
+    const firms = draft("firm", { and: [funds("buyout"), funds("venture")] });
+    expect(
+      checkAgainstSentence(firms, "Firms that manage more than 2 buyout funds and 2 venture funds"),
+    ).toMatchObject({ ok: false, repairable: false });
+  });
+
   test('"more than one" grounds 1 and means >', () => {
     const count = (op: "gt" | "gte"): Where<DraftValue> => ({
       relation: "managed_funds",

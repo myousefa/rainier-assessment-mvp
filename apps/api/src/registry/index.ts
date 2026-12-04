@@ -25,6 +25,15 @@ export const targets: Record<TargetName, TargetDef> = {
   fund_entity: fundEntity,
 };
 
+/**
+ * The registry entry a filter names: a field, relation, or sort key. Only the record's own
+ * keys count, so a name such as "constructor" or "__proto__" finds nothing instead of a
+ * member of Object's prototype. Every name that comes from a filter is looked up here.
+ */
+export function lookup<T>(entries: Record<string, T>, name: string): T | undefined {
+  return Object.hasOwn(entries, name) ? entries[name] : undefined;
+}
+
 const NULL_OPS: readonly Op[] = ["is_null", "is_not_null"];
 
 /** Operators by field type (docs/design.md §3). */
@@ -41,7 +50,11 @@ const OPS_BY_TYPE: Record<FieldType, readonly Op[]> = {
   money: NULL_OPS,
 };
 
-/** The operators a field takes: none for a name, no null checks on a field that is never unknown. */
+/**
+ * The operators a field takes: none for a name, no null checks on a field that is never unknown.
+ * Money in one fixed currency compares like a number, but only in a bound filter: a draft can't
+ * compare money (check-fields.ts), and the model's field list shows it null checks only.
+ */
 export function opsFor(field: FieldDef): Op[] {
   if (!field.filterable) return [];
   const fixedCurrency = field.type === "money" && typeof field.currency === "string";

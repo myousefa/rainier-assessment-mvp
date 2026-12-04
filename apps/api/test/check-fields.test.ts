@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import type { BoundFilter, FilterDraft } from "@app/shared";
+import type { BoundFilter, FilterDraft, Sort, Where } from "@app/shared";
 import { checkBoundFields, checkDraftFields } from "../src/filter/check-fields.ts";
-import { formatCheckError } from "../src/filter/errors.ts";
+import { checkAgainstSentence } from "../src/filter/check-sentence.ts";
+import { type CheckResult, formatCheckError } from "../src/filter/errors.ts";
+import { parseBoundFilter } from "../src/filter/parse.ts";
 
 const errorsOf = (draft: FilterDraft) => {
   const result = checkDraftFields(draft);
@@ -108,5 +110,93 @@ describe("field-list checks", () => {
     ).toEqual([
       "[op] at where.op: gt does not apply to target_size (money). Allowed: is_null, is_not_null",
     ]);
+
+    // A draft never compares money: an amount in a sentence is outside the filter language.
+    for (const value of [500, "500000000"]) {
+      expect(
+        errorsOf({
+          entity: "asset",
+          where: { field: "cost", op: "gt", value },
+          mentions: [],
+          unapplied: [],
+        }),
+      ).toEqual([
+        "[value] at where.value: cost can't be compared with an amount from a sentence. " +
+          "Leave the condition out and list the phrase in unapplied.",
+      ]);
+    }
+  });
+});
+
+/** Where each error is, and what kind: enough to see that the check caught it. */
+const placesOf = (result: CheckResult<unknown>) =>
+  result.ok ? [] : result.errors.map((error) => `${error.code} ${error.path}`);
+
+describe("filters from outside: the model's draft and the page's bound filter", () => {
+  test('a name such as "constructor" or "__proto__" is no field, relation, or sort key', () => {
+    // Plain objects inherit these names, so a lookup that reads through the prototype finds them.
+    const where: Where<boolean> = {
+      and: [
+        { field: "constructor", op: "eq", value: true },
+        { relation: "__proto__", quantifier: "exists" },
+        {
+          relation: "constructor",
+          quantifier: "exists",
+          where: { field: "toString", op: "is_null" },
+        },
+      ],
+    };
+    const sort: Sort[] = [
+      { field: "__proto__", direction: "asc" },
+      { field: "toString", direction: "desc" },
+    ];
+    const expected = [
+      "field where.and[0].field",
+      "relation where.and[1].relation",
+      "relation where.and[2].relation",
+      "field sort[0].field",
+      "field sort[1].field",
+    ];
+
+    const bound = parseBoundFilter({ entity: "fund", where, sort });
+    expect(bound.ok).toBe(true);
+    if (bound.ok) expect(placesOf(checkBoundFields(bound.value))).toEqual(expected);
+
+    // The draft path also runs the sentence check, which walks the same tree.
+    const draft: FilterDraft = { entity: "fund", where, sort, mentions: [], unapplied: [] };
+    expect(placesOf(checkDraftFields(draft))).toEqual(expected);
+    expect(() => checkAgainstSentence(draft, "Funds")).not.toThrow();
+  });
+
+  test("a bound filter's dates, ranges, and record references are checked before any SQL", () => {
+    // The page's filter, through the same two steps /api/records runs: shape, then fields.
+    const places = (where: unknown) => {
+      const parsed = parseBoundFilter({ entity: "fund", where });
+      return placesOf(parsed.ok ? checkBoundFields(parsed.value) : parsed);
+    };
+    const asOf = (op: string, value: unknown) => places({ field: "net_irr_as_of", op, value });
+    const manager = (op: string, value: unknown) => places({ field: "manager", op, value });
+    const kestrel = { id: "3b241101-e2bb-4255-8caf-4136c566a962", type: "firm", name: "Kestrel" };
+
+    // during takes a {range} whose from is before its to; before takes one {date}.
+    expect(asOf("during", { range: { from: "2022-01-01", to: "2023-01-01" } })).toEqual([]);
+    expect(asOf("during", { range: { from: "2023-01-01", to: "2022-01-01" } })).toEqual([
+      "value where.value",
+    ]);
+    expect(asOf("during", { range: {} })).toEqual(["value where.value"]);
+    expect(asOf("during", { date: "2022-01-01" })).toEqual(["value where.value"]);
+    expect(asOf("before", { date: "2026-03-31" })).toEqual([]);
+    expect(asOf("before", { range: { to: "2026-04-01" } })).toEqual(["value where.value"]);
+    expect(asOf("before", { date: "2026-02-30" })).toEqual(["shape where.value.date"]);
+
+    // A reference takes a {record} with a uuid. Only the id is input: its type and name are
+    // re-read when the id is looked up in the caller's organization.
+    expect(manager("eq", { record: kestrel })).toEqual([]);
+    expect(manager("eq", { record: { ...kestrel, type: "asset" } })).toEqual([]);
+    expect(manager("eq", "Kestrel Partners")).toEqual(["value where.value"]);
+    expect(manager("eq", { record: { ...kestrel, id: "k1" } })).toEqual([
+      "shape where.value.record.id",
+    ]);
+    expect(manager("in", [{ record: kestrel }, "Kestrel"])).toEqual(["value where.value[1]"]);
   });
 });

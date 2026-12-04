@@ -28,6 +28,7 @@ import {
   type EnumValue,
   entities,
   type FieldDef,
+  lookup,
   matchEnumValue,
   opsFor,
   type TargetDef,
@@ -101,7 +102,7 @@ function checkCondition<V>(
   errors: Errors,
 ): Condition<V> {
   const name = condition.field;
-  const field = target.fields[name];
+  const field = lookup(target.fields, name);
   if (!field) {
     const known = Object.keys(target.fields).filter((key) => target.fields[key]?.filterable);
     errors.push(
@@ -199,7 +200,7 @@ function checkRelation<V, Leaf>(
   path: string,
   errors: Errors,
 ): RelationCondition<V, Leaf> {
-  if (!target.relations[relation.relation]) {
+  if (!lookup(target.relations, relation.relation)) {
     const known = Object.keys(target.relations);
     errors.push(
       checkError(
@@ -425,7 +426,7 @@ function checkSort(sort: Sort[] | undefined, entity: EntityDef, errors: Errors):
   const seen = new Set<string>();
   sort?.forEach(({ field }, i) => {
     const path = `sort[${i}].field`;
-    if (!entity.fields[field]?.sortable) {
+    if (!lookup(entity.fields, field)?.sortable) {
       const sortable = Object.keys(entity.fields).filter((key) => entity.fields[key]?.sortable);
       errors.push(
         checkError(

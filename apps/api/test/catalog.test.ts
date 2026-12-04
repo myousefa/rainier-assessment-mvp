@@ -15,6 +15,22 @@ describe("the catalog", () => {
     expect(relatedAsset?.relations).toEqual([]);
   });
 
+  test("compares money only in USD: an asset's cost and value, never a fund's size", () => {
+    const opsOf = (entity: string, field: string) =>
+      infos.find((info) => info.entity === entity)?.fields.find((f) => f.name === field)?.ops;
+    expect(opsOf("asset", "cost")).toEqual([
+      "eq",
+      "gt",
+      "gte",
+      "lt",
+      "lte",
+      "is_null",
+      "is_not_null",
+    ]);
+    expect(opsOf("asset", "latest_value")).toEqual(opsOf("asset", "cost"));
+    expect(opsOf("fund", "target_size")).toEqual(["is_null", "is_not_null"]);
+  });
+
   test("puts the name column first and keys a field's column by the field's name", () => {
     for (const info of infos) {
       expect(info.columns[0]?.key).toBe(entities[info.entity].nameField);

@@ -2,7 +2,7 @@
 // is about and where it sits, so every check can say exactly which part failed.
 
 import type { Condition, RelationCondition, UnappliedRef, Where } from "@app/shared";
-import { type TargetDef, targets } from "../registry/index.ts";
+import { lookup, type TargetDef, targets } from "../registry/index.ts";
 
 export type WhereVisitor<V, W, Leaf> = {
   condition(node: Condition<V>, target: TargetDef, path: string): Condition<W>;
@@ -33,7 +33,7 @@ export function mapWhere<V, W, Leaf extends UnappliedRef = never>(
   if ("not" in where) return { not: mapWhere(where.not, target, `${path}.not`, visit) };
   if ("relation" in where) {
     const node = visit.relation(where, target, path);
-    const relation = target.relations[where.relation];
+    const relation = lookup(target.relations, where.relation);
     // An unknown relation has no target to check its conditions against.
     if (where.where === undefined || relation === undefined) return node;
     return {
