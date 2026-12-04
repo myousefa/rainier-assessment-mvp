@@ -29,7 +29,15 @@ describe("the model's JSON Schema", () => {
   // Structured outputs: no recursion, no numeric or length constraints, closed objects,
   // and a budget of 24 optional and 16 union-typed properties (each $def counted once).
   test("stays within what the provider accepts", () => {
-    const unsupported = ["minimum", "maximum", "multipleOf", "minLength", "maxLength", "maxItems"];
+    const unsupported = [
+      "oneOf",
+      "minimum",
+      "maximum",
+      "multipleOf",
+      "minLength",
+      "maxLength",
+      "maxItems",
+    ];
     let optional = 0;
     let unions = 0;
     const refs = new Map<string, Set<string>>();

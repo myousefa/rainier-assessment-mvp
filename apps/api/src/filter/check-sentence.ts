@@ -10,7 +10,15 @@
 //     <, or ≤ with no known phrase there is the user's wording, which asking the model
 //     again can't fix, so it isn't repairable.
 
-import type { ComparisonOp, Condition, DraftValue, FilterDraft, Op, Period } from "@app/shared";
+import type {
+  ComparisonOp,
+  Condition,
+  DraftValue,
+  FilterDraft,
+  Op,
+  Period,
+  UnappliedRef,
+} from "@app/shared";
 import { entities, type TargetDef } from "../registry/index.ts";
 import { comparisonsAt } from "./comparison-phrases.ts";
 import { type CheckError, checkError } from "./errors.ts";
@@ -88,7 +96,7 @@ export function checkAgainstSentence(draft: FilterDraft, sentence: string): Sent
 
   const where =
     draft.where &&
-    mapWhere<DraftValue, DraftValue>(draft.where, entities[draft.entity], "where", {
+    mapWhere<DraftValue, DraftValue, UnappliedRef>(draft.where, entities[draft.entity], "where", {
       condition(condition, target, path) {
         const { op, value } = condition;
         if (typeof value === "number" && isComparison(op)) {
@@ -99,8 +107,8 @@ export function checkAgainstSentence(draft: FilterDraft, sentence: string): Sent
         return condition;
       },
       relation(relation, _target, path) {
+        if (relation.quantifier !== "count") return relation;
         const { count } = relation;
-        if (!count) return relation;
         const op = operatorFor(count.value, count.op, `${path}.count.value`);
         return { ...relation, count: { ...count, op } };
       },

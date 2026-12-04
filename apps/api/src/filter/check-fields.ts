@@ -19,6 +19,7 @@ import type {
   Ref,
   RelationCondition,
   Sort,
+  UnappliedRef,
   Where,
 } from "@app/shared";
 import {
@@ -75,8 +76,13 @@ function result<T>(errors: Errors, value: T): CheckResult<T> {
 
 // ---- The where tree ------------------------------------------------------------------
 
-function checkWhere<V>(where: Where<V>, entity: EntityDef, rules: ValueRules<V>, errors: Errors) {
-  return mapWhere<V, V>(where, entity, "where", {
+function checkWhere<V, Leaf extends UnappliedRef>(
+  where: Where<V, Leaf>,
+  entity: EntityDef,
+  rules: ValueRules<V>,
+  errors: Errors,
+) {
+  return mapWhere<V, V, Leaf>(where, entity, "where", {
     condition: (condition, target, path) => checkCondition(condition, target, path, rules, errors),
     relation: (relation, target, path) => checkRelation(relation, target, path, errors),
   });
@@ -180,12 +186,12 @@ function checkValue<V>(
   return value;
 }
 
-function checkRelation<V>(
-  relation: RelationCondition<V>,
+function checkRelation<V, Leaf>(
+  relation: RelationCondition<V, Leaf>,
   target: TargetDef,
   path: string,
   errors: Errors,
-): RelationCondition<V> {
+): RelationCondition<V, Leaf> {
   if (!target.relations[relation.relation]) {
     const known = Object.keys(target.relations);
     errors.push(
@@ -197,13 +203,11 @@ function checkRelation<V>(
       ),
     );
   }
-  const { quantifier, count } = relation;
-  if (quantifier === "count" && count === undefined) {
-    errors.push(checkError("relation", `${path}.count`, "a count relation needs a count"));
-  } else if (quantifier !== "count" && count !== undefined) {
-    errors.push(checkError("relation", `${path}.count`, `${quantifier} takes no count`));
-  } else if (count !== undefined && !(Number.isInteger(count.value) && count.value >= 0)) {
-    errors.push(checkError("value", `${path}.count.value`, "a count is a whole number"));
+  if (relation.quantifier === "count") {
+    const { value } = relation.count;
+    if (!(Number.isInteger(value) && value >= 0)) {
+      errors.push(checkError("value", `${path}.count.value`, "a count is a whole number"));
+    }
   }
   return relation;
 }
@@ -331,7 +335,8 @@ function indexMentions(mentions: Mention[], errors: Errors): Map<string, Mention
 }
 
 /** Every mention id the conditions point to, whether or not the condition is valid. */
-function refsIn(where: Where<DraftValue>): string[] {
+function refsIn(where: Where<DraftValue, UnappliedRef>): string[] {
+  if ("unapplied" in where) return [];
   if ("and" in where) return where.and.flatMap(refsIn);
   if ("or" in where) return where.or.flatMap(refsIn);
   if ("not" in where) return refsIn(where.not);
@@ -367,10 +372,13 @@ const boundRules: ValueRules<BoundValue> = {
       errors.push(checkError("value", path, `${op} needs a {"date":"YYYY-MM-DD"}`));
     }
   },
+  // Only the id is input: its type and name are re-read when it is looked up in the
+  // caller's organization, so the type sent with it proves nothing here.
   reference(field, name, item, path, errors) {
-    const record = isRecordRef(item) ? item.record : undefined;
-    if (record?.type !== field.referenceTo) {
-      errors.push(checkError("value", path, `${name} needs a record of type ${field.referenceTo}`));
+    if (!isRecordRef(item)) {
+      errors.push(
+        checkError("value", path, `${name} needs a {"record"} of type ${field.referenceTo}`),
+      );
     }
   },
 };

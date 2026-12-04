@@ -34,6 +34,8 @@ export function checkLimits(where: unknown, path = "where"): CheckError[] {
       return;
     }
 
+    // An unapplied phrase's marker is never compiled, so it isn't a condition.
+    if ("unapplied" in node) return;
     conditions++;
     if ("relation" in node) {
       if (relations === LIMITS.relationDepth) {

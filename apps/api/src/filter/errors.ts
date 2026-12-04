@@ -5,7 +5,7 @@ export type CheckErrorCode =
   | "shape" // not the filter's JSON shape
   | "limit" // over the size limits
   | "field" // unknown field, or not filterable or sortable
-  | "relation" // unknown relation, or a count that doesn't fit the quantifier
+  | "relation" // unknown relation
   | "op" // operator doesn't suit the field's type
   | "value" // missing, extra, or malformed value
   | "enum" // value not in the field's list

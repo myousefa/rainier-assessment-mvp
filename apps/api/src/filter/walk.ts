@@ -1,21 +1,27 @@
 // Rebuilds a where tree one condition at a time, tracking which target each condition
 // is about and where it sits, so every check can say exactly which part failed.
 
-import type { Condition, RelationCondition, Where } from "@app/shared";
+import type { Condition, RelationCondition, UnappliedRef, Where } from "@app/shared";
 import { type TargetDef, targets } from "../registry/index.ts";
 
-export type WhereVisitor<V, W> = {
+export type WhereVisitor<V, W, Leaf> = {
   condition(node: Condition<V>, target: TargetDef, path: string): Condition<W>;
   /** Returns the relation without its `where`; that is rebuilt against the relation's target. */
-  relation(node: RelationCondition<V>, target: TargetDef, path: string): RelationCondition<W>;
+  relation(
+    node: RelationCondition<V, Leaf>,
+    target: TargetDef,
+    path: string,
+  ): RelationCondition<W, Leaf>;
 };
 
-export function mapWhere<V, W>(
-  where: Where<V>,
+/** A draft's unapplied-phrase markers are kept as they are (see unapplied.ts). */
+export function mapWhere<V, W, Leaf extends UnappliedRef = never>(
+  where: Where<V, Leaf>,
   target: TargetDef,
   path: string,
-  visit: WhereVisitor<V, W>,
-): Where<W> {
+  visit: WhereVisitor<V, W, Leaf>,
+): Where<W, Leaf> {
+  if ("unapplied" in where) return where;
   if ("and" in where) {
     return {
       and: where.and.map((child, i) => mapWhere(child, target, `${path}.and[${i}]`, visit)),
