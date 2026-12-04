@@ -8,15 +8,19 @@ type Props = {
   field: FieldInfo;
   /** The accessible name of the input, such as "Filter 2 value". */
   label: string;
+  /** A pick from a list: the records re-run at once. */
   onChange: (row: EditableRow) => void;
+  /** Typing: the records re-run once the typing pauses. */
+  onType: (row: EditableRow) => void;
 };
 
 type Edit = (patch: Partial<EditableRow>) => void;
 
 /** The value part of a filter row: the input that suits the field's type and the operator. */
-export function ValueEditor({ row, field, label, onChange }: Props) {
+export function ValueEditor({ row, field, label, onChange, onType }: Props) {
   // Any edit by hand makes the row the user's own: it loses its AI tag.
   const edit: Edit = (patch) => onChange({ ...row, ...patch, fromSearch: false });
+  const write: Edit = (patch) => onType({ ...row, ...patch, fromSearch: false });
   const box = (input: ReactNode) => <ValueBox fromSearch={row.fromSearch}>{input}</ValueBox>;
 
   if (row.op === "is_null" || row.op === "is_not_null") {
@@ -62,17 +66,17 @@ export function ValueEditor({ row, field, label, onChange }: Props) {
               <DateInput
                 label={`${label}, first day`}
                 value={row.text}
-                onInput={(text) => edit({ text })}
+                onInput={(text) => write({ text })}
               />
               <span className="muted">–</span>
               <DateInput
                 label={`${label}, last day`}
                 value={row.until}
-                onInput={(until) => edit({ until })}
+                onInput={(until) => write({ until })}
               />
             </>,
           )
-        : box(<DateInput label={label} value={row.text} onInput={(text) => edit({ text })} />);
+        : box(<DateInput label={label} value={row.text} onInput={(text) => write({ text })} />);
     case "number":
     case "percent":
       return box(
@@ -83,7 +87,7 @@ export function ValueEditor({ row, field, label, onChange }: Props) {
             className="bare-input num"
             aria-label={label}
             value={row.text}
-            onChange={(event) => edit({ text: event.target.value })}
+            onChange={(event) => write({ text: event.target.value })}
           />
           {field.type === "percent" ? <span className="unit">%</span> : null}
         </span>,
@@ -95,7 +99,7 @@ export function ValueEditor({ row, field, label, onChange }: Props) {
           aria-label={label}
           maxLength={200}
           value={row.text}
-          onChange={(event) => edit({ text: event.target.value })}
+          onChange={(event) => write({ text: event.target.value })}
         />,
       );
   }

@@ -24,6 +24,7 @@ import type {
   Where,
 } from "@app/shared";
 import { type Api, ApiError } from "./api.ts";
+import { describeWhere, inSentence } from "./filterText.ts";
 import { humanize } from "./format.ts";
 
 /** Small, so "Load more" has something to do. */
@@ -178,7 +179,7 @@ export function createMockApi(): Api {
         return (known?.[1] ?? unknownSentence)({ queryId: `mock-${searches}`, sentence });
       }),
     records: ({ filter, cursor }) =>
-      reply({ interpretation: "Mock records", page: recordsPage(filter, cursor ?? null) }),
+      reply({ interpretation: interpretation(filter), page: recordsPage(filter, cursor ?? null) }),
   };
 }
 
@@ -188,6 +189,13 @@ function delay(): Promise<void> {
 
 function reply<T>(value: T): Promise<T> {
   return delay().then(() => value);
+}
+
+/** Close to the API's wording: "Funds where net IRR ≥ 10%". */
+function interpretation({ entity, where }: BoundFilter): string {
+  const info = entityInfo(entity);
+  if (!where) return `All ${inSentence(info.pluralLabel)}`;
+  return `${info.pluralLabel} where ${inSentence(describeWhere(where, info))}`;
 }
 
 function recordsPage(filter: BoundFilter, cursor: string | null): Page {

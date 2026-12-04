@@ -7,17 +7,19 @@ import { FilterRowEditor, ReadOnlyFilterRow } from "./FilterRowEditor.tsx";
 type Props = {
   rows: FilterRow[];
   entity: EntityInfo;
+  /** Picks, adds and removes: the records re-run at once. */
   onChange: (rows: FilterRow[]) => void;
+  /** Typing in a value: the records re-run once the typing pauses. */
+  onType: (rows: FilterRow[]) => void;
   /** AI search, at the bottom of the popover. */
   children: ReactNode;
 };
 
 /** The filter rows: "Where … and …", Add filter, Clear all, then AI search. */
-export function FilterPopover({ rows, entity, onChange, children }: Props) {
+export function FilterPopover({ rows, entity, onChange, onType, children }: Props) {
   const fields = editableFields(entity.fields);
   const [firstField] = fields;
-  const replace = (next: FilterRow) =>
-    onChange(rows.map((row) => (row.key === next.key ? next : row)));
+  const withRow = (next: FilterRow) => rows.map((row) => (row.key === next.key ? next : row));
   const remove = (key: string) => onChange(rows.filter((row) => row.key !== key));
 
   return (
@@ -42,7 +44,8 @@ export function FilterPopover({ rows, entity, onChange, children }: Props) {
               row={row}
               position={position}
               fields={fields}
-              onChange={replace}
+              onChange={(next) => onChange(withRow(next))}
+              onType={(next) => onType(withRow(next))}
               onRemove={() => remove(row.key)}
             />
           ) : (

@@ -10,6 +10,8 @@ export type RecordsState = {
   page: Page | null;
   /** The filter that produced `page`. Its cursor goes back with this filter, never another. */
   filter: BoundFilter | null;
+  /** How the API read `filter`. Null for a page that came with a search answer, which has its own. */
+  interpretation: string | null;
   loading: boolean;
   error: string | null;
   loadingMore: boolean;
@@ -19,6 +21,7 @@ export type RecordsState = {
 const INITIAL: RecordsState = {
   page: null,
   filter: null,
+  interpretation: null,
   loading: true,
   error: null,
   loadingMore: false,
@@ -43,9 +46,9 @@ export function useRecords(api: Api, query: RecordsQuery) {
     }
     setState((current) => ({ ...current, loading: true, error: null, moreError: null }));
     try {
-      const { page } = await api.records({ filter: query.filter });
+      const { page, interpretation } = await api.records({ filter: query.filter });
       if (run === latest.current) {
-        setState({ ...INITIAL, page, filter: query.filter, loading: false });
+        setState({ ...INITIAL, page, filter: query.filter, interpretation, loading: false });
       }
     } catch (error) {
       if (run === latest.current) {
