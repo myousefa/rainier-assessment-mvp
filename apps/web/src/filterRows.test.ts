@@ -24,7 +24,7 @@ const FIELDS: FieldInfo[] = [
   field("formed", "date", ["before", "on_or_after", "during"]),
   field("is_held", "boolean", ["eq"]),
   field("manager", "reference", ["eq", "in"]),
-  field("target_size", "money", ["gte"]),
+  field("cost", "money", ["gte"]),
 ];
 
 const KESTREL = { record: { id: "f1", type: "firm" as const, name: "Kestrel Partners" } };
@@ -62,7 +62,7 @@ describe("rowsFromWhere", () => {
   });
 
   test("keeps money conditions read-only: their value has no currency to edit", () => {
-    const rows = rowsFromWhere({ field: "target_size", op: "gte", value: 500 }, FIELDS);
+    const rows = rowsFromWhere({ field: "cost", op: "gte", value: "500000000" }, FIELDS);
     expect(rows).toMatchObject([{ kind: "read-only" }]);
   });
 
