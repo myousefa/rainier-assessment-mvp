@@ -147,8 +147,9 @@ flowchart TD
 One example per pattern keeps the instructions short and gives each example a clear purpose. Phrasing outside these patterns relies on the written rules alone. The checks below still apply.
 
 **How the output is constrained:** we use the provider's **enforced JSON Schema**, so the reply is always well-formed JSON in our shape.
-- The schema is generated from the same Zod definitions that validate the filter.
+- The schema is generated from Zod definitions built from the same parts that validate the filter.
 - We keep it small, because the provider rejects schemas that are too large or recursive. The tree is spelled out only to our size limits (§3), and field names stay plain strings that code checks afterwards.
+- The provider also compiles the schema into a grammar and rejects one that is too large. In the spelled-out tree, every node that holds children refers to the level below, and and, or, and not would be three such nodes on every level. So the model writes them as one node, `{"group": "and" | "or" | "not", "items": [...]}`, where a not group has exactly one item. That form exists only between the model and our code. The worked examples are shown in it, and code turns each group back into the filter of §3 before any check runs.
 - If ours is rejected, the fallback is to put the schema in the instructions and parse plain JSON text. Nothing after that step changes.
 
 **How the draft is checked.** The enforced schema guarantees shape, not meaning: `gt 15` for "at least 15%" is perfectly valid JSON. So code runs two checks:
@@ -177,12 +178,12 @@ One example per pattern keeps the instructions short and gives each example a cl
 
 Adding a phrase is one line in this table.
 
-**The repair round.** If a field-list, number, or name check fails, we send the model one follow-up message with a numbered list of what was wrong:
+**The repair round.** If a field-list, number, or name check fails, we send the model one follow-up message with a numbered list of what was wrong, at the places in its own answer:
 
 ```
 Your filter could not be used:
-1. [enum] at where.and[0].value: "realestate" is not a strategy. Allowed: venture, growth, buyout, credit, real_estate, …
-2. [number] at where.and[1].value: 0.15 does not appear in the sentence.
+1. [enum] at where.items[0].value: "realestate" is not a strategy. Allowed: venture, growth, buyout, credit, real_estate, …
+2. [number] at where.items[1].value: 0.15 does not appear in the sentence.
 Return the complete corrected filter.
 ```
 

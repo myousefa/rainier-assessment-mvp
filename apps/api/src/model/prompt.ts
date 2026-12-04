@@ -2,10 +2,14 @@
 // byte, on every call, so the provider can cache it: it is built once from fixed parts (the
 // rules, the registry, the comparison phrases, the worked examples) in a fixed order, and
 // it holds no dates and nothing about any organization. Only the sentence varies.
+//
+// The model writes and, or, and not as group nodes (wire.ts), so every tree shown to it, and
+// every place in its answer the repair round names, is in that form.
 
 import type { Op } from "@app/shared";
 import { COMPARISON_PHRASES } from "../filter/comparison-phrases.ts";
 import { type CheckError, formatCheckError } from "../filter/errors.ts";
+import { atWirePath, toWire, whereToWire } from "../filter/wire.ts";
 import { entities, type FieldDef, opsFor, type TargetDef, targets } from "../registry/index.ts";
 import { WORKED_EXAMPLES } from "./recordings.ts";
 
@@ -28,7 +32,7 @@ One JSON object:
 
 A where node is one of:
 - a condition {"field", "op", "value"}. is_null and is_not_null take no value.
-- {"and": [nodes]}, {"or": [nodes]}, or {"not": node}.
+- a group {"group", "items"}: "and" (every item holds), "or" (at least one does), or "not" (its one item doesn't hold). A not group has exactly one item.
 - a relation {"relation", "quantifier", "where"}. The quantifier is "exists" (some related record matches where), "not_exists" (none does), or "count" with "count": {"op", "value"} (how many related records match where). Every condition inside one relation's where must hold for the same related record. Leave where out to mean any related record.
 - a marker {"unapplied": i}, where unapplied phrase i would have gone.
 
@@ -40,8 +44,8 @@ Never write a record's name as a value. Declare it in mentions as {"id": "m1", "
 - Copy numbers as written. Percents are in percent: 15% is 15, never 0.15. Number words become digits: "three" is 3.
 - Dates are periods, never dates: {"period": {"year": 2022}}, {"period": {"month": 3}}, {"period": {"year": 2024, "quarter": 1}}, or {"period": {"relative": "last_quarter"}} (this_month, last_month, this_quarter, last_quarter, this_year, last_year). Write only what the sentence states; code works out which year and the exact dates.
 - "During 2022" is during, "before March" is before, "after March" is after, and "since March" is on_or_after.
-- A negated "since" ("not valued since March", "hasn't been updated since June") is {"not": {..., "op": "after", ...}}: nothing after that period.
-- An unknown value never matches a condition, but it does match "not".
+- A negated "since" ("not valued since March", "hasn't been updated since June") is {"group": "not", "items": [{..., "op": "after", ...}]}: nothing after that period.
+- An unknown value never matches a condition, but it does match a not group.
 
 # Comparisons
 Code sets each >, >=, <, and <= on a number from the words right beside that number, and rejects wording it doesn't know. These are the operators the phrases mean ("..." stands for the number):
@@ -62,7 +66,7 @@ List each such phrase in unapplied as {"text": the words as typed, "reason": ...
 Mark each no_matching_field, vague, and out_of_scope phrase exactly once with {"unapplied": i}, its index in unapplied, at the place in where its condition would have gone. Never mark an instruction or a sort_or_limit phrase.
 
 # Size limits
-At most 3 levels of and/or/not, 20 conditions, and relations nested 2 deep.`;
+At most 3 levels of groups, 20 conditions, and relations nested 2 deep.`;
 
 /** The instructions sent with every request. */
 export const SYSTEM_PROMPT = [
@@ -73,13 +77,16 @@ export const SYSTEM_PROMPT = [
   "# Examples",
   ...WORKED_EXAMPLES.map(
     ({ pattern, sentence, draft }, i) =>
-      `Example ${i + 1}: ${pattern}\nSentence: ${sentence}\nAnswer: ${JSON.stringify(draft)}`,
+      `Example ${i + 1}: ${pattern}\nSentence: ${sentence}\nAnswer: ${JSON.stringify(toWire(draft))}`,
   ),
 ].join("\n\n");
 
-/** The repair round's message: what was wrong, numbered, as design.md §4 shows it. */
+/**
+ * The repair round's message: what was wrong, numbered, as design.md §4 shows it, at the
+ * places in the model's own answer.
+ */
 export function repairMessage(errors: CheckError[]): string {
-  const list = errors.map((error, i) => `${i + 1}. ${formatCheckError(error)}`);
+  const list = errors.map((error, i) => `${i + 1}. ${formatCheckError(atWirePath(error))}`);
   return ["Your filter could not be used:", ...list, "Return the complete corrected filter."].join(
     "\n",
   );
@@ -114,7 +121,8 @@ function describeTarget(target: TargetDef): string {
   if (target.vocabulary.length > 0) {
     lines.push("Fixed phrases: when the sentence uses one, write exactly this.");
     for (const { phrases, means } of target.vocabulary) {
-      lines.push(`- ${phrases.map((p) => `"${p}"`).join(", ")}: ${JSON.stringify(means)}`);
+      const written = JSON.stringify(whereToWire(means));
+      lines.push(`- ${phrases.map((p) => `"${p}"`).join(", ")}: ${written}`);
     }
   }
   return lines.join("\n");
