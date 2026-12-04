@@ -15,6 +15,7 @@ bun install
 cp .env.example .env        # add ANTHROPIC_API_KEY for live model calls
 bun run db:up               # Postgres 16 in Docker
 bun run db:reset            # migrate and load sample-data/
+bun run db:check            # golden answers and isolation, as the API's role
 bun run dev:api             # http://localhost:3001
 bun run dev:web             # http://localhost:5173
 ```
@@ -35,3 +36,6 @@ bun run dev:web             # http://localhost:5173
 | `bun test` | Unit tests |
 | `bun run lint` | Biome lint and format check |
 | `bun run typecheck` | TypeScript, every package |
+| `bun run db:up` / `db:down` | Start or stop Postgres in Docker |
+| `bun run db:reset` | Drop and rebuild the database: migrations, roles, sample data |
+| `bun run db:check` | The database's test: golden answers and isolation, as the API's role |

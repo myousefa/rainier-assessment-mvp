@@ -36,7 +36,7 @@ Snapshot taken 2026-11-01. Two organizations: Alder Family Office and Birchwood 
 | 7 | Founders of companies in our portfolio | 1,247 | 1,253 | Count people, not names (2 same-name pairs in Alder's result). Current holdings only (counting past holdings gives 1,352). |
 | 8 | Firms that manage more than one buyout fund | 44 | 56 | Strictly more than one (`≥ 1` gives 84 / 89). Closed funds count (excluding them gives 32 / 39). |
 
-These become CI fixtures at two levels: IR → row ids is deterministic and runs on every commit; sentence → IR runs against recorded and live model responses.
+`bun run db:check` verifies these against the database with the readings in design.md §9. They also become CI fixtures at two levels: IR → row ids is deterministic and runs on every commit; sentence → IR runs against recorded and live model responses.
 
 ## 3. Entity model
 
