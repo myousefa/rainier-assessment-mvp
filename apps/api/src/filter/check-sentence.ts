@@ -1,6 +1,7 @@
 // Check 2 (docs/design.md §4): the draft against the user's own sentence, in plain string
 // code with no model. The provider guarantees the draft's shape, not that it says what the
-// sentence says. Run it after the field-list check.
+// sentence says. It needs only a parsed draft, so it runs beside the field-list check, and
+// the one repair round hears both checks' errors.
 //
 //   - Numbers: every number in the filter is written in the sentence ("15%" gives 15,
 //     "three" gives 3), so 0.15 for "15%" fails. A value fixed by the vocabulary ("below

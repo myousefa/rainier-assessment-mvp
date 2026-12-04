@@ -16,8 +16,9 @@ describe("the catalog", () => {
   });
 
   test("compares money only in USD: an asset's cost and value, never a fund's size", () => {
-    const opsOf = (entity: string, field: string) =>
-      infos.find((info) => info.entity === entity)?.fields.find((f) => f.name === field)?.ops;
+    const fieldOf = (entity: string, field: string) =>
+      infos.find((info) => info.entity === entity)?.fields.find((f) => f.name === field);
+    const opsOf = (entity: string, field: string) => fieldOf(entity, field)?.ops;
     expect(opsOf("asset", "cost")).toEqual([
       "eq",
       "gt",
@@ -29,6 +30,10 @@ describe("the catalog", () => {
     ]);
     expect(opsOf("asset", "latest_value")).toEqual(opsOf("asset", "cost"));
     expect(opsOf("fund", "target_size")).toEqual(["is_null", "is_not_null"]);
+
+    expect(fieldOf("asset", "cost")?.currency).toBe("USD");
+    expect(fieldOf("asset", "latest_value")?.currency).toBe("USD");
+    expect(fieldOf("fund", "target_size")).not.toHaveProperty("currency");
   });
 
   test("puts the name column first and keys a field's column by the field's name", () => {
