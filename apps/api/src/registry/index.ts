@@ -1,0 +1,48 @@
+// The field registry (docs/data-model.md §6): every record type, relation target, field,
+// relation, page column, and fixed phrase a filter can use.
+
+import type { Entity, FieldType, Op } from "@app/shared";
+import { asset } from "./targets/asset.ts";
+import { firm } from "./targets/firm.ts";
+import { fund } from "./targets/fund.ts";
+import { fundEntity } from "./targets/fund-entity.ts";
+import { holding } from "./targets/holding.ts";
+import { person } from "./targets/person.ts";
+import { relationship } from "./targets/relationship.ts";
+import { vehicle } from "./targets/vehicle.ts";
+import type { EntityDef, FieldDef, TargetDef, TargetName } from "./types.ts";
+
+export type * from "./types.ts";
+export { matchEnumValue } from "./values.ts";
+
+/** The record types, in the order the page shows them as tabs. */
+export const entities: Record<Entity, EntityDef> = { fund, asset, firm, vehicle, person };
+
+export const targets: Record<TargetName, TargetDef> = {
+  ...entities,
+  holding,
+  relationship,
+  fund_entity: fundEntity,
+};
+
+const NULL_OPS: readonly Op[] = ["is_null", "is_not_null"];
+
+/** Operators by field type (docs/design.md §3). */
+const OPS_BY_TYPE: Record<FieldType, readonly Op[]> = {
+  enum: ["eq", "in", ...NULL_OPS],
+  number: ["eq", "gt", "gte", "lt", "lte", ...NULL_OPS],
+  percent: ["eq", "gt", "gte", "lt", "lte", ...NULL_OPS],
+  date: ["before", "after", "on_or_before", "on_or_after", "during", ...NULL_OPS],
+  boolean: ["eq"],
+  reference: ["eq", "in"],
+  // Exact matches only: text search is outside the filter language (design §8).
+  text: ["eq", "in", ...NULL_OPS],
+  // Amounts are in mixed currencies, and money in sentences is out of scope (design §8).
+  money: NULL_OPS,
+};
+
+/** The operators a field takes: none for a name, no null checks on a field that is never unknown. */
+export function opsFor(field: FieldDef): Op[] {
+  if (!field.filterable) return [];
+  return OPS_BY_TYPE[field.type].filter((op) => field.nullable || !NULL_OPS.includes(op));
+}
