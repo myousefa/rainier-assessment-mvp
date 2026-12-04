@@ -17,6 +17,8 @@ const EXAMPLES = [
 
 type Props = {
   exchange: Exchange | null;
+  /** How the API read the filter rows, once they are edited by hand. */
+  rowsReading: string | null;
   entities: EntityInfo[];
   inputRef: RefObject<HTMLTextAreaElement | null>;
   onAsk: (sentence: string) => void;
@@ -31,7 +33,7 @@ function sentenceLength(sentence: string): number {
  * AI search, at the bottom of the filter popover: examples or the last exchange, then the box.
  * A sentence over the limit is never cut: the count turns red and Send stays off until it fits.
  */
-export function AiSearch({ exchange, entities, inputRef, onAsk }: Props) {
+export function AiSearch({ exchange, rowsReading, entities, inputRef, onAsk }: Props) {
   const [text, setText] = useState("");
   const countId = useId();
   const busy = exchange?.state === "working";
@@ -63,17 +65,25 @@ export function AiSearch({ exchange, entities, inputRef, onAsk }: Props) {
         ) : null}
       </div>
       {exchange === null ? (
-        <div className="examples">
-          {EXAMPLES.map((example) => (
-            <button key={example} type="button" className="example" onClick={() => submit(example)}>
-              {example}
-            </button>
-          ))}
-        </div>
+        <>
+          {rowsReading ? <RowsReading text={rowsReading} /> : null}
+          <div className="examples">
+            {EXAMPLES.map((example) => (
+              <button
+                key={example}
+                type="button"
+                className="example"
+                onClick={() => submit(example)}
+              >
+                {example}
+              </button>
+            ))}
+          </div>
+        </>
       ) : (
         <div className="thread" aria-live="polite">
           <p className="bubble">{exchange.sentence}</p>
-          <SearchReply exchange={exchange} entities={entities} />
+          <SearchReply exchange={exchange} rowsReading={rowsReading} entities={entities} />
         </div>
       )}
       <form
@@ -117,5 +127,15 @@ export function AiSearch({ exchange, entities, inputRef, onAsk }: Props) {
         </p>
       ) : null}
     </section>
+  );
+}
+
+/** With no search to answer, how the API read the filter rows shows in the reply's place. */
+function RowsReading({ text }: { text: string }) {
+  return (
+    <div className="reply-card" aria-live="polite">
+      <p className="reply-title">{text}</p>
+      <p className="muted small">From your filter rows.</p>
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 import type { FieldInfo } from "@app/shared";
-import { type ReactNode, useState } from "react";
-import type { EditableRow } from "../filterRows.ts";
+import { type ReactNode, useId, useState } from "react";
+import { type EditableRow, FILTER_CURRENCY, isDecimal } from "../filterRows.ts";
 import { AiTag, EnumTag } from "./Tags.tsx";
 
 type Props = {
@@ -8,15 +8,19 @@ type Props = {
   field: FieldInfo;
   /** The accessible name of the input, such as "Filter 2 value". */
   label: string;
+  /** A pick from a list: the records re-run at once. */
   onChange: (row: EditableRow) => void;
+  /** Typing: the records re-run once the typing pauses. */
+  onType: (row: EditableRow) => void;
 };
 
 type Edit = (patch: Partial<EditableRow>) => void;
 
 /** The value part of a filter row: the input that suits the field's type and the operator. */
-export function ValueEditor({ row, field, label, onChange }: Props) {
+export function ValueEditor({ row, field, label, onChange, onType }: Props) {
   // Any edit by hand makes the row the user's own: it loses its AI tag.
   const edit: Edit = (patch) => onChange({ ...row, ...patch, fromSearch: false });
+  const write: Edit = (patch) => onType({ ...row, ...patch, fromSearch: false });
   const box = (input: ReactNode) => <ValueBox fromSearch={row.fromSearch}>{input}</ValueBox>;
 
   if (row.op === "is_null" || row.op === "is_not_null") {
@@ -62,17 +66,17 @@ export function ValueEditor({ row, field, label, onChange }: Props) {
               <DateInput
                 label={`${label}, first day`}
                 value={row.text}
-                onInput={(text) => edit({ text })}
+                onInput={(text) => write({ text })}
               />
               <span className="muted">–</span>
               <DateInput
                 label={`${label}, last day`}
                 value={row.until}
-                onInput={(until) => edit({ until })}
+                onInput={(until) => write({ until })}
               />
             </>,
           )
-        : box(<DateInput label={label} value={row.text} onInput={(text) => edit({ text })} />);
+        : box(<DateInput label={label} value={row.text} onInput={(text) => write({ text })} />);
     case "number":
     case "percent":
       return box(
@@ -83,10 +87,19 @@ export function ValueEditor({ row, field, label, onChange }: Props) {
             className="bare-input num"
             aria-label={label}
             value={row.text}
-            onChange={(event) => edit({ text: event.target.value })}
+            onChange={(event) => write({ text: event.target.value })}
           />
           {field.type === "percent" ? <span className="unit">%</span> : null}
         </span>,
+      );
+    case "money":
+      return (
+        <MoneyInput
+          label={label}
+          value={row.text}
+          fromSearch={row.fromSearch}
+          onInput={(text) => write({ text })}
+        />
       );
     default:
       return box(
@@ -94,8 +107,9 @@ export function ValueEditor({ row, field, label, onChange }: Props) {
           className="bare-input"
           aria-label={label}
           maxLength={200}
+          placeholder={row.op === "in" ? "Values, separated by commas" : undefined}
           value={row.text}
-          onChange={(event) => edit({ text: event.target.value })}
+          onChange={(event) => write({ text: event.target.value })}
         />,
       );
   }
@@ -119,6 +133,45 @@ function DateInput(props: { label: string; value: string; onInput: (value: strin
       value={props.value}
       onChange={(event) => props.onInput(event.target.value)}
     />
+  );
+}
+
+type MoneyProps = {
+  label: string;
+  value: string;
+  fromSearch: boolean;
+  onInput: (value: string) => void;
+};
+
+/**
+ * An amount as the API takes it: digits with an optional decimal point. Until it is one, the row
+ * is incomplete (so it isn't sent) and a note under the row says why.
+ */
+function MoneyInput({ label, value, fromSearch, onInput }: MoneyProps) {
+  const noteId = useId();
+  const invalid = value.trim() !== "" && !isDecimal(value.trim());
+  return (
+    <>
+      <ValueBox fromSearch={fromSearch}>
+        <span className="number-input">
+          <input
+            className="bare-input num"
+            inputMode="decimal"
+            aria-label={label}
+            aria-invalid={invalid}
+            aria-describedby={invalid ? noteId : undefined}
+            value={value}
+            onChange={(event) => onInput(event.target.value)}
+          />
+          <span className="unit">{FILTER_CURRENCY}</span>
+        </span>
+      </ValueBox>
+      {invalid ? (
+        <p id={noteId} className="row-note">
+          Type the amount in digits, with an optional decimal point, such as 500000000.
+        </p>
+      ) : null}
+    </>
   );
 }
 

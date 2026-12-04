@@ -15,14 +15,15 @@ const REASONS: Record<Unapplied["reason"], string> = {
   instruction: "an instruction, not a description of records",
 };
 
-/** What AI search made of the sentence (design.md §6: every outcome). */
-export function SearchReply({
-  exchange,
-  entities,
-}: {
+type Props = {
   exchange: Exchange;
+  /** How the API read the filter rows after they were edited by hand, if they were. */
+  rowsReading: string | null;
   entities: EntityInfo[];
-}) {
+};
+
+/** What AI search made of the sentence (design.md §6: every outcome). */
+export function SearchReply({ exchange, rowsReading, entities }: Props) {
   switch (exchange.state) {
     case "working":
       return <p className="reply-card muted">Working…</p>;
@@ -33,7 +34,7 @@ export function SearchReply({
       switch (response.status) {
         case "ok":
         case "partial":
-          return <Answer answer={response} />;
+          return <Answer answer={response} rowsReading={rowsReading} />;
         case "uninterpretable":
         case "unsupported":
           return <Rejection response={response} />;
@@ -44,11 +45,15 @@ export function SearchReply({
   }
 }
 
-/** Rows came back: what the sentence was read as, the names it matched, and what it assumed. */
-function Answer({ answer }: { answer: SearchAnswer }) {
+/**
+ * Rows came back: what the sentence was read as, the names it matched, and what it assumed. Once
+ * the rows are edited by hand, the title says how the API read the edited filter instead.
+ */
+function Answer({ answer, rowsReading }: { answer: SearchAnswer; rowsReading: string | null }) {
   return (
     <div className="reply-card">
-      <p className="reply-title">{answer.interpretation}</p>
+      <p className="reply-title">{rowsReading ?? answer.interpretation}</p>
+      {rowsReading ? <p className="muted small">Filter rows edited since this search.</p> : null}
       {answer.matchedNames.length > 0 ? (
         <ul className="name-chips" aria-label="Names matched">
           {answer.matchedNames.map((name) => (
