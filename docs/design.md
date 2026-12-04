@@ -88,7 +88,7 @@ Three intentional choices in this shape:
 | boolean | `eq` |
 | name reference | `eq`, `in` |
 | relation | `exists`, `not_exists`, `count` |
-| logic | `and`, `or`, `not` |
+| logic | `and`, `or` (each with at least one condition), `not` |
 
 **Size limits:**
 - **The limits:** at most 3 levels of and/or/not, 20 conditions, and relations nested 2 deep.

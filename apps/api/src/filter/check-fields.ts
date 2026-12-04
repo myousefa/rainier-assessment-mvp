@@ -89,6 +89,12 @@ function checkWhere<V, Leaf extends UnappliedRef>(
   errors: Errors,
 ) {
   return mapWhere<V, V, Leaf>(where, entity, "where", {
+    // An empty `or` matches no record. Code that drops empty lists would turn it into every record.
+    group: (op, items, path) => {
+      if (items.length === 0) {
+        errors.push(checkError("shape", path, `${op} needs at least one condition`));
+      }
+    },
     condition: (condition, target, path) => checkCondition(condition, target, path, rules, errors),
     relation: (relation, target, path) => checkRelation(relation, target, path, errors),
   });
