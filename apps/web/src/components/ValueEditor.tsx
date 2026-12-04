@@ -1,0 +1,168 @@
+import type { FieldInfo } from "@app/shared";
+import { type ReactNode, useState } from "react";
+import type { EditableRow } from "../filterRows.ts";
+import { AiTag, EnumTag } from "./Tags.tsx";
+
+type Props = {
+  row: EditableRow;
+  field: FieldInfo;
+  /** The accessible name of the input, such as "Filter 2 value". */
+  label: string;
+  onChange: (row: EditableRow) => void;
+};
+
+type Edit = (patch: Partial<EditableRow>) => void;
+
+/** The value part of a filter row: the input that suits the field's type and the operator. */
+export function ValueEditor({ row, field, label, onChange }: Props) {
+  // Any edit by hand makes the row the user's own: it loses its AI tag.
+  const edit: Edit = (patch) => onChange({ ...row, ...patch, fromSearch: false });
+  const box = (input: ReactNode) => <ValueBox fromSearch={row.fromSearch}>{input}</ValueBox>;
+
+  if (row.op === "is_null" || row.op === "is_not_null") {
+    return <span className="value-box value-none" />;
+  }
+  switch (field.type) {
+    case "enum":
+      return row.op === "in" ? (
+        <EnumChoices row={row} field={field} label={label} edit={edit} />
+      ) : (
+        box(
+          <select
+            className="bare-select"
+            aria-label={label}
+            value={row.values[0] ?? ""}
+            onChange={(event) => edit({ values: event.target.value ? [event.target.value] : [] })}
+          >
+            <option value="">Choose…</option>
+            {field.values?.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>,
+        )
+      );
+    case "boolean":
+      return box(
+        <select
+          className="bare-select"
+          aria-label={label}
+          value={row.text}
+          onChange={(event) => edit({ text: event.target.value })}
+        >
+          <option value="true">Yes</option>
+          <option value="false">No</option>
+        </select>,
+      );
+    case "date":
+      return row.op === "during"
+        ? box(
+            <>
+              <DateInput
+                label={`${label}, first day`}
+                value={row.text}
+                onInput={(text) => edit({ text })}
+              />
+              <span className="muted">–</span>
+              <DateInput
+                label={`${label}, last day`}
+                value={row.until}
+                onInput={(until) => edit({ until })}
+              />
+            </>,
+          )
+        : box(<DateInput label={label} value={row.text} onInput={(text) => edit({ text })} />);
+    case "number":
+    case "percent":
+      return box(
+        <span className="number-input">
+          <input
+            type="number"
+            step="any"
+            className="bare-input num"
+            aria-label={label}
+            value={row.text}
+            onChange={(event) => edit({ text: event.target.value })}
+          />
+          {field.type === "percent" ? <span className="unit">%</span> : null}
+        </span>,
+      );
+    default:
+      return box(
+        <input
+          className="bare-input"
+          aria-label={label}
+          maxLength={200}
+          value={row.text}
+          onChange={(event) => edit({ text: event.target.value })}
+        />,
+      );
+  }
+}
+
+function ValueBox({ fromSearch, children }: { fromSearch: boolean; children: ReactNode }) {
+  return (
+    <span className="value-box">
+      {children}
+      {fromSearch ? <AiTag /> : null}
+    </span>
+  );
+}
+
+function DateInput(props: { label: string; value: string; onInput: (value: string) => void }) {
+  return (
+    <input
+      type="date"
+      className="bare-input"
+      aria-label={props.label}
+      value={props.value}
+      onChange={(event) => props.onInput(event.target.value)}
+    />
+  );
+}
+
+/** "is any of": the picked values as tags; a click opens the checkbox list below the row. */
+function EnumChoices(props: { row: EditableRow; field: FieldInfo; label: string; edit: Edit }) {
+  const { row, field, label, edit } = props;
+  const [open, setOpen] = useState(false);
+  const toggle = (value: string) =>
+    edit({
+      values: row.values.includes(value)
+        ? row.values.filter((picked) => picked !== value)
+        : [...row.values, value],
+    });
+
+  return (
+    <>
+      <button
+        type="button"
+        className="value-box value-button"
+        aria-label={label}
+        aria-expanded={open}
+        onClick={() => setOpen((wasOpen) => !wasOpen)}
+      >
+        {row.values.length === 0 ? <span className="placeholder">Choose…</span> : null}
+        {row.values.map((value) => (
+          <EnumTag key={value} value={value} field={field} />
+        ))}
+        {row.fromSearch ? <AiTag /> : null}
+      </button>
+      {open ? (
+        <fieldset className="row-extra choice-list">
+          <legend className="visually-hidden">{field.label} values</legend>
+          {field.values?.map((option) => (
+            <label key={option.value} className="choice">
+              <input
+                type="checkbox"
+                checked={row.values.includes(option.value)}
+                onChange={() => toggle(option.value)}
+              />
+              <EnumTag value={option.value} field={field} />
+            </label>
+          ))}
+        </fieldset>
+      ) : null}
+    </>
+  );
+}

@@ -1,6 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import type { FieldInfo } from "@app/shared";
-import { conditionSummary, describeWhere, inSentence, opLabel, type Scope } from "./filterText.ts";
+import {
+  chipText,
+  conditionSummary,
+  describeWhere,
+  inSentence,
+  opLabel,
+  type Scope,
+} from "./filterText.ts";
 
 const STRATEGY: FieldInfo = {
   name: "strategy",
@@ -120,6 +127,18 @@ describe("conditionSummary", () => {
       "is 1 Jan 2022 – 31 Dec 2022",
     );
     expect(conditionSummary({ field: "latest_mark_date", op: "is_null" }, MARK)).toBe("is empty");
+  });
+});
+
+describe("chipText", () => {
+  test("labels a simple condition, and writes anything else as a sentence", () => {
+    expect(chipText({ field: "strategy", op: "eq", value: "buyout" }, ASSET)).toEqual({
+      label: "Strategy",
+      text: "Buyout",
+    });
+    expect(chipText({ relation: "holdings", quantifier: "not_exists" }, ASSET)).toEqual({
+      text: "Has no holdings",
+    });
   });
 });
 

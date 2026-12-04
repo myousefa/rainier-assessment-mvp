@@ -2,51 +2,73 @@ import type { BoundFilter, Page } from "@app/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type Api, errorMessage } from "../api.ts";
 
-export type RecordsState =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "ready"; page: Page; loadingMore: boolean; moreError: string | null };
+/** What the table shows: a filter, and its first page when AI search already brought it. */
+export type RecordsQuery = { filter: BoundFilter; firstPage?: Page };
 
-/** The records matching a filter. "Load more" appends the next page to the rows already shown. */
-export function useRecords(api: Api, filter: BoundFilter) {
-  const [state, setState] = useState<RecordsState>({ status: "loading" });
-  // Bumped by each first-page load. Any reply to an older load, first page or "Load more", is
-  // dropped, so rows for a filter that is no longer current never reach the table.
+export type RecordsState = {
+  /** The rows on screen. While another filter loads, they stay (dimmed) until its rows arrive. */
+  page: Page | null;
+  loading: boolean;
+  error: string | null;
+  loadingMore: boolean;
+  moreError: string | null;
+};
+
+const INITIAL: RecordsState = {
+  page: null,
+  loading: true,
+  error: null,
+  loadingMore: false,
+  moreError: null,
+};
+
+/**
+ * The records for a query, reloaded whenever the query object changes. "Load more" appends the
+ * next page. Each new query is a fresh run, so it sends no cursor.
+ */
+export function useRecords(api: Api, query: RecordsQuery) {
+  const [state, setState] = useState<RecordsState>(INITIAL);
+  // Bumped by each run. Any reply to an older run, first page or "Load more", is dropped, so rows
+  // for a filter that is no longer current never reach the table.
   const latest = useRef(0);
 
   const load = useCallback(async () => {
-    const request = ++latest.current;
-    setState({ status: "loading" });
-    try {
-      const { page } = await api.records({ filter });
-      if (request !== latest.current) return;
-      setState({ status: "ready", page, loadingMore: false, moreError: null });
-    } catch (error) {
-      if (request !== latest.current) return;
-      setState({ status: "error", message: errorMessage(error) });
+    const run = ++latest.current;
+    if (query.firstPage) {
+      setState({ ...INITIAL, page: query.firstPage, loading: false });
+      return;
     }
-  }, [api, filter]);
+    setState((current) => ({ ...current, loading: true, error: null, moreError: null }));
+    try {
+      const { page } = await api.records({ filter: query.filter });
+      if (run === latest.current) setState({ ...INITIAL, page, loading: false });
+    } catch (error) {
+      if (run === latest.current) {
+        setState({ ...INITIAL, loading: false, error: errorMessage(error) });
+      }
+    }
+  }, [api, query]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
   const loadMore = useCallback(async () => {
-    if (state.status !== "ready" || state.loadingMore || state.page.nextCursor === null) return;
-    const request = latest.current;
-    const shown = state.page;
+    const { page } = state;
+    if (!page?.nextCursor || state.loading || state.loadingMore) return;
+    const run = latest.current;
     setState({ ...state, loadingMore: true, moreError: null });
     try {
-      // The cursor is only valid with the filter that produced it.
-      const { page } = await api.records({ filter, cursor: shown.nextCursor });
-      if (request !== latest.current) return;
-      const rows = [...shown.rows, ...page.rows];
-      setState({ status: "ready", page: { ...page, rows }, loadingMore: false, moreError: null });
+      // A cursor is signed over the filter that produced it, so it goes back with that filter.
+      const next = await api.records({ filter: query.filter, cursor: page.nextCursor });
+      if (run !== latest.current) return;
+      const rows = [...page.rows, ...next.page.rows];
+      setState({ ...state, page: { ...next.page, rows }, loadingMore: false, moreError: null });
     } catch (error) {
-      if (request !== latest.current) return;
+      if (run !== latest.current) return;
       setState({ ...state, loadingMore: false, moreError: errorMessage(error) });
     }
-  }, [api, filter, state]);
+  }, [api, query, state]);
 
   return { state, loadMore: () => void loadMore(), retry: () => void load() };
 }

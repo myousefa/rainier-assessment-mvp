@@ -4,12 +4,15 @@ type Props = {
   entity: EntityInfo;
   page: Page;
   loadingMore: boolean;
+  /** False while another filter loads: these rows, and their cursor, are about to be replaced. */
+  canLoadMore: boolean;
   moreError: string | null;
   onLoadMore: () => void;
 };
 
 /** How many records are shown, and "Load more" while the API has another page. */
-export function TableFooter({ entity, page, loadingMore, moreError, onLoadMore }: Props) {
+export function TableFooter(props: Props) {
+  const { entity, page, loadingMore, canLoadMore, moreError, onLoadMore } = props;
   return (
     <div className="table-footer">
       <p className="muted table-count" aria-live="polite">
@@ -21,7 +24,12 @@ export function TableFooter({ entity, page, loadingMore, moreError, onLoadMore }
         </p>
       ) : null}
       {page.nextCursor !== null ? (
-        <button type="button" className="btn" disabled={loadingMore} onClick={onLoadMore}>
+        <button
+          type="button"
+          className="btn"
+          disabled={loadingMore || !canLoadMore}
+          onClick={onLoadMore}
+        >
           {loadingMore ? "Loading…" : "Load more"}
         </button>
       ) : null}

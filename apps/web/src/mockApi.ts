@@ -1,7 +1,8 @@
 // Temporary: canned answers so the page can be built while the API is still in progress.
-// On with VITE_USE_MOCK=1. It ignores the API key and every filter condition except the entity.
-// Delete this file once the page runs against the API.
+// On with VITE_USE_MOCK=1. It ignores the API key, and applies only a filter's simple top-level
+// conditions: relations, or and not are skipped. Delete this file once the page runs against the API.
 import type {
+  BoundValue,
   CellValue,
   ColumnInfo,
   Entity,
@@ -12,6 +13,7 @@ import type {
   Op,
   RecordRow,
   RelationInfo,
+  Where,
 } from "@app/shared";
 import type { Api } from "./api.ts";
 import { humanize } from "./format.ts";
@@ -169,19 +171,18 @@ export function createMockApi(): Api {
       }),
     records: ({ filter, cursor }) => {
       const { entity } = filter;
-      const table = TABLES[entity];
+      const matching = TABLES[entity].rows
+        .map((values, index) => recordRow(entity, index, values))
+        .filter((row) => passes(row.values, filter.where));
       const start = cursor ? Number(cursor) : 0;
       const end = start + PAGE_SIZE;
-      const rows = table.rows
-        .slice(start, end)
-        .map((values, i) => recordRow(entity, start + i, values));
       return reply({
-        interpretation: `All ${table.pluralLabel.toLowerCase()}`,
+        interpretation: "Mock records",
         page: {
           entity,
           columns: columns(entity),
-          rows,
-          nextCursor: end < table.rows.length ? String(end) : null,
+          rows: matching.slice(start, end),
+          nextCursor: end < matching.length ? String(end) : null,
         },
       });
     },
@@ -230,4 +231,49 @@ function recordRow(entity: Entity, index: number, values: CellValue[]): RecordRo
     id: `${entity}-${index}`,
     values: Object.fromEntries(keys.map((key, i) => [key, values[i] ?? null])),
   };
+}
+
+function passes(values: Record<string, CellValue>, where: Where<BoundValue> | undefined): boolean {
+  if (!where) return true;
+  if ("and" in where) return where.and.every((part) => passes(values, part));
+  if (!("field" in where)) return true;
+  return holds(values[where.field], where.op, where.value);
+}
+
+function holds(cell: CellValue | undefined, op: Op, value: BoundValue | undefined): boolean {
+  const empty = cell === null || cell === undefined;
+  if (op === "is_null" || op === "is_not_null") return empty === (op === "is_null");
+  if (empty || value === undefined) return false;
+  const actual = typeof cell === "object" ? cell.amount : cell;
+  const plain = (item: BoundValue): unknown => {
+    if (typeof item !== "object" || Array.isArray(item)) return item;
+    if ("record" in item) return item.record.name;
+    return "date" in item ? item.date : null;
+  };
+  if (Array.isArray(value)) return value.map(plain).includes(actual);
+  if (typeof value === "object" && "range" in value) {
+    const { from, to } = value.range;
+    return (!from || String(actual) >= from) && (!to || String(actual) < to);
+  }
+  const expected = plain(value);
+  const [a, b] =
+    typeof expected === "number" ? [Number(actual), expected] : [String(actual), String(expected)];
+  switch (op) {
+    case "eq":
+      return a === b;
+    case "gt":
+    case "after":
+      return a > b;
+    case "gte":
+    case "on_or_after":
+      return a >= b;
+    case "lt":
+    case "before":
+      return a < b;
+    case "lte":
+    case "on_or_before":
+      return a <= b;
+    default:
+      return false;
+  }
 }

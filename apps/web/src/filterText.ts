@@ -59,6 +59,16 @@ export function conditionSummary(condition: Condition<BoundValue>, field?: Field
   return plainMatch && value !== undefined ? valueText(value, field) : opAndValue(condition, field);
 }
 
+/**
+ * A top-level condition as a chip: a field label and its summary ("Strategy", "Buyout"), or, for
+ * anything that isn't one simple condition, the whole thing as a sentence with no label.
+ */
+export function chipText(where: Where<BoundValue>, scope: Scope): { label?: string; text: string } {
+  if (!("field" in where)) return { text: describeWhere(where, scope) };
+  const field = scope.fields.find((candidate) => candidate.name === where.field);
+  return { label: field?.label ?? humanize(where.field), text: conditionSummary(where, field) };
+}
+
 /** A condition tree as a sentence: "Has holdings where vehicle is Alder Holdings LLC". */
 export function describeWhere(where: Where<BoundValue>, scope: Scope): string {
   const text = phrase(where, scope, false);
