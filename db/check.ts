@@ -56,24 +56,23 @@ async function findOne(rows: Promise<{ id: string }[]>): Promise<string | undefi
   return found[0]?.id;
 }
 
-// Every relation an org can read. Views included: they must not widen what the role sees.
-const TENANT_RELATIONS = [
-  "firms",
-  "funds",
-  "legal_entities",
-  "assets",
-  "holdings",
-  "valuations",
-  "people",
-  "person_relationships",
-  "watches",
-  "holding_metrics",
-  "asset_metrics",
-];
+// Every relation with an organization_id column, read from the catalog so that one a later
+// migration adds is checked too. Views included: they must not widen what the role sees. A
+// materialized view can't have row-level security, so a tenant one is never protected.
+const tenantRelations: { name: string; isProtected: boolean }[] = await admin`
+  SELECT c.relname AS name,
+         CASE WHEN c.relkind = 'v'
+              THEN 'security_invoker=true' = ANY (coalesce(c.reloptions, '{}'))
+              ELSE c.relrowsecurity AND c.relforcerowsecurity
+         END AS "isProtected"
+  FROM pg_class c
+  JOIN pg_attribute a ON a.attrelid = c.oid AND a.attname = 'organization_id'
+  WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'v', 'm', 'p')
+  ORDER BY c.relname`;
 
 async function otherOrgsRows(tx: Tx, orgId: string): Promise<number> {
   let total = await count(tx`SELECT count(*)::int AS n FROM organizations WHERE id <> ${orgId}`);
-  for (const name of TENANT_RELATIONS) {
+  for (const { name } of tenantRelations) {
     total += await count(
       tx.unsafe(`SELECT count(*)::int AS n FROM ${name} WHERE organization_id <> $1`, [orgId]),
     );
@@ -210,6 +209,12 @@ test("App role: not superuser, no BYPASSRLS, owns nothing", async () => {
            (SELECT count(*)::int FROM pg_class WHERE relowner = r.oid) AS owned
     FROM pg_roles r WHERE rolname = current_user`;
   expect(role).toEqual({ rolsuper: false, rolbypassrls: false, owned: 0 });
+});
+
+test("Tenant tables force row-level security; tenant views are security_invoker", () => {
+  expect(tenantRelations.length).toBeGreaterThan(0);
+  const unprotected = tenantRelations.filter((relation) => !relation.isProtected);
+  expect(unprotected.map((relation) => relation.name)).toEqual([]);
 });
 
 test("Alder sees no other organization's rows", async () => {
