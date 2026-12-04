@@ -13,6 +13,7 @@ import { fakeModelClient } from "../src/model/fake.ts";
 import { BRIEF_SENTENCES } from "../src/model/recordings.ts";
 import { cursors } from "../src/query/cursor.ts";
 import { requireEnv } from "./env.ts";
+import { briefSentence, goldenFor } from "./golden.ts";
 
 const ALDER = "alder";
 const BIRCHWOOD = "birchwood";
@@ -73,35 +74,9 @@ async function answer(key: string, sentence: string, form: "count" | "names") {
   return form === "count" ? names.length : names;
 }
 
-type Golden = number | string[] | string;
-
-/** data-model.md §2: each brief sentence's answer for Alder and for Birchwood, by its start. */
-const GOLDEN: [start: string, alder: Golden, birchwood: Golden][] = [
-  ["Credit funds", 4, 1],
-  ["Software companies", 12, 22],
-  [
-    "Funds from Kestrel",
-    ["Kestrel Growth Fund I", "Kestrel Growth Fund II"],
-    ["Kestrel Growth Fund IV"],
-  ],
-  ["Real estate", 123, 118],
-  ["Assets we hold", 18, "not found"],
-  ["Trusts", ["Alder Family Trust"], ["Birchwood Pooled Trust"]],
-  ["Founders", 1247, 1253],
-  ["Firms", 44, 56],
-];
-
-function briefSentence(start: string): string {
-  const found = BRIEF_SENTENCES.find(({ sentence }) => sentence.startsWith(start));
-  if (!found) throw new Error(`No brief sentence starts "${start}"`);
-  return found.sentence;
-}
-
 for (const { sentence } of BRIEF_SENTENCES) {
   test(sentence, async () => {
-    const golden = GOLDEN.find(([start]) => sentence.startsWith(start));
-    if (!golden) throw new Error(`No golden answer for "${sentence}"`);
-    const [, alder, birchwood] = golden;
+    const [alder, birchwood] = goldenFor(sentence);
     const form = typeof alder === "number" ? "count" : "names";
     expect([await answer(ALDER, sentence, form), await answer(BIRCHWOOD, sentence, form)]).toEqual([
       alder,

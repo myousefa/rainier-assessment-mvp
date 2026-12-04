@@ -10,6 +10,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { BoundFilter, MeResponse, Page, RecordsResponse, SearchResponse } from "@app/shared";
 import Fastify from "fastify";
+import { type Golden, goldenFor } from "../integration/golden.ts";
 import { api } from "../src/app.ts";
 import { authenticator } from "../src/auth.ts";
 import { createPool } from "../src/db/index.ts";
@@ -29,20 +30,6 @@ const ORGANIZATIONS = [
   { key: "alder", orgId: "0c337ce6-e04d-4c56-9974-92230a99c8c3" },
   { key: "birchwood", orgId: "859fe279-b298-4f14-ba99-7bc4d2c6d280" },
 ];
-
-/** data-model.md §2, Alder then Birchwood: a row count, the rows' names, or "not found". */
-const GOLDEN: [Expected, Expected][] = [
-  [4, 1],
-  [12, 22],
-  [["Kestrel Growth Fund I", "Kestrel Growth Fund II"], ["Kestrel Growth Fund IV"]],
-  [123, 118],
-  [18, "not found"],
-  [["Alder Family Trust"], ["Birchwood Pooled Trust"]],
-  [1247, 1253],
-  [44, 56],
-];
-
-type Expected = number | string[] | "not found";
 
 const env = readEnv(Bun.env);
 // The key is set (checked above), so this is the real client, never the fake.
@@ -78,8 +65,9 @@ for (const [i, { sentence }] of BRIEF_SENTENCES.entries()) {
   console.log(`   assumptions:${assumptions.size === 0 ? " none" : ""}`);
   for (const assumption of assumptions) console.log(`     - ${assumption}`);
 
+  const golden = goldenFor(sentence);
   results.forEach((result, org) => {
-    const expected = GOLDEN[i]?.[org];
+    const expected = golden[org];
     const pass = expected !== undefined && matches(result.answer, expected);
     if (pass) passed++;
     else failed++;
@@ -184,12 +172,12 @@ async function call<T>(key: string, method: "GET" | "POST", url: string, body?: 
 }
 
 /** A count compares with the number of rows, names with the rows' names. */
-function matches(answer: Result["answer"], expected: Expected): boolean {
+function matches(answer: Result["answer"], expected: Golden): boolean {
   if (typeof expected === "number") return Array.isArray(answer) && answer.length === expected;
   return JSON.stringify(answer) === JSON.stringify(expected);
 }
 
-function show(value: Result["answer"] | Expected | undefined): string {
+function show(value: Result["answer"] | Golden | undefined): string {
   if (Array.isArray(value)) {
     const rows = `${value.length} ${value.length === 1 ? "row" : "rows"}`;
     return value.length <= 3 ? `${rows}: ${value.join(", ")}` : rows;
