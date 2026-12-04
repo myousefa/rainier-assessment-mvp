@@ -50,13 +50,14 @@ export type UnappliedRef = { unapplied: number };
 
 export type Condition<V> = { field: string; op: Op; value?: V };
 
-/** All conditions in `where` must hold for the same related record. */
-export type RelationCondition<V, Leaf = never> = {
-  relation: string;
-  quantifier: "exists" | "not_exists" | "count";
-  count?: { op: ComparisonOp; value: number };
-  where?: Where<V, Leaf>;
-};
+/**
+ * All conditions in `where` must hold for the same related record.
+ * `count` is present exactly when the quantifier is "count".
+ */
+export type RelationCondition<V, Leaf = never> = { relation: string; where?: Where<V, Leaf> } & (
+  | { quantifier: "exists" | "not_exists" }
+  | { quantifier: "count"; count: { op: ComparisonOp; value: number } }
+);
 
 /** The condition tree. `Leaf` adds a leaf type: drafts use it for `UnappliedRef`. */
 export type Where<V, Leaf = never> =
