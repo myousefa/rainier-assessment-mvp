@@ -88,7 +88,12 @@ export type FilterDraft = {
   unapplied: Unapplied[];
 };
 
-/** Values after binding: names are record ids, periods are exact dates. */
+// Values after binding: names are record ids, periods are exact dates.
+
+/**
+ * A name bound to a record. In a filter the page sends back, only `id` is input: the API checks it
+ * against the field's `referenceTo` type in the caller's organization and re-reads `type` and `name`.
+ */
 export type RecordRef = { record: { id: string; type: Entity; name: string } };
 /** ISO dates. A range is half-open: from <= d < to. */
 export type DateRange = { from?: string; to?: string };

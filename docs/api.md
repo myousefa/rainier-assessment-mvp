@@ -37,7 +37,7 @@ Runs a `BoundFilter` directly. The page uses it to:
 - re-run after the user edits filter rows
 - browse a tab with no filter (`{ "filter": { "entity": "fund" } }`)
 
-The filter goes through the same field-list checks as a model draft. The sentence checks are skipped, because there is no sentence. Record ids inside it are re-checked against the caller's organization: an unknown id is a 422.
+The filter goes through the same field-list checks as a model draft. The sentence checks are skipped, because there is no sentence. In each `RecordRef`, only `id` is input: the API checks it against the field's `referenceTo` type in the caller's organization (an unknown id is a 422) and re-reads `type` and `name` from the database.
 
 ## Cell values
 
