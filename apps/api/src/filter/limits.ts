@@ -1,8 +1,8 @@
 // The filter's size limits (docs/design.md §3).
 //
-// The model's JSON Schema can't be recursive, so it spells the tree out to these depths
-// (see schema.ts). Here the same limits are measured on the raw JSON before it is parsed,
-// so an over-deep filter gets a clear "[limit]" error instead of a shape mismatch.
+// The filter schemas spell the tree out to these depths (see schema.ts). Here the same
+// limits are measured on the raw JSON before it is parsed, so an over-deep filter gets a
+// clear "[limit]" error instead of a shape mismatch.
 
 import { type CheckError, checkError } from "./errors.ts";
 

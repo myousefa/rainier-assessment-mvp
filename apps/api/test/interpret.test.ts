@@ -54,6 +54,33 @@ describe("interpreting a sentence", () => {
     expect(requests).toHaveLength(1);
   });
 
+  test("reads the JSON object alone or inside one json fence", async () => {
+    const json = JSON.stringify(kestrel({ op: "gte", value: 15 }));
+    for (const text of [` ${json}\n`, `\`\`\`json\n${json}\n\`\`\``, `\`\`\`json ${json}\`\`\``]) {
+      const { model, requests } = scripted({ kind: "answer", text });
+      expect(await interpret(KESTREL, model, quiet)).toMatchObject({ status: "ok" });
+      expect(requests).toHaveLength(1);
+    }
+  });
+
+  test("repairs an answer with anything else around the JSON object", async () => {
+    const json = JSON.stringify(kestrel({ op: "gte", value: 15 }));
+    for (const text of [
+      `Here is the filter:\n${json}`,
+      `\`\`\`\n${json}\n\`\`\``,
+      `\`\`\`json\n${json}\n\`\`\`\nThat filter finds the funds.`,
+    ]) {
+      const { model, requests } = scripted(
+        { kind: "answer", text },
+        { kind: "answer", text: json },
+      );
+      expect(await interpret(KESTREL, model, quiet)).toMatchObject({ status: "ok" });
+      expect(requests[1]?.repair?.problems).toContain(
+        "1. [shape] at filter: The answer is not valid JSON.",
+      );
+    }
+  });
+
   test("repairs once, sending the previous answer and the numbered errors", async () => {
     const wrong = answer(kestrel({ op: "gte", value: 0.15 }));
     const { model, requests } = scripted(wrong, answer(kestrel({ op: "gte", value: 15 })));

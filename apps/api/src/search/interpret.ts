@@ -61,7 +61,7 @@ export async function interpret(
 function check(answer: string, sentence: string): SentenceCheck {
   let json: unknown;
   try {
-    json = JSON.parse(answer);
+    json = parseAnswer(answer);
   } catch {
     const error = checkError("shape", "filter", "The answer is not valid JSON.");
     return { ok: false, repairable: true, errors: [error] };
@@ -75,6 +75,15 @@ function check(answer: string, sentence: string): SentenceCheck {
   if (fields.ok || (!bySentence.ok && !bySentence.repairable)) return bySentence;
   const sentenceErrors = bySentence.ok ? [] : bySentence.errors;
   return { ok: false, repairable: true, errors: [...fields.errors, ...sentenceErrors] };
+}
+
+/**
+ * The JSON object the model was told to reply with. One surrounding ```json fence is
+ * tolerated, since models often add one; any other text around it makes the answer invalid.
+ */
+function parseAnswer(answer: string): unknown {
+  const fenced = /^```json\s*([\s\S]*?)\s*```$/.exec(answer.trim());
+  return JSON.parse(fenced?.[1] ?? answer);
 }
 
 function conclude(checked: SentenceCheck, log: Log): Interpretation {
