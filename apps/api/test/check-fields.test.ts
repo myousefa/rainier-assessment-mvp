@@ -167,4 +167,36 @@ describe("filters from outside: the model's draft and the page's bound filter", 
     expect(placesOf(checkDraftFields(draft))).toEqual(expected);
     expect(() => checkAgainstSentence(draft, "Funds")).not.toThrow();
   });
+
+  test("a bound filter's dates, ranges, and record references are checked before any SQL", () => {
+    // The page's filter, through the same two steps /api/records runs: shape, then fields.
+    const places = (where: unknown) => {
+      const parsed = parseBoundFilter({ entity: "fund", where });
+      return placesOf(parsed.ok ? checkBoundFields(parsed.value) : parsed);
+    };
+    const asOf = (op: string, value: unknown) => places({ field: "net_irr_as_of", op, value });
+    const manager = (op: string, value: unknown) => places({ field: "manager", op, value });
+    const kestrel = { id: "3b241101-e2bb-4255-8caf-4136c566a962", type: "firm", name: "Kestrel" };
+
+    // during takes a {range} whose from is before its to; before takes one {date}.
+    expect(asOf("during", { range: { from: "2022-01-01", to: "2023-01-01" } })).toEqual([]);
+    expect(asOf("during", { range: { from: "2023-01-01", to: "2022-01-01" } })).toEqual([
+      "value where.value",
+    ]);
+    expect(asOf("during", { range: {} })).toEqual(["value where.value"]);
+    expect(asOf("during", { date: "2022-01-01" })).toEqual(["value where.value"]);
+    expect(asOf("before", { date: "2026-03-31" })).toEqual([]);
+    expect(asOf("before", { range: { to: "2026-04-01" } })).toEqual(["value where.value"]);
+    expect(asOf("before", { date: "2026-02-30" })).toEqual(["shape where.value.date"]);
+
+    // A reference takes a {record} with a uuid. Only the id is input: its type and name are
+    // re-read when the id is looked up in the caller's organization.
+    expect(manager("eq", { record: kestrel })).toEqual([]);
+    expect(manager("eq", { record: { ...kestrel, type: "asset" } })).toEqual([]);
+    expect(manager("eq", "Kestrel Partners")).toEqual(["value where.value"]);
+    expect(manager("eq", { record: { ...kestrel, id: "k1" } })).toEqual([
+      "shape where.value.record.id",
+    ]);
+    expect(manager("in", [{ record: kestrel }, "Kestrel"])).toEqual(["value where.value[1]"]);
+  });
 });
