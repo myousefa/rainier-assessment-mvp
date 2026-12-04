@@ -199,4 +199,24 @@ describe("filters from outside: the model's draft and the page's bound filter", 
     ]);
     expect(manager("in", [{ record: kestrel }, "Kestrel"])).toEqual(["value where.value[1]"]);
   });
+
+  test("an empty and or or is rejected wherever it sits", () => {
+    // An empty `or` matches no record; code that drops empty lists would make it every record.
+    const buyout = { field: "strategy", op: "eq", value: "buyout" } as const;
+    const cases: [Where<string>, string][] = [
+      [{ or: [] }, "shape where.or"],
+      [{ and: [buyout, { or: [] }] }, "shape where.and[1].or"],
+      [{ not: { and: [] } }, "shape where.not.and"],
+      [{ relation: "entities", quantifier: "exists", where: { or: [] } }, "shape where.where.or"],
+    ];
+    for (const [where, place] of cases) {
+      // Drafts: a field-list error, so the model gets its one repair round.
+      const draft: FilterDraft = { entity: "fund", where, mentions: [], unapplied: [] };
+      expect(placesOf(checkDraftFields(draft))).toEqual([place]);
+
+      const bound = parseBoundFilter({ entity: "fund", where });
+      expect(bound.ok).toBe(true);
+      if (bound.ok) expect(placesOf(checkBoundFields(bound.value))).toEqual([place]);
+    }
+  });
 });

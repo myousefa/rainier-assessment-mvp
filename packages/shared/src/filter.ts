@@ -62,7 +62,10 @@ export type RelationCondition<V, Leaf = never> = { relation: string; where?: Whe
   | { quantifier: "count"; count: { op: ComparisonOp; value: number } }
 );
 
-/** The condition tree. `Leaf` adds a leaf type: drafts use it for `UnappliedRef`. */
+/**
+ * The condition tree. `Leaf` adds a leaf type: drafts use it for `UnappliedRef`.
+ * `and` and `or` each need at least one item; the checks reject an empty list.
+ */
 export type Where<V, Leaf = never> =
   | { and: Where<V, Leaf>[] }
   | { or: Where<V, Leaf>[] }
