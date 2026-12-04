@@ -93,7 +93,7 @@ function valueText(value: BoundValue, field: FieldDef | undefined): string {
   if (typeof value === "number") return field?.type === "percent" ? `${value}%` : `${value}`;
   if (typeof value === "string") {
     if (field?.type === "money" && typeof field.currency === "string") {
-      return `${field.currency} ${value}`;
+      return `${field.currency} ${groupDigits(value)}`;
     }
     if (field?.type === "enum") {
       return field.values.find((option) => option.value === value)?.label ?? value;
@@ -108,6 +108,13 @@ function valueText(value: BoundValue, field: FieldDef | undefined): string {
   if (from) return `on or after ${formatDate(from)}`;
   if (to) return `before ${formatDate(to)}`;
   throw new Error("A range with neither end reached the interpretation");
+}
+
+/** "50000000.5" → "50,000,000.5", as the page writes amounts. The digits stay exact. */
+function groupDigits(amount: string): string {
+  const [whole = "", fraction] = amount.split(".");
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return fraction === undefined ? grouped : `${grouped}.${fraction}`;
 }
 
 /** A label inside a sentence: "Net IRR" → "net IRR", while "HQ city" keeps its capitals. */

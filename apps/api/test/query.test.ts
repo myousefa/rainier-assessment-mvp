@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { BoundFilter } from "@app/shared";
 import { cursors } from "../src/query/cursor.ts";
+import { interpretation } from "../src/query/interpretation.ts";
 import { compileWhere, newScope } from "../src/query/where.ts";
 import { entities } from "../src/registry/index.ts";
 
@@ -63,5 +64,21 @@ describe("cursors", () => {
     expect(pages.read(ORG, { entity: "asset" }, cursor)).toBeUndefined();
     expect(pages.read(otherOrg, notValuedSinceMarch, cursor)).toBeUndefined();
     expect(pages.read(ORG, notValuedSinceMarch, moved)).toBeUndefined();
+  });
+});
+
+describe("the interpretation", () => {
+  test("writes an amount with its digits grouped, as the page does", () => {
+    const cost = (value: string): BoundFilter => ({
+      entity: "asset",
+      where: { field: "cost", op: "gte", value },
+    });
+    expect(interpretation(cost("50000000"))).toBe(
+      "Assets where cost (USD) is at least USD 50,000,000",
+    );
+    expect(interpretation(cost("1250000.50"))).toBe(
+      "Assets where cost (USD) is at least USD 1,250,000.50",
+    );
+    expect(interpretation(cost("500"))).toBe("Assets where cost (USD) is at least USD 500");
   });
 });
