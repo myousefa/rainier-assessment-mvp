@@ -18,6 +18,24 @@ export type RecordsState = {
   moreError: string | null;
 };
 
+/** How the API read the filter rows edited by hand: pending, read, or the run failed. */
+export type RowsReading =
+  | { state: "running" }
+  | { state: "read"; text: string }
+  | { state: "failed"; error: string };
+
+/**
+ * The reading of `filter`, the one the rows now ask for. Until its own run answers, an older
+ * run's reading would describe other rows, so it is pending instead.
+ */
+export function rowsReadingOf(state: RecordsState, filter: BoundFilter): RowsReading {
+  if (state.error !== null) return { state: "failed", error: state.error };
+  if (state.loading || state.filter !== filter || state.interpretation === null) {
+    return { state: "running" };
+  }
+  return { state: "read", text: state.interpretation };
+}
+
 const INITIAL: RecordsState = {
   page: null,
   filter: null,
