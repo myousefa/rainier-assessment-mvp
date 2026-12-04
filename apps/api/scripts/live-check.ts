@@ -2,12 +2,13 @@
 // routes as the page (/api/search, then /api/records for every further page), for both
 // organizations, against the golden answers in data-model.md §2.
 //
-// Run it with `bun run check:live` from a checkout whose .env has ANTHROPIC_API_KEY. The model
-// never sees organization data, so each sentence costs one model call, or two with a repair,
+// Run it with `bun run check:live` from a checkout whose .env sets ANTHROPIC_API_KEY and
+// ANTHROPIC_MODEL. The model never sees organization data, so each sentence costs one model call, or two with a repair,
 // and the second organization replays the first one's answers. The key is never printed.
 // A provider error, such as the JSON Schema being rejected, is printed with its type and message.
 // If a further page fails, that organization's check fails with the error, and the run goes on.
-// Exits 0 when every check passes, 1 when one fails or the run breaks, and 2 without a key.
+// Exits 0 when every check passes, 1 when one fails or the run breaks, and 2 without a key or
+// a model name.
 
 import Anthropic from "@anthropic-ai/sdk";
 import type {
@@ -24,13 +25,24 @@ import { api } from "../src/app.ts";
 import { authenticator } from "../src/auth.ts";
 import { createPool } from "../src/db/index.ts";
 import { readEnv } from "../src/env.ts";
-import { createModelClient, type ModelClient, type ModelReply } from "../src/model/index.ts";
+import { anthropicModelClient } from "../src/model/anthropic.ts";
+import type { ModelClient, ModelReply } from "../src/model/index.ts";
 import { BRIEF_SENTENCES } from "../src/model/recordings.ts";
 import { cursors } from "../src/query/cursor.ts";
 
-// Without a key the API would answer from recordings, which checks nothing about the model.
-if (!Bun.env.ANTHROPIC_API_KEY?.trim()) {
+// The real client is built directly below, so the fake model's recordings can't answer.
+const apiKey = Bun.env.ANTHROPIC_API_KEY?.trim();
+if (!apiKey) {
   console.error("ANTHROPIC_API_KEY is not set in .env. The live check calls the real model.");
+  process.exit(2);
+}
+// The API falls back to a default model when this is empty; the live check names its model.
+const modelName = Bun.env.ANTHROPIC_MODEL;
+if (!modelName) {
+  console.error(
+    "ANTHROPIC_MODEL is not set in .env. The live check calls the model it names " +
+      "(.env.example has the API's default).",
+  );
   process.exit(2);
 }
 
@@ -41,11 +53,10 @@ const ORGANIZATIONS = [
 ];
 
 const env = readEnv(Bun.env);
-// The key is set (checked above), so this is the real client, never the fake.
 // The client's own errors tell a cut-off answer from a timeout. They name a status or an
 // error, never the key. Printed as they happen, they fall under the sentence being checked.
 const modelLog = { info() {}, error: (line: string) => console.log(`   model: ${line}`) };
-const model = onceEach(createModelClient(env, modelLog));
+const model = onceEach(anthropicModelClient({ apiKey, model: modelName }, modelLog));
 const pool = createPool(env.DATABASE_URL);
 const app = Fastify();
 await app.register(api, {
@@ -61,7 +72,7 @@ for (const { key } of ORGANIZATIONS) {
   names.set(key, (await call<MeResponse>(key, "GET", "/api/me")).organization.name);
 }
 
-console.log(`Live check: ${env.ANTHROPIC_MODEL || "the default model"}, the brief's sentences`);
+console.log(`Live check: ${modelName}, the brief's sentences`);
 let passed = 0;
 let failed = 0;
 for (const [i, { sentence }] of BRIEF_SENTENCES.entries()) {
