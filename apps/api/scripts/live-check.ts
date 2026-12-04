@@ -6,9 +6,18 @@
 // never sees organization data, so each sentence costs one model call, or two with a repair,
 // and the second organization replays the first one's answers. The key is never printed.
 // A provider error, such as the JSON Schema being rejected, is printed with its type and message.
+// If a further page fails, that organization's check fails with the error, and the run goes on.
+// Exits 0 when every check passes, 1 when one fails or the run breaks, and 2 without a key.
 
 import Anthropic from "@anthropic-ai/sdk";
-import type { BoundFilter, MeResponse, Page, RecordsResponse, SearchResponse } from "@app/shared";
+import type {
+  BoundFilter,
+  ErrorResponse,
+  MeResponse,
+  Page,
+  RecordsResponse,
+  SearchResponse,
+} from "@app/shared";
 import Fastify from "fastify";
 import { type Golden, goldenFor } from "../integration/golden.ts";
 import { api } from "../src/app.ts";
@@ -129,13 +138,14 @@ async function search(key: string, sentence: string): Promise<Result> {
   switch (result.status) {
     case "ok":
     case "partial": {
-      const rows = await allRowNames(key, result.filter, result.page);
-      return {
-        status: result.status,
-        answer: rows,
-        interpretation: result.interpretation,
-        assumptions: result.assumptions,
-      };
+      const shown = { interpretation: result.interpretation, assumptions: result.assumptions };
+      try {
+        const rows = await allRowNames(key, result.filter, result.page);
+        return { status: result.status, answer: rows, ...shown };
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        return { status: "paging failed", answer: "no rows", ...shown, details: [reason] };
+      }
     }
     case "invalid":
       return {
@@ -170,7 +180,10 @@ async function call<T>(key: string, method: "GET" | "POST", url: string, body?: 
     headers: { authorization: `Bearer ${key}` },
     ...(body && { payload: body }),
   });
-  if (response.statusCode !== 200) throw new Error(`${url}: HTTP ${response.statusCode}`);
+  if (response.statusCode !== 200) {
+    const { error } = response.json<ErrorResponse>();
+    throw new Error(`${url}: HTTP ${response.statusCode} ${error?.code}: ${error?.message}`);
+  }
   return response.json<T>();
 }
 
