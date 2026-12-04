@@ -148,8 +148,8 @@ type MoneyProps = {
 };
 
 /**
- * An amount as the API takes it: digits with an optional decimal point. Until it is one, the row
- * is incomplete (so it isn't sent) and a note under the row says why.
+ * An amount as the API takes it: up to 15 digits and at most 2 decimal places. Until it is
+ * one, the row is incomplete (so it isn't sent) and a note under the row says why.
  */
 function MoneyInput({ label, currency, value, fromSearch, onInput }: MoneyProps) {
   const noteId = useId();
@@ -172,7 +172,8 @@ function MoneyInput({ label, currency, value, fromSearch, onInput }: MoneyProps)
       </ValueBox>
       {invalid ? (
         <p id={noteId} className="row-note">
-          Type the amount in digits, with an optional decimal point, such as 500000000.
+          Enter an amount with up to 15 digits and at most 2 decimal places, such as 500000000 or
+          1250.50.
         </p>
       ) : null}
     </>

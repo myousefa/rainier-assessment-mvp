@@ -103,7 +103,8 @@ describe("field-list checks", () => {
 
     expect(errors(cost("500000000.50"))).toEqual([]);
     expect(errors(cost(500000000))).toEqual([
-      '[value] at where.value: cost takes an amount as a decimal string, such as "500000000"',
+      "[value] at where.value: cost takes an amount as a string with up to 15 digits and at " +
+        'most 2 decimal places, such as "500000000" or "1250.50"',
     ]);
     expect(
       errors({ entity: "fund", where: { field: "target_size", op: "gt", value: "500000000" } }),

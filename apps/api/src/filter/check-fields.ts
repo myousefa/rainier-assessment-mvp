@@ -429,7 +429,8 @@ const boundRules: ValueRules<BoundValue> = {
         checkError(
           "value",
           path,
-          `${name} takes an amount as a decimal string, such as "500000000"`,
+          `${name} takes an amount as a string with up to 15 digits and at most 2 decimal ` +
+            `places, such as "500000000" or "1250.50"`,
         ),
       );
     }
