@@ -1,6 +1,6 @@
-import type { FieldInfo } from "@app/shared";
+import { type FieldInfo, isDecimalAmount } from "@app/shared";
 import { type ReactNode, useId, useState } from "react";
-import { type EditableRow, FILTER_CURRENCY, isDecimal } from "../filterRows.ts";
+import { type EditableRow, FILTER_CURRENCY } from "../filterRows.ts";
 import { AiTag, EnumTag } from "./Tags.tsx";
 
 type Props = {
@@ -150,7 +150,7 @@ type MoneyProps = {
  */
 function MoneyInput({ label, value, fromSearch, onInput }: MoneyProps) {
   const noteId = useId();
-  const invalid = value.trim() !== "" && !isDecimal(value.trim());
+  const invalid = value.trim() !== "" && !isDecimalAmount(value.trim());
   return (
     <>
       <ValueBox fromSearch={fromSearch}>

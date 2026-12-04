@@ -2,14 +2,15 @@
 // read as rows joined by "and". A row is editable when it is one simple condition on the entity's
 // own fields. Anything else (a relation, an or, a not, a record reference) becomes a read-only row
 // that is sent back exactly as the API returned it.
-import type {
-  BoundValue,
-  Condition,
-  DateRange,
-  FieldInfo,
-  FieldType,
-  Op,
-  Where,
+import {
+  type BoundValue,
+  type Condition,
+  type DateRange,
+  type FieldInfo,
+  type FieldType,
+  isDecimalAmount,
+  type Op,
+  type Where,
 } from "@app/shared";
 
 export type EditableRow = {
@@ -51,8 +52,6 @@ const EDITABLE_TYPES: ReadonlySet<FieldType> = new Set([
 ]);
 const NO_VALUE: ReadonlySet<Op> = new Set(["is_null", "is_not_null"]);
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-/** A money amount as the API takes it: digits, with an optional decimal point. */
-const DECIMAL = /^\d+(\.\d+)?$/;
 
 /**
  * The currency of an amount typed in a filter. Only USD money fields offer comparisons; the
@@ -135,10 +134,6 @@ export function rowWhere(row: FilterRow, fields: FieldInfo[]): Where<BoundValue>
   return field ? conditionFromRow(row, field) : null;
 }
 
-export function isDecimal(text: string): boolean {
-  return DECIMAL.test(text);
-}
-
 /** "2022-12-31" plus one day is "2023-01-01". Plain calendar dates, so the time zone is UTC. */
 export function addDays(isoDate: string, days: number): string {
   const date = new Date(`${isoDate}T00:00:00Z`);
@@ -171,7 +166,7 @@ function inputsFor(
     case "percent":
       return typeof value === "number" ? { text: String(value) } : null;
     case "money":
-      return typeof value === "string" && isDecimal(value) ? { text: value } : null;
+      return typeof value === "string" && isDecimalAmount(value) ? { text: value } : null;
     case "boolean":
       return typeof value === "boolean" ? { text: String(value) } : null;
     case "text":
@@ -206,7 +201,7 @@ function conditionFromRow(row: EditableRow, field: FieldInfo): Condition<BoundVa
     }
     case "money": {
       const amount = row.text.trim();
-      return isDecimal(amount) ? condition(amount) : null;
+      return isDecimalAmount(amount) ? condition(amount) : null;
     }
     case "boolean":
       return condition(row.text === "true");
