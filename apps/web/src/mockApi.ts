@@ -24,6 +24,7 @@ import type {
   Where,
 } from "@app/shared";
 import { type Api, ApiError } from "./api.ts";
+import { describeWhere, inSentence } from "./filterText.ts";
 import { humanize } from "./format.ts";
 
 /** Small, so "Load more" has something to do. */
@@ -31,17 +32,21 @@ const PAGE_SIZE = 2;
 /** Long enough to see the loading states. */
 const DELAY_MS = 400;
 
-/** The operators per field type (design.md §3). Money and text aren't filterable in the MVP. */
+/** The operators per field type (design.md §3), as the API's catalog gives them. */
 const OPS: Record<FieldType, Op[]> = {
   enum: ["eq", "in", "is_null", "is_not_null"],
   number: ["eq", "gt", "gte", "lt", "lte", "is_null", "is_not_null"],
   percent: ["eq", "gt", "gte", "lt", "lte", "is_null", "is_not_null"],
-  money: [],
+  // Mixed currencies can't be compared (design.md §8). See USD_MONEY.
+  money: ["is_null", "is_not_null"],
   date: ["before", "after", "on_or_before", "on_or_after", "during", "is_null", "is_not_null"],
   boolean: ["eq"],
-  text: [],
+  text: ["eq", "in", "is_null", "is_not_null"],
   reference: ["eq", "in"],
 };
+
+/** Money fields in one fixed currency, which compare like numbers: an asset's cost is in USD. */
+const USD_MONEY: ReadonlySet<string> = new Set(["cost"]);
 
 /** The record type each reference field points at. */
 const REFERENCES: Record<string, Entity> = { manager: "firm", vehicle: "vehicle" };
@@ -85,7 +90,7 @@ const TABLES: Record<Entity, MockTable> = {
       ["kind", "Kind", "enum", ["company", "property", "credit"]],
       ["country", "Country", "text"],
       ["is_held", "Held", "boolean"],
-      ["cost", "Cost", "money"],
+      ["cost", "Cost (USD)", "money"],
       ["multiple_of_cost", "Multiple of cost", "number"],
       ["latest_mark_date", "Latest mark", "date"],
     ],
@@ -178,7 +183,7 @@ export function createMockApi(): Api {
         return (known?.[1] ?? unknownSentence)({ queryId: `mock-${searches}`, sentence });
       }),
     records: ({ filter, cursor }) =>
-      reply({ interpretation: "Mock records", page: recordsPage(filter, cursor ?? null) }),
+      reply({ interpretation: interpretation(filter), page: recordsPage(filter, cursor ?? null) }),
   };
 }
 
@@ -188,6 +193,13 @@ function delay(): Promise<void> {
 
 function reply<T>(value: T): Promise<T> {
   return delay().then(() => value);
+}
+
+/** Close to the API's wording: "Funds where net IRR ≥ 10%". */
+function interpretation({ entity, where }: BoundFilter): string {
+  const info = entityInfo(entity);
+  if (!where) return `All ${inSentence(info.pluralLabel)}`;
+  return `${info.pluralLabel} where ${inSentence(describeWhere(where, info))}`;
 }
 
 function recordsPage(filter: BoundFilter, cursor: string | null): Page {
@@ -210,11 +222,18 @@ function field([name, label, type, values]: Spec): FieldInfo {
     name,
     label,
     type,
-    ops: OPS[type],
+    ops: opsFor(name, type),
     values: values?.map((value) => ({ value, label: humanize(value) })),
     referenceTo: REFERENCES[name],
     sortable: type !== "boolean",
   };
+}
+
+/** A record's name takes none: names go through search (docs/api.md). */
+function opsFor(name: string, type: FieldType): Op[] {
+  if (name === "name") return [];
+  if (type === "money") return USD_MONEY.has(name) ? OPS.number : OPS.money;
+  return OPS[type];
 }
 
 function relation(name: string, label: string, specs: Spec[]): RelationInfo {
@@ -268,8 +287,9 @@ function holds(cell: CellValue | undefined, op: Op, value: BoundValue | undefine
     return (!from || String(actual) >= from) && (!to || String(actual) < to);
   }
   const expected = plain(value);
-  const [a, b] =
-    typeof expected === "number" ? [Number(actual), expected] : [String(actual), String(expected)];
+  // Numbers, and money amounts (decimal strings), compare as numbers.
+  const numeric = typeof expected === "number" || typeof cell === "object";
+  const [a, b] = numeric ? [Number(actual), Number(expected)] : [String(actual), String(expected)];
   switch (op) {
     case "eq":
       return a === b;

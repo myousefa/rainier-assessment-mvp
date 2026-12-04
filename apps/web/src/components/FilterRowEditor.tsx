@@ -12,11 +12,14 @@ type EditorProps = {
   /** The fields a row can be set to. */
   fields: FieldInfo[];
   onChange: (row: EditableRow) => void;
+  /** Typing in the value: the records re-run once the typing pauses. */
+  onType: (row: EditableRow) => void;
   onRemove: () => void;
 };
 
 /** One condition: field · operator · value · remove. */
-export function FilterRowEditor({ row, position, fields, onChange, onRemove }: EditorProps) {
+export function FilterRowEditor(props: EditorProps) {
+  const { row, position, fields, onChange, onType, onRemove } = props;
   const field = fields.find((candidate) => candidate.name === row.field);
   const n = position + 1;
 
@@ -54,7 +57,13 @@ export function FilterRowEditor({ row, position, fields, onChange, onRemove }: E
         ))}
       </select>
       {field ? (
-        <ValueEditor row={row} field={field} label={`Filter ${n} value`} onChange={onChange} />
+        <ValueEditor
+          row={row}
+          field={field}
+          label={`Filter ${n} value`}
+          onChange={onChange}
+          onType={onType}
+        />
       ) : (
         <span />
       )}

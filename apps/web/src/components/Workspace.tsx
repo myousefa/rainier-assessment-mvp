@@ -11,6 +11,9 @@ import { FilterChips } from "./FilterChips.tsx";
 import { FilterPopover } from "./FilterPopover.tsx";
 import { RecordsTable } from "./RecordsTable.tsx";
 
+/** How long typing in a filter value must pause before the records re-run. */
+const TYPING_PAUSE_MS = 300;
+
 type Props = {
   api: Api;
   entities: EntityInfo[];
@@ -24,10 +27,20 @@ export function Workspace({ api, entities, initialEntity, onEntityChange }: Prop
   const [rows, setRows] = useState<FilterRow[]>([]);
   const [query, setQuery] = useState<RecordsQuery>({ filter: { entity: initialEntity.entity } });
   const [filtersOpen, setFiltersOpen] = useState(false);
+  // True once the filter rows are edited by hand: the table then shows how the API read them.
+  const [editedByHand, setEditedByHand] = useState(false);
   const [aiFocusRequests, setAiFocusRequests] = useState(0);
   const aiInput = useRef<HTMLTextAreaElement>(null);
+  // The rows' complete conditions the records last ran with, as JSON. An edit that leaves them
+  // as they were (an incomplete row, or a value typed and then restored) doesn't re-run.
+  const ranWith = useRef<string | undefined>(undefined);
+  // A re-run waiting for typing to pause. Any other change cancels it.
+  const typingTimer = useRef<number | undefined>(undefined);
   const records = useRecords(api, query);
   const search = useSearch(api, showAnswer);
+
+  // Leaving the page (an organization switch) drops a re-run that is still waiting.
+  useEffect(() => () => window.clearTimeout(typingTimer.current), []);
 
   useEffect(() => {
     if (!filtersOpen) return;
@@ -44,6 +57,9 @@ export function Workspace({ api, entities, initialEntity, onEntityChange }: Prop
   }, [aiFocusRequests]);
 
   function switchTo(next: EntityInfo, nextRows: FilterRow[], nextQuery: RecordsQuery) {
+    window.clearTimeout(typingTimer.current);
+    ranWith.current = JSON.stringify(whereFromRows(nextRows, next.fields));
+    setEditedByHand(false);
     setEntity(next);
     setRows(nextRows);
     setQuery(nextQuery);
@@ -63,12 +79,29 @@ export function Workspace({ api, entities, initialEntity, onEntityChange }: Prop
     switchTo(next, rowsFromWhere(filter.where, next.fields), { filter, firstPage: page });
   }
 
-  /** Rows edited by hand. The records re-run only when the complete conditions change. */
+  /** A pick, an added row, or a removed one: the records re-run at once. */
   function changeRows(next: FilterRow[]) {
-    const where = whereFromRows(next, entity.fields);
-    const changed = JSON.stringify(where) !== JSON.stringify(whereFromRows(rows, entity.fields));
+    window.clearTimeout(typingTimer.current);
     setRows(next);
-    if (changed) setQuery({ filter: { ...query.filter, where } });
+    rerun(next);
+  }
+
+  /** Typing in a value: the records re-run once the typing pauses. */
+  function typeRows(next: FilterRow[]) {
+    window.clearTimeout(typingTimer.current);
+    setRows(next);
+    typingTimer.current = window.setTimeout(() => rerun(next), TYPING_PAUSE_MS);
+  }
+
+  /** Runs the records for edited rows, unless their complete conditions are the ones last run. */
+  function rerun(next: FilterRow[]) {
+    const where = whereFromRows(next, entity.fields);
+    const conditions = JSON.stringify(where);
+    if (conditions === ranWith.current) return;
+    ranWith.current = conditions;
+    setEditedByHand(true);
+    // A fresh run: no first page, so no cursor. The entity and any sort stay.
+    setQuery((current) => ({ filter: { ...current.filter, where } }));
   }
 
   function openAiSearch() {
@@ -113,9 +146,10 @@ export function Workspace({ api, entities, initialEntity, onEntityChange }: Prop
       />
 
       {filtersOpen ? (
-        <FilterPopover rows={rows} entity={entity} onChange={changeRows}>
+        <FilterPopover rows={rows} entity={entity} onChange={changeRows} onType={typeRows}>
           <AiSearch
             exchange={search.exchange}
+            rowsReading={editedByHand ? records.state.interpretation : null}
             entities={entities}
             inputRef={aiInput}
             onAsk={search.ask}
