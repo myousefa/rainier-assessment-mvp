@@ -35,13 +35,8 @@ const DETAIL_COLUMNS: Record<Entity, string[]> = {
   person: ["city", "country"],
 };
 
-export async function resolveName(
-  db: OrgDb,
-  orgId: string,
-  text: string,
-  type: Entity,
-): Promise<NameResolution> {
-  const names = namedRows(type, orgId);
+export async function resolveName(db: OrgDb, text: string, type: Entity): Promise<NameResolution> {
+  const names = namedRows(type, db.orgId);
   const sameName = await db.query<{ id: string; exact: boolean }>(sql`
     SELECT n.id, bool_or(lower(n.name) = lower(${text})) AS exact
     FROM (${names}) n
@@ -63,17 +58,17 @@ export async function resolveName(
   ];
   const decided = steps.find((ids) => ids.length > 0);
   if (!decided) {
-    const suggestions = await describe(db, orgId, type, await suggest(db, names, text));
+    const suggestions = await describe(db, type, await suggest(db, names, text));
     return { found: false, problem: "not_found", candidates: suggestions };
   }
   if (decided.length > 1) {
-    const candidates = await describe(db, orgId, type, decided);
+    const candidates = await describe(db, type, decided);
     return { found: false, problem: "ambiguous", candidates: candidates.sort(byNameAndDetail) };
   }
 
   const [id] = decided as [string];
   const near = [...new Set(steps.flat())].filter((other) => other !== id);
-  const [record, ...alternatives] = await describe(db, orgId, type, [id, ...near]);
+  const [record, ...alternatives] = await describe(db, type, [id, ...near]);
   if (!record) throw new Error(`The ${type} just found by name has no record`);
   return {
     found: true,
@@ -131,12 +126,7 @@ async function suggest(db: OrgDb, names: Sql, text: string): Promise<string[]> {
 }
 
 /** The records with their names and details, in the order of `ids`. */
-async function describe(
-  db: OrgDb,
-  orgId: string,
-  type: Entity,
-  ids: string[],
-): Promise<Candidate[]> {
+async function describe(db: OrgDb, type: Entity, ids: string[]): Promise<Candidate[]> {
   if (ids.length === 0) return [];
   const entity = entities[type];
   const name = entity.fields[entity.nameField];
@@ -154,7 +144,7 @@ async function describe(
              ", ",
            )}
     FROM ${raw(entity.from("t"))}
-    WHERE t.organization_id = ${orgId} AND t.id = ANY(${ids}::uuid[])`);
+    WHERE t.organization_id = ${db.orgId} AND t.id = ANY(${ids}::uuid[])`);
 
   const byId = new Map(rows.map((row) => [row.id, row]));
   return ids.flatMap((id) => {

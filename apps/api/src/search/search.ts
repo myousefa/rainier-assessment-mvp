@@ -33,7 +33,7 @@ export async function search(
     const matchedNames: MatchedName[] = [];
     const names: NameProblem[] = [];
     for (const { mention, type } of namesToFind(draft)) {
-      const resolution = await resolveName(db, orgId, mention.text, type);
+      const resolution = await resolveName(db, mention.text, type);
       if (resolution.found) {
         const { record, alternatives } = resolution;
         found.set(`${mention.id} ${type}`, record);
@@ -54,7 +54,7 @@ export async function search(
       };
     }
 
-    const { referenceDate } = await readOrganization(db, orgId);
+    const { referenceDate } = await readOrganization(db);
     const bound = bindDraft(
       draft,
       (mentionId, type) => {
@@ -72,7 +72,7 @@ export async function search(
       matchedNames,
       assumptions: [...interpreted.assumptions, ...bound.assumptions],
       unapplied: interpreted.unapplied,
-      page: await readPage(db, orgId, bound.filter, cursors),
+      page: await readPage(db, bound.filter, cursors),
     };
   });
 }

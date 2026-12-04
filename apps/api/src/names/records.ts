@@ -10,11 +10,7 @@ import { entities, type FieldDef, lookup } from "../registry/index.ts";
 
 export type Reread = { ok: true; filter: BoundFilter } | { ok: false; unknownIds: string[] };
 
-export async function rereadRecords(
-  db: OrgDb,
-  orgId: string,
-  filter: BoundFilter,
-): Promise<Reread> {
+export async function rereadRecords(db: OrgDb, filter: BoundFilter): Promise<Reread> {
   if (!filter.where) return { ok: true, filter };
 
   const wanted = new Map<Entity, Set<string>>();
@@ -25,7 +21,7 @@ export async function rereadRecords(
 
   const names = new Map<string, string>();
   for (const [type, ids] of wanted) {
-    for (const { key, name } of await namesOf(db, orgId, type, [...ids])) names.set(key, name);
+    for (const { key, name } of await namesOf(db, type, [...ids])) names.set(key, name);
   }
 
   const unknownIds: string[] = [];
@@ -63,13 +59,13 @@ function mapReferences(
 }
 
 /** Each record of the type among the ids, keyed by "type id", with its name. */
-async function namesOf(db: OrgDb, orgId: string, type: Entity, ids: string[]) {
+async function namesOf(db: OrgDb, type: Entity, ids: string[]) {
   const entity = entities[type];
   const name = entity.fields[entity.nameField];
   if (!name) throw new Error(`${type} has no name field`);
   // The record's own kind counts too: a fund's legal entity is not a vehicle.
   const conditions = [
-    ...rowConditions(entity, "t", newScope(orgId)),
+    ...rowConditions(entity, "t", newScope(db.orgId)),
     sql`t.id = ANY(${ids}::uuid[])`,
   ];
   const rows = await db.query<{ id: string; name: string }>(sql`

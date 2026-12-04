@@ -57,8 +57,7 @@ export const api: FastifyPluginAsync<ApiDeps> = async (app, deps) => {
 
     authed.get(
       "/me",
-      (request): Promise<MeResponse> =>
-        withOrg(pool, request.orgId, (db) => readOrganization(db, request.orgId)),
+      (request): Promise<MeResponse> => withOrg(pool, request.orgId, readOrganization),
     );
 
     const catalogResponse = catalog();

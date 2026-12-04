@@ -11,7 +11,7 @@ const pool = createPool(Bun.env.DATABASE_URL ?? "");
 afterAll(() => pool.end());
 
 const resolve = (orgId: string, text: string) =>
-  withOrg(pool, orgId, (db) => resolveName(db, orgId, text, "vehicle"));
+  withOrg(pool, orgId, (db) => resolveName(db, text, "vehicle"));
 
 test('"Alder Quarry" is ambiguous: the LP and the Trust share the name without legal form', async () => {
   expect(await resolve(ALDER, "Alder Quarry")).toMatchObject({

@@ -21,13 +21,12 @@ type OrderKey = { value: Sql; direction: Sort["direction"] };
 /** The page after `after`, or the first, with a cursor for the next page unless it's the last. */
 export async function readPage(
   db: OrgDb,
-  orgId: string,
   filter: BoundFilter,
   cursors: Cursors,
   after?: SortKeys,
 ): Promise<Page> {
   const entity = entities[filter.entity];
-  const scope = newScope(orgId);
+  const scope = newScope(db.orgId);
   const root = scope.alias();
   const order = orderKeys(entity, filter.sort ?? [], root);
   const conditions = [
@@ -54,7 +53,7 @@ export async function readPage(
     entity: filter.entity,
     columns: entity.columns.map(({ key, label, type }) => ({ key, label, type })),
     rows: page.map((row) => ({ id: row.id, values: cellsOf(entity, row) })),
-    nextCursor: next ? cursors.sign(orgId, filter, next) : null,
+    nextCursor: next ? cursors.sign(db.orgId, filter, next) : null,
   };
 }
 

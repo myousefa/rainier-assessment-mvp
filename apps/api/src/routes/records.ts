@@ -26,11 +26,10 @@ export function recordsRoute(
   app.post("/records", async (request): Promise<RecordsResponse> => {
     const body = recordsRequest.safeParse(request.body);
     if (!body.success) throw badRequest('The body must be {"filter": {…}, "cursor"?: "…"}.');
-    const { orgId } = request;
     const checked = checkedFilter(body.data.filter);
 
-    return withOrg(pool, orgId, async (db) => {
-      const reread = await rereadRecords(db, orgId, checked);
+    return withOrg(pool, request.orgId, async (db) => {
+      const reread = await rereadRecords(db, checked);
       if (!reread.ok) {
         throw badRequest(
           `No record of the field's type has the id ${reread.unknownIds.join(", ")}.`,
@@ -38,11 +37,11 @@ export function recordsRoute(
       }
       const { filter } = reread;
       const { cursor } = body.data;
-      const after = cursor ? cursors.read(orgId, filter, cursor) : undefined;
+      const after = cursor ? cursors.read(db.orgId, filter, cursor) : undefined;
       if (cursor && !after) throw badRequest("The cursor belongs to a different filter.");
       return {
         interpretation: interpretation(filter),
-        page: await readPage(db, orgId, filter, cursors, after),
+        page: await readPage(db, filter, cursors, after),
       };
     });
   });
