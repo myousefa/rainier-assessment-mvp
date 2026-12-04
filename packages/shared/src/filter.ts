@@ -33,29 +33,39 @@ export type Period =
 /** A name typed in the sentence, pointed to by `{ "ref": id }` in conditions. */
 export type Mention = { id: string; text: string; types: Entity[] };
 
-/** A phrase the filter could not express. `role` decides partial (restriction) vs unsupported. */
+/**
+ * A phrase the filter could not express. Code, not the model, decides what it does to the result:
+ * - `instruction` and `sort_or_limit` phrases sit nowhere in `where`. They make the result `unsupported`.
+ * - Every other phrase sits in the draft's `where` exactly once, as an `UnappliedRef`. If the path
+ *   from the root passes only through `and` and `exists` relations, code drops it and the result is
+ *   `partial`: leaving it out can only add rows. Anywhere else, the result is `unsupported`.
+ */
 export type Unapplied = {
   text: string;
-  reason: "no_matching_field" | "vague" | "out_of_scope" | "instruction";
-  role: "restriction" | "other";
+  reason: "no_matching_field" | "vague" | "out_of_scope" | "sort_or_limit" | "instruction";
 };
+
+/** Draft only: where an unapplied phrase sat in the tree, as its index in `FilterDraft.unapplied`. */
+export type UnappliedRef = { unapplied: number };
 
 export type Condition<V> = { field: string; op: Op; value?: V };
 
 /** All conditions in `where` must hold for the same related record. */
-export type RelationCondition<V> = {
+export type RelationCondition<V, Leaf = never> = {
   relation: string;
   quantifier: "exists" | "not_exists" | "count";
   count?: { op: ComparisonOp; value: number };
-  where?: Where<V>;
+  where?: Where<V, Leaf>;
 };
 
-export type Where<V> =
-  | { and: Where<V>[] }
-  | { or: Where<V>[] }
-  | { not: Where<V> }
+/** The condition tree. `Leaf` adds a leaf type: drafts use it for `UnappliedRef`. */
+export type Where<V, Leaf = never> =
+  | { and: Where<V, Leaf>[] }
+  | { or: Where<V, Leaf>[] }
+  | { not: Where<V, Leaf> }
   | Condition<V>
-  | RelationCondition<V>;
+  | RelationCondition<V, Leaf>
+  | Leaf;
 
 export type Sort = { field: string; direction: "asc" | "desc" };
 
@@ -72,7 +82,7 @@ export type DraftValue =
 /** What the model returns. Untrusted until checked. */
 export type FilterDraft = {
   entity: Entity;
-  where?: Where<DraftValue>;
+  where?: Where<DraftValue, UnappliedRef>;
   sort?: Sort[];
   mentions: Mention[];
   unapplied: Unapplied[];
