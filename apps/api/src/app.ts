@@ -2,15 +2,19 @@
 // /health needs an API key, and the key alone decides the organization (design.md §7).
 // Every error leaves as an ErrorResponse; an unexpected one says nothing about its cause.
 
-import type { ErrorCode, ErrorResponse, MeResponse } from "@app/shared";
+import type { MeResponse } from "@app/shared";
 import type { FastifyError, FastifyPluginAsync } from "fastify";
+import { ApiError, errorBody } from "./api-error.ts";
 import type { Authenticate } from "./auth.ts";
-import { type Pool, QueryTimeoutError, withOrg } from "./db/index.ts";
+import { QueryTimeoutError, withOrg } from "./db/index.ts";
 import { readOrganization } from "./db/organization.ts";
-import { type ModelClient, ModelUnavailableError } from "./model/index.ts";
+import { ModelUnavailableError } from "./model/index.ts";
 import { catalog } from "./registry/catalog.ts";
+import { recordsRoute } from "./routes/records.ts";
+import { searchRoute } from "./routes/search.ts";
+import type { SearchDeps } from "./search/search.ts";
 
-export type ApiDeps = { pool: Pool; authenticate: Authenticate; model: ModelClient };
+export type ApiDeps = SearchDeps & { authenticate: Authenticate };
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -19,18 +23,8 @@ declare module "fastify" {
   }
 }
 
-/** An error the caller can act on, sent with its status and code. */
-export class ApiError extends Error {
-  constructor(
-    readonly statusCode: number,
-    readonly code: ErrorCode,
-    message: string,
-  ) {
-    super(message);
-  }
-}
-
-export const api: FastifyPluginAsync<ApiDeps> = async (app, { pool, authenticate }) => {
+export const api: FastifyPluginAsync<ApiDeps> = async (app, deps) => {
+  const { pool, authenticate } = deps;
   app.setErrorHandler((error, request, reply) => {
     const known = asApiError(error);
     if (!known) request.log.error(error);
@@ -69,6 +63,9 @@ export const api: FastifyPluginAsync<ApiDeps> = async (app, { pool, authenticate
 
     const catalogResponse = catalog();
     authed.get("/catalog", async () => catalogResponse);
+
+    searchRoute(authed, deps);
+    recordsRoute(authed, deps);
   });
 };
 
@@ -90,8 +87,4 @@ function asApiError(error: unknown): ApiError | undefined {
 function isClientError(error: unknown): boolean {
   const status = (error as Partial<FastifyError> | null)?.statusCode;
   return status !== undefined && status >= 400 && status < 500;
-}
-
-export function errorBody(code: ErrorCode, message: string): ErrorResponse {
-  return { error: { code, message } };
 }

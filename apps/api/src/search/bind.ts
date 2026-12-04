@@ -13,11 +13,12 @@ import type {
   RecordRef,
   Ref,
 } from "@app/shared";
+import { dayBefore } from "../dates.ts";
 import { mapWhere } from "../filter/walk.ts";
 import type { FoundRecord } from "../names/resolve.ts";
 import { entities, type FieldDef, lookup, type TargetDef } from "../registry/index.ts";
 import type { CheckedDraft } from "./interpret.ts";
-import { dayBefore, periodDates } from "./periods.ts";
+import { periodDates } from "./periods.ts";
 import { readingsFor } from "./readings.ts";
 
 /** A name to look up: one mention, as one record type its conditions need. */
