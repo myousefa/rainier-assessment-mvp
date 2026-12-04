@@ -124,7 +124,7 @@ describe("whereFromRows", () => {
     });
   });
 
-  test("sends a money amount only once it is digits with an optional decimal point", () => {
+  test("sends a money amount only once it has up to 15 digits and at most 2 decimal places", () => {
     const cost = editableFields(FIELDS).find((candidate) => candidate.name === "cost");
     if (!cost) throw new Error("fixture field missing");
     const amount = (text: string) => whereFromRows([{ ...newRow(cost), text }], FIELDS);
