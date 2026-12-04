@@ -2,13 +2,13 @@
 // routes as the page (/api/search, then /api/records for every further page), for both
 // organizations, against the golden answers in data-model.md §2.
 //
-// Run it with `bun run check:live` from a checkout whose .env sets ANTHROPIC_API_KEY and
-// ANTHROPIC_MODEL. The model never sees organization data, so each sentence costs one model call, or two with a repair,
+// Run it with `bun run check:live` from a checkout whose .env sets ANTHROPIC_API_KEY. It uses
+// the model the API would: ANTHROPIC_MODEL, or the API's default when that is empty. The model
+// never sees organization data, so each sentence costs one model call, or two with a repair,
 // and the second organization replays the first one's answers. The key is never printed.
-// A provider error, such as the JSON Schema being rejected, is printed with its type and message.
+// A provider error, such as an unknown model, is printed with its type and message.
 // If a further page fails, that organization's check fails with the error, and the run goes on.
-// Exits 0 when every check passes, 1 when one fails or the run breaks, and 2 without a key or
-// a model name.
+// Exits 0 when every check passes, 1 when one fails or the run breaks, and 2 without a key.
 
 import Anthropic from "@anthropic-ai/sdk";
 import type {
@@ -26,7 +26,7 @@ import { authenticator } from "../src/auth.ts";
 import { createPool } from "../src/db/index.ts";
 import { readEnv } from "../src/env.ts";
 import { anthropicModelClient } from "../src/model/anthropic.ts";
-import type { ModelClient, ModelReply } from "../src/model/index.ts";
+import { DEFAULT_MODEL, type ModelClient, type ModelReply } from "../src/model/index.ts";
 import { BRIEF_SENTENCES } from "../src/model/recordings.ts";
 import { cursors } from "../src/query/cursor.ts";
 
@@ -36,15 +36,7 @@ if (!apiKey) {
   console.error("ANTHROPIC_API_KEY is not set in .env. The live check calls the real model.");
   process.exit(2);
 }
-// The API falls back to a default model when this is empty; the live check names its model.
-const modelName = Bun.env.ANTHROPIC_MODEL;
-if (!modelName) {
-  console.error(
-    "ANTHROPIC_MODEL is not set in .env. The live check calls the model it names " +
-      "(.env.example has the API's default).",
-  );
-  process.exit(2);
-}
+const modelName = Bun.env.ANTHROPIC_MODEL || DEFAULT_MODEL;
 
 /** In-process keys for the two organizations: the routes need one, and none leaves this script. */
 const ORGANIZATIONS = [
