@@ -6,18 +6,15 @@ import { Library } from "./components/Library.tsx";
 import { OrgSwitcher } from "./components/OrgSwitcher.tsx";
 import { parseDevOrgs } from "./devOrgs.ts";
 import { LogoIcon } from "./icons.tsx";
-import { createMockApi } from "./mockApi.ts";
 
 // Development only: a build has no switcher (and no keys in its bundle) until sign-in exists.
 const DEV_ORGS = import.meta.env.DEV ? parseDevOrgs(import.meta.env.VITE_DEV_ORGS ?? "") : [];
-// Temporary: canned answers while the API is in progress (see mockApi.ts).
-const USE_MOCK = import.meta.env.VITE_USE_MOCK === "1";
 
 export function App() {
   const [orgKey, setOrgKey] = useState(DEV_ORGS[0]?.key ?? "");
   // Kept here, above the per-organization remount, so a switch stays on the same tab.
   const [entity, setEntity] = useState<Entity | null>(null);
-  const api = useMemo(() => (USE_MOCK ? createMockApi() : createApi(orgKey)), [orgKey]);
+  const api = useMemo(() => createApi(orgKey), [orgKey]);
 
   return (
     <div className="page">

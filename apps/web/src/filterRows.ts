@@ -53,12 +53,6 @@ const EDITABLE_TYPES: ReadonlySet<FieldType> = new Set([
 const NO_VALUE: ReadonlySet<Op> = new Set(["is_null", "is_not_null"]);
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-/**
- * The currency of an amount typed in a filter. Only USD money fields offer comparisons; the
- * others offer just "is empty" and "is not empty" (docs/api.md, "Condition values").
- */
-export const FILTER_CURRENCY = "USD";
-
 /** The operator a new row starts with, when the field allows it. */
 const PREFERRED_OP: Partial<Record<FieldType, Op>> = {
   enum: "in",
@@ -79,8 +73,7 @@ export function editableFields(fields: FieldInfo[]): FieldInfo[] {
 }
 
 export function newRow(field: FieldInfo, key = newKey()): EditableRow {
-  const preferred = PREFERRED_OP[field.type];
-  const op = preferred && field.ops.includes(preferred) ? preferred : (field.ops[0] ?? "eq");
+  const op = startingOp(field);
   const text = field.type === "boolean" ? "true" : "";
   return {
     kind: "editable",
@@ -92,6 +85,17 @@ export function newRow(field: FieldInfo, key = newKey()): EditableRow {
     until: "",
     fromSearch: false,
   };
+}
+
+/**
+ * The type's usual operator when the field allows it. A field with only the empty checks (money in
+ * mixed currencies) starts on "is not empty", which keeps the rows that have a value.
+ */
+function startingOp({ type, ops }: FieldInfo): Op {
+  const preferred = PREFERRED_OP[type];
+  if (preferred && ops.includes(preferred)) return preferred;
+  if (ops.includes("is_not_null") && ops.every((op) => NO_VALUE.has(op))) return "is_not_null";
+  return ops[0] ?? "eq";
 }
 
 /** The row with another operator, keeping the inputs that still fit it. */

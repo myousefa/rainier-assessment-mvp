@@ -110,20 +110,18 @@ function MatchedNameChip({ name }: { name: MatchedName }) {
   );
 }
 
-/** No rows: the sentence couldn't be read, or it asked for something the filter can't apply. */
+/**
+ * No rows: the sentence couldn't be read, or it asked for something the filter can't apply. The
+ * API explains each phrase behind an `unsupported` in `problems`, so `unapplied` isn't listed too.
+ */
 function Rejection({ response }: { response: Rejected }) {
   return (
     <div className="reply-card">
       <p className="reply-title">{response.message}</p>
-      {response.problems.length > 0 || response.unapplied.length > 0 ? (
+      {response.problems.length > 0 ? (
         <ul className="reply-list">
           {response.problems.map((problem) => (
             <li key={problem}>{problem}</li>
-          ))}
-          {response.unapplied.map((phrase) => (
-            <li key={phrase.text}>
-              “{phrase.text}”: {REASONS[phrase.reason]}.
-            </li>
           ))}
         </ul>
       ) : null}

@@ -1,6 +1,6 @@
 import { type FieldInfo, isDecimalAmount } from "@app/shared";
 import { type ReactNode, useId, useState } from "react";
-import { type EditableRow, FILTER_CURRENCY } from "../filterRows.ts";
+import type { EditableRow } from "../filterRows.ts";
 import { AiTag, EnumTag } from "./Tags.tsx";
 
 type Props = {
@@ -97,6 +97,7 @@ export function ValueEditor({ row, field, label, onChange, onType }: Props) {
       return (
         <MoneyInput
           label={label}
+          currency={field.currency}
           value={row.text}
           fromSearch={row.fromSearch}
           onInput={(text) => typeValue({ text })}
@@ -139,6 +140,8 @@ function DateInput(props: { label: string; value: string; onInput: (value: strin
 
 type MoneyProps = {
   label: string;
+  /** The field's one currency: comparison values are in it. */
+  currency: string | undefined;
   value: string;
   fromSearch: boolean;
   onInput: (value: string) => void;
@@ -148,7 +151,7 @@ type MoneyProps = {
  * An amount as the API takes it: digits with an optional decimal point. Until it is one, the row
  * is incomplete (so it isn't sent) and a note under the row says why.
  */
-function MoneyInput({ label, value, fromSearch, onInput }: MoneyProps) {
+function MoneyInput({ label, currency, value, fromSearch, onInput }: MoneyProps) {
   const noteId = useId();
   const invalid = value.trim() !== "" && !isDecimalAmount(value.trim());
   return (
@@ -164,7 +167,7 @@ function MoneyInput({ label, value, fromSearch, onInput }: MoneyProps) {
             value={value}
             onChange={(event) => onInput(event.target.value)}
           />
-          <span className="unit">{FILTER_CURRENCY}</span>
+          {currency ? <span className="unit">{currency}</span> : null}
         </span>
       </ValueBox>
       {invalid ? (
