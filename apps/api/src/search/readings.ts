@@ -8,12 +8,11 @@ import { formatDate } from "../dates.ts";
 import { mapWhere } from "../filter/walk.ts";
 import { entities, type TargetName } from "../registry/index.ts";
 
-type Reading = { target: TargetName; text: string } & (
-  | { field: string; value?: string }
-  | { relation: string }
-);
+/** A reading of a field, or of one of its values when `value` is given. */
+type FieldReading = { target: TargetName; field: string; value?: string; text: string };
+type RelationReading = { target: TargetName; relation: string; text: string };
 
-const READINGS: Reading[] = [
+const FIELD_READINGS: FieldReading[] = [
   {
     target: "asset",
     field: "strategy",
@@ -25,6 +24,9 @@ const READINGS: Reading[] = [
     field: "geography",
     text: "A fund's geography is its stated mandate, so a global fund doesn't count as any one region.",
   },
+];
+
+const RELATION_READINGS: RelationReading[] = [
   {
     target: "firm",
     relation: "managed_funds",
@@ -38,20 +40,14 @@ export function readingsFor(filter: BoundFilter): string[] {
   const found = new Set<string>();
   mapWhere(filter.where, entities[filter.entity], "where", {
     condition(condition, target) {
-      for (const reading of READINGS) {
-        if (reading.target === target.name && "field" in reading && uses(condition, reading)) {
-          found.add(reading.text);
-        }
+      for (const reading of FIELD_READINGS) {
+        if (reading.target === target.name && uses(condition, reading)) found.add(reading.text);
       }
       return condition;
     },
     relation(relation, target) {
-      for (const reading of READINGS) {
-        if (
-          reading.target === target.name &&
-          "relation" in reading &&
-          reading.relation === relation.relation
-        ) {
+      for (const reading of RELATION_READINGS) {
+        if (reading.target === target.name && reading.relation === relation.relation) {
           found.add(reading.text);
         }
       }
@@ -74,7 +70,7 @@ export function readingsFor(filter: BoundFilter): string[] {
 // §3: an unknown value never matches a condition, so `not` includes it.
 const NOT_INCLUDES_UNKNOWN = "A negated condition also matches records where the value is unknown.";
 
-function uses(condition: Condition<BoundValue>, reading: { field: string; value?: string }) {
+function uses(condition: Condition<BoundValue>, reading: FieldReading) {
   if (condition.field !== reading.field) return false;
   if (reading.value === undefined) return true;
   const values = Array.isArray(condition.value) ? condition.value : [condition.value];
