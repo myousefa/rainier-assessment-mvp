@@ -21,7 +21,7 @@ Turns one sentence into records (design.md §2). The response always has a `stat
 | `ok` | `page` | The table, the interpretation, and the names it matched |
 | `partial` | `page` | The same, plus a warning listing `unapplied` phrases |
 | `uninterpretable` | none | `message` and `problems` (what failed) |
-| `unsupported` | none | `message` and the `unapplied` phrases that caused it |
+| `unsupported` | none | `message`, the `unapplied` phrases that caused it, and `problems`: one sentence per `unapplied` phrase, in the same order, saying why it blocks the result |
 | `invalid` | none | "Which did you mean?" listing `names[].candidates` |
 
 HTTP errors use `ErrorResponse`:
