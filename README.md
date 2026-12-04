@@ -41,3 +41,4 @@ bun run dev:web             # http://localhost:5173
 | `bun run db:reset` | Drop and rebuild the database: migrations, roles, sample data |
 | `bun run db:check` | The database's test: golden answers and isolation, as the API's role |
 | `bun run test:api` | The API's integration test: the brief's sentences for both organizations through `/api/search` and `/api/records`, isolation, cursors, and name lookup. Needs the database; the model's answers are recorded, so it needs no API key |
+| `bun run check:live` | The brief's eight sentences through the real model and the API's routes, for both organizations, against the golden answers, with PASS/FAIL per organization. Needs `ANTHROPIC_API_KEY` in `.env` and refuses to run without it. Makes about 8 live model calls: one per sentence, two when a repair is needed |
