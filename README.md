@@ -16,6 +16,7 @@ cp .env.example .env        # add ANTHROPIC_API_KEY for live model calls
 bun run db:up               # Postgres 16 in Docker
 bun run db:reset            # migrate and load sample-data/
 bun run db:check            # golden answers and isolation, as the API's role
+bun run test:api            # the API's routes against the database, with recorded model answers
 bun run dev:api             # http://localhost:3001
 bun run dev:web             # http://localhost:5173
 ```
@@ -39,3 +40,4 @@ bun run dev:web             # http://localhost:5173
 | `bun run db:up` / `db:down` | Start or stop Postgres in Docker |
 | `bun run db:reset` | Drop and rebuild the database: migrations, roles, sample data |
 | `bun run db:check` | The database's test: golden answers and isolation, as the API's role |
+| `bun run test:api` | The API's integration test: the brief's sentences for both organizations through `/api/search` and `/api/records`, isolation, cursors, and name lookup. Needs the database; the model's answers are recorded, so it needs no API key |
