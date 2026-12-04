@@ -194,8 +194,12 @@ export const boundFilterSchema: z.ZodType<BoundFilter> = z.strictObject({
   sort: z.array(sort).optional(),
 });
 
-/** The JSON Schema the model's output is held to. */
+/**
+ * The JSON Schema the model's output is held to. `$schema` only names the dialect and
+ * constrains nothing, so it isn't sent.
+ */
 export const filterDraftJsonSchema = z.toJSONSchema(filterDraftSchema, { override: flatAnyOf });
+delete filterDraftJsonSchema.$schema;
 
 /**
  * The provider accepts anyOf but not oneOf, which Zod emits for a discriminated union, and
