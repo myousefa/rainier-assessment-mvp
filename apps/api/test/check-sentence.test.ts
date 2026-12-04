@@ -1,0 +1,76 @@
+import { describe, expect, test } from "bun:test";
+import type { DraftValue, FilterDraft, Where } from "@app/shared";
+import { checkAgainstSentence } from "../src/filter/check-sentence.ts";
+
+const draft = (entity: FilterDraft["entity"], where: Where<DraftValue>): FilterDraft => ({
+  entity,
+  where,
+  mentions: [],
+  unapplied: [],
+});
+const irr = (op: "eq" | "gt" | "gte" | "lt" | "lte", value: number) =>
+  draft("fund", { field: "net_irr", op, value });
+
+describe("comparisons: code sets the operator from the phrase beside the number", () => {
+  test('"at least 15%" is ≥ 15, whatever the model wrote', () => {
+    expect(checkAgainstSentence(irr("gt", 15), "Funds with a net IRR of at least 15%")).toEqual({
+      ok: true,
+      draft: irr("gte", 15),
+    });
+  });
+
+  test('"above 15%" is > 15', () => {
+    expect(checkAgainstSentence(irr("gte", 15), "Funds with a net IRR above 15%")).toEqual({
+      ok: true,
+      draft: irr("gt", 15),
+    });
+  });
+
+  test('"at less 15%" is rejected, with no repair round', () => {
+    expect(checkAgainstSentence(irr("gte", 15), "Funds with a net IRR at less 15%")).toMatchObject({
+      ok: false,
+      repairable: false,
+      errors: [{ code: "comparison", path: "where.value" }],
+    });
+  });
+
+  test('"more than one" grounds 1 and means >', () => {
+    const count = (op: "gt" | "gte"): Where<DraftValue> => ({
+      relation: "managed_funds",
+      quantifier: "count",
+      count: { op, value: 1 },
+    });
+    expect(
+      checkAgainstSentence(draft("firm", count("gte")), "Firms that manage more than one fund"),
+    ).toEqual({ ok: true, draft: draft("firm", count("gt")) });
+  });
+});
+
+describe("numbers and names must be written in the sentence", () => {
+  test("0.15 for 15% is a number error, worth one repair", () => {
+    expect(checkAgainstSentence(irr("gte", 0.15), "Funds with a net IRR of at least 15%")).toEqual({
+      ok: false,
+      repairable: true,
+      errors: [
+        { code: "number", path: "where.value", message: "0.15 does not appear in the sentence." },
+      ],
+    });
+  });
+
+  test("a value set by the vocabulary is exempt: below cost is < 1", () => {
+    const belowCost = draft("asset", { field: "multiple_of_cost", op: "lt", value: 1 });
+    expect(checkAgainstSentence(belowCost, "Real estate assets valued below cost").ok).toBe(true);
+  });
+
+  test('"Kestral" quietly corrected to "Kestrel" is a name error', () => {
+    const kestrel: FilterDraft = {
+      ...draft("fund", { field: "manager", op: "eq", value: { ref: "m1" } }),
+      mentions: [{ id: "m1", text: "Kestrel Partners", types: ["firm"] }],
+    };
+    expect(checkAgainstSentence(kestrel, "Funds from Kestral Partners")).toMatchObject({
+      ok: false,
+      repairable: true,
+      errors: [{ code: "name", path: "mentions[0].text" }],
+    });
+  });
+});
