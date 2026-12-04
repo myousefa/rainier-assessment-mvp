@@ -163,14 +163,6 @@ h1 {
   font-weight: 500;
 }
 
-.btn-small {
-  height: 32px;
-  padding: 0 10px;
-  border-radius: 8px;
-  font-size: 13px;
-  color: var(--fg-2);
-}
-
 .link-btn {
   height: 32px;
   padding: 0 8px;
