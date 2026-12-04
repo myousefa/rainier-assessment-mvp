@@ -1,6 +1,6 @@
 import type { FieldInfo } from "@app/shared";
-import { type ReactNode, useState } from "react";
-import type { EditableRow } from "../filterRows.ts";
+import { type ReactNode, useId, useState } from "react";
+import { type EditableRow, FILTER_CURRENCY, isDecimal } from "../filterRows.ts";
 import { AiTag, EnumTag } from "./Tags.tsx";
 
 type Props = {
@@ -92,12 +92,22 @@ export function ValueEditor({ row, field, label, onChange, onType }: Props) {
           {field.type === "percent" ? <span className="unit">%</span> : null}
         </span>,
       );
+    case "money":
+      return (
+        <MoneyInput
+          label={label}
+          value={row.text}
+          fromSearch={row.fromSearch}
+          onInput={(text) => write({ text })}
+        />
+      );
     default:
       return box(
         <input
           className="bare-input"
           aria-label={label}
           maxLength={200}
+          placeholder={row.op === "in" ? "Values, separated by commas" : undefined}
           value={row.text}
           onChange={(event) => write({ text: event.target.value })}
         />,
@@ -123,6 +133,45 @@ function DateInput(props: { label: string; value: string; onInput: (value: strin
       value={props.value}
       onChange={(event) => props.onInput(event.target.value)}
     />
+  );
+}
+
+type MoneyProps = {
+  label: string;
+  value: string;
+  fromSearch: boolean;
+  onInput: (value: string) => void;
+};
+
+/**
+ * An amount as the API takes it: digits with an optional decimal point. Until it is one, the row
+ * is incomplete (so it isn't sent) and a note under the row says why.
+ */
+function MoneyInput({ label, value, fromSearch, onInput }: MoneyProps) {
+  const noteId = useId();
+  const invalid = value.trim() !== "" && !isDecimal(value.trim());
+  return (
+    <>
+      <ValueBox fromSearch={fromSearch}>
+        <span className="number-input">
+          <input
+            className="bare-input num"
+            inputMode="decimal"
+            aria-label={label}
+            aria-invalid={invalid}
+            aria-describedby={invalid ? noteId : undefined}
+            value={value}
+            onChange={(event) => onInput(event.target.value)}
+          />
+          <span className="unit">{FILTER_CURRENCY}</span>
+        </span>
+      </ValueBox>
+      {invalid ? (
+        <p id={noteId} className="row-note">
+          Type the amount in digits, with an optional decimal point, such as 500000000.
+        </p>
+      ) : null}
+    </>
   );
 }
 

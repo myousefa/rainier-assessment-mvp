@@ -24,7 +24,10 @@ const FIELDS: FieldInfo[] = [
   field("formed", "date", ["before", "on_or_after", "during"]),
   field("is_held", "boolean", ["eq"]),
   field("manager", "reference", ["eq", "in"]),
-  field("cost", "money", ["gte"]),
+  field("cost", "money", ["gte", "lt", "is_null"]),
+  field("target_size", "money", ["is_null", "is_not_null"]),
+  field("city", "text", ["eq", "in", "is_null"]),
+  field("name", "text", []),
 ];
 
 const KESTREL = { record: { id: "f1", type: "firm" as const, name: "Kestrel Partners" } };
@@ -61,9 +64,22 @@ describe("rowsFromWhere", () => {
     expect(rowsFromWhere(or, FIELDS)).toMatchObject([{ kind: "read-only", where: or }]);
   });
 
-  test("keeps money conditions read-only: their value has no currency to edit", () => {
-    const rows = rowsFromWhere({ field: "cost", op: "gte", value: "500000000" }, FIELDS);
-    expect(rows).toMatchObject([{ kind: "read-only" }]);
+  test("edits a money amount as its decimal string, and keeps any other value read-only", () => {
+    expect(rowsFromWhere({ field: "cost", op: "gte", value: "500000000" }, FIELDS)).toMatchObject([
+      { kind: "editable", text: "500000000" },
+    ]);
+    expect(rowsFromWhere({ field: "cost", op: "gte", value: 500 }, FIELDS)).toMatchObject([
+      { kind: "read-only" },
+    ]);
+  });
+
+  test("edits a text list as comma-separated values, unless a value holds a comma", () => {
+    expect(
+      rowsFromWhere({ field: "city", op: "in", value: ["Boston", "New York"] }, FIELDS),
+    ).toMatchObject([{ kind: "editable", text: "Boston, New York" }]);
+    expect(
+      rowsFromWhere({ field: "city", op: "in", value: ["Washington, D.C."] }, FIELDS),
+    ).toMatchObject([{ kind: "read-only" }]);
   });
 
   test("shows a during range with its inclusive last day", () => {
@@ -108,6 +124,27 @@ describe("whereFromRows", () => {
     });
   });
 
+  test("sends a money amount only once it is digits with an optional decimal point", () => {
+    const cost = editableFields(FIELDS).find((candidate) => candidate.name === "cost");
+    if (!cost) throw new Error("fixture field missing");
+    const amount = (text: string) => whereFromRows([{ ...newRow(cost), text }], FIELDS);
+    expect(amount(" 1250000.50 ")).toEqual({ field: "cost", op: "gte", value: "1250000.50" });
+    expect(amount("1,250,000")).toBeUndefined();
+    expect(amount("1e6")).toBeUndefined();
+    expect(amount("12.")).toBeUndefined();
+  });
+
+  test("splits a text list at commas and drops empty values", () => {
+    const city = editableFields(FIELDS).find((candidate) => candidate.name === "city");
+    if (!city) throw new Error("fixture field missing");
+    const row: EditableRow = { ...newRow(city), op: "in", text: "Boston, , New York," };
+    expect(whereFromRows([row], FIELDS)).toEqual({
+      field: "city",
+      op: "in",
+      value: ["Boston", "New York"],
+    });
+  });
+
   test("sends an open-ended during range with only the bound that was typed", () => {
     const formed = editableFields(FIELDS).find((candidate) => candidate.name === "formed");
     if (!formed) throw new Error("fixture field missing");
@@ -127,6 +164,9 @@ describe("rows", () => {
       "net_irr",
       "formed",
       "is_held",
+      "cost",
+      "target_size",
+      "city",
     ]);
   });
 

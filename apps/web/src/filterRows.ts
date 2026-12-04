@@ -19,7 +19,10 @@ export type EditableRow = {
   op: Op;
   /** Picked enum values: one for `eq`, any number for `in`. */
   values: string[];
-  /** The typed value: a number, an ISO date, "true" or "false", or text. For `during`, the first day. */
+  /**
+   * The typed value: a number, a decimal amount, an ISO date, "true" or "false", or text (for
+   * `in`, values separated by commas). For `during`, the first day.
+   */
   text: string;
   /** For `during`: the last day, inclusive. */
   until: string;
@@ -41,18 +44,28 @@ const EDITABLE_TYPES: ReadonlySet<FieldType> = new Set([
   "enum",
   "number",
   "percent",
+  "money",
   "date",
   "boolean",
   "text",
 ]);
 const NO_VALUE: ReadonlySet<Op> = new Set(["is_null", "is_not_null"]);
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** A money amount as the API takes it: digits, with an optional decimal point. */
+const DECIMAL = /^\d+(\.\d+)?$/;
+
+/**
+ * The currency of an amount typed in a filter. Only USD money fields offer comparisons; the
+ * others offer just "is empty" and "is not empty" (docs/api.md, "Condition values").
+ */
+export const FILTER_CURRENCY = "USD";
 
 /** The operator a new row starts with, when the field allows it. */
 const PREFERRED_OP: Partial<Record<FieldType, Op>> = {
   enum: "in",
   number: "gte",
   percent: "gte",
+  money: "gte",
   date: "on_or_after",
   boolean: "eq",
   text: "eq",
@@ -122,6 +135,10 @@ export function rowWhere(row: FilterRow, fields: FieldInfo[]): Where<BoundValue>
   return field ? conditionFromRow(row, field) : null;
 }
 
+export function isDecimal(text: string): boolean {
+  return DECIMAL.test(text);
+}
+
 /** "2022-12-31" plus one day is "2023-01-01". Plain calendar dates, so the time zone is UTC. */
 export function addDays(isoDate: string, days: number): string {
   const date = new Date(`${isoDate}T00:00:00Z`);
@@ -153,10 +170,17 @@ function inputsFor(
     case "number":
     case "percent":
       return typeof value === "number" ? { text: String(value) } : null;
+    case "money":
+      return typeof value === "string" && isDecimal(value) ? { text: value } : null;
     case "boolean":
       return typeof value === "boolean" ? { text: String(value) } : null;
     case "text":
-      return typeof value === "string" ? { text: value } : null;
+      if (op !== "in") return typeof value === "string" ? { text: value } : null;
+      // Typed back as one comma-separated list, so a value holding a comma can't be shown.
+      if (!Array.isArray(value)) return null;
+      return value.every((item) => typeof item === "string" && !item.includes(","))
+        ? { text: value.join(", ") }
+        : null;
     case "date":
       if (op === "during") return isRange(value) ? rangeInputs(value.range) : null;
       return isDate(value) ? { text: value.date } : null;
@@ -180,11 +204,16 @@ function conditionFromRow(row: EditableRow, field: FieldInfo): Condition<BoundVa
       const number = row.text.trim() === "" ? Number.NaN : Number(row.text);
       return Number.isFinite(number) ? condition(number) : null;
     }
+    case "money": {
+      const amount = row.text.trim();
+      return isDecimal(amount) ? condition(amount) : null;
+    }
     case "boolean":
       return condition(row.text === "true");
     case "text": {
-      const text = row.text.trim();
-      return text ? condition(text) : null;
+      if (op !== "in") return row.text.trim() ? condition(row.text.trim()) : null;
+      const values = row.text.split(",").flatMap((item) => item.trim() || []);
+      return values.length > 0 ? condition(values) : null;
     }
     case "date": {
       if (op !== "during") return ISO_DATE.test(row.text) ? condition({ date: row.text }) : null;
