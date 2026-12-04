@@ -111,6 +111,104 @@ h1 {
   max-width: 760px;
 }
 
+.org-switcher {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.banner {
+  margin: 16px 0 0;
+  padding: 10px 14px;
+  border: 1px solid #f3c9c4;
+  background: #fdf1f0;
+  border-radius: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ── Controls ───────────────────────────────────────────────────────────────────────────────── */
+
+.btn {
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--control);
+  border-radius: 10px;
+  background: var(--surface);
+  font-weight: 500;
+}
+
+.select {
+  height: 36px;
+  min-width: 0;
+  padding: 0 22px 0 8px;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231F2328' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 6px center;
+  font-size: 13px;
+  appearance: none;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ── Tabs and toolbar ───────────────────────────────────────────────────────────────────────── */
+
+.workspace {
+  position: relative;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tab {
+  height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tab[aria-pressed="true"] {
+  background: var(--tab-on);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.table-message {
+  margin: 0;
+  padding: 24px 12px;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
 /* ── Small screens ──────────────────────────────────────────────────────────────────────────── */
 
 @media (max-width: 720px) {
