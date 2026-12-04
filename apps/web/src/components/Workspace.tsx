@@ -1,9 +1,11 @@
 import type { Entity, EntityInfo } from "@app/shared";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Api } from "../api.ts";
-import { type FilterRow, rowWhere, whereFromRows } from "../filterRows.ts";
+import { type FilterRow, rowsFromWhere, rowWhere, whereFromRows } from "../filterRows.ts";
 import { type RecordsQuery, useRecords } from "../hooks/useRecords.ts";
-import { FilterIcon } from "../icons.tsx";
+import { type SearchAnswer, useSearch } from "../hooks/useSearch.ts";
+import { ChatIcon, FilterIcon } from "../icons.tsx";
+import { AiSearch } from "./AiSearch.tsx";
 import { EntityTabs } from "./EntityTabs.tsx";
 import { FilterChips } from "./FilterChips.tsx";
 import { FilterPopover } from "./FilterPopover.tsx";
@@ -16,13 +18,16 @@ type Props = {
   onEntityChange: (entity: Entity) => void;
 };
 
-/** The tabs, the filter rows, and the records they select. */
+/** The tabs, the filter rows, AI search, and the records they select. */
 export function Workspace({ api, entities, initialEntity, onEntityChange }: Props) {
   const [entity, setEntity] = useState(initialEntity);
   const [rows, setRows] = useState<FilterRow[]>([]);
   const [query, setQuery] = useState<RecordsQuery>({ filter: { entity: initialEntity.entity } });
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [aiFocusRequests, setAiFocusRequests] = useState(0);
+  const aiInput = useRef<HTMLTextAreaElement>(null);
   const records = useRecords(api, query);
+  const search = useSearch(api, showAnswer);
 
   useEffect(() => {
     if (!filtersOpen) return;
@@ -33,12 +38,29 @@ export function Workspace({ api, entities, initialEntity, onEntityChange }: Prop
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [filtersOpen]);
 
-  /** A tab starts with no filter: every record of that type. */
-  function selectTab(next: EntityInfo) {
+  // Runs after the popover has rendered, so the box exists to take the focus.
+  useEffect(() => {
+    if (aiFocusRequests > 0) aiInput.current?.focus();
+  }, [aiFocusRequests]);
+
+  function switchTo(next: EntityInfo, nextRows: FilterRow[], nextQuery: RecordsQuery) {
     setEntity(next);
-    setRows([]);
-    setQuery({ filter: { entity: next.entity } });
+    setRows(nextRows);
+    setQuery(nextQuery);
     onEntityChange(next.entity);
+  }
+
+  /** A tab starts with no filter: every record of that type. The last search no longer applies. */
+  function selectTab(next: EntityInfo) {
+    search.clear();
+    switchTo(next, [], { filter: { entity: next.entity } });
+  }
+
+  /** Rows came back: show them on their record type's tab, with the filter as rows. */
+  function showAnswer(answer: SearchAnswer) {
+    const { filter, page } = answer;
+    const next = entities.find((info) => info.entity === filter.entity) ?? entity;
+    switchTo(next, rowsFromWhere(filter.where, next.fields), { filter, firstPage: page });
   }
 
   /** Rows edited by hand. The records re-run only when the complete conditions change. */
@@ -47,6 +69,11 @@ export function Workspace({ api, entities, initialEntity, onEntityChange }: Prop
     const changed = JSON.stringify(where) !== JSON.stringify(whereFromRows(rows, entity.fields));
     setRows(next);
     if (changed) setQuery({ filter: { ...query.filter, where } });
+  }
+
+  function openAiSearch() {
+    setFiltersOpen(true);
+    setAiFocusRequests((count) => count + 1);
   }
 
   const activeCount = rows.filter((row) => rowWhere(row, entity.fields) !== null).length;
@@ -66,6 +93,10 @@ export function Workspace({ api, entities, initialEntity, onEntityChange }: Prop
             <FilterIcon />
             {activeCount > 0 ? `Filter · ${activeCount}` : null}
           </button>
+          <button type="button" className="ai-button" onClick={openAiSearch}>
+            <ChatIcon />
+            AI search
+          </button>
         </div>
       </div>
 
@@ -83,7 +114,12 @@ export function Workspace({ api, entities, initialEntity, onEntityChange }: Prop
 
       {filtersOpen ? (
         <FilterPopover rows={rows} entity={entity} onChange={changeRows}>
-          {null}
+          <AiSearch
+            exchange={search.exchange}
+            entities={entities}
+            inputRef={aiInput}
+            onAsk={search.ask}
+          />
         </FilterPopover>
       ) : null}
     </div>

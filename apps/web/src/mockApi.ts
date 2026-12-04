@@ -1,21 +1,29 @@
 // Temporary: canned answers so the page can be built while the API is still in progress.
 // On with VITE_USE_MOCK=1. It ignores the API key, and applies only a filter's simple top-level
-// conditions: relations, or and not are skipped. Delete this file once the page runs against the API.
+// conditions: relations, or and not are skipped. AI search knows only the sentences in ANSWERS.
+// Delete this file once the page runs against the API.
 import type {
+  BoundFilter,
   BoundValue,
   CellValue,
   ColumnInfo,
   Entity,
   EntityInfo,
+  ErrorCode,
   FieldInfo,
   FieldType,
+  MatchedName,
   Money,
+  NameProblem,
   Op,
+  Page,
   RecordRow,
   RelationInfo,
+  SearchResponse,
+  Unapplied,
   Where,
 } from "@app/shared";
-import type { Api } from "./api.ts";
+import { type Api, ApiError } from "./api.ts";
 import { humanize } from "./format.ts";
 
 /** Small, so "Load more" has something to do. */
@@ -152,6 +160,7 @@ const RELATIONS: Partial<Record<Entity, RelationInfo[]>> = {
 };
 
 export function createMockApi(): Api {
+  let searches = 0;
   return {
     me: () =>
       reply({
@@ -161,36 +170,39 @@ export function createMockApi(): Api {
     catalog: () =>
       reply({ entities: (Object.keys(TABLES) as Entity[]).map((entity) => entityInfo(entity)) }),
     search: ({ sentence }) =>
-      reply({
-        queryId: "mock",
-        sentence,
-        status: "uninterpretable",
-        message: "AI search is not available in the mock.",
-        problems: [],
-        unapplied: [],
+      delay().then(() => {
+        const known = Object.entries(ANSWERS).find(
+          ([key]) => key.toLowerCase() === sentence.trim().toLowerCase(),
+        );
+        searches += 1;
+        return (known?.[1] ?? unknownSentence)({ queryId: `mock-${searches}`, sentence });
       }),
-    records: ({ filter, cursor }) => {
-      const { entity } = filter;
-      const matching = TABLES[entity].rows
-        .map((values, index) => recordRow(entity, index, values))
-        .filter((row) => passes(row.values, filter.where));
-      const start = cursor ? Number(cursor) : 0;
-      const end = start + PAGE_SIZE;
-      return reply({
-        interpretation: "Mock records",
-        page: {
-          entity,
-          columns: columns(entity),
-          rows: matching.slice(start, end),
-          nextCursor: end < matching.length ? String(end) : null,
-        },
-      });
-    },
+    records: ({ filter, cursor }) =>
+      reply({ interpretation: "Mock records", page: recordsPage(filter, cursor ?? null) }),
   };
 }
 
+function delay(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, DELAY_MS));
+}
+
 function reply<T>(value: T): Promise<T> {
-  return new Promise((resolve) => setTimeout(() => resolve(value), DELAY_MS));
+  return delay().then(() => value);
+}
+
+function recordsPage(filter: BoundFilter, cursor: string | null): Page {
+  const { entity } = filter;
+  const matching = TABLES[entity].rows
+    .map((values, index) => recordRow(entity, index, values))
+    .filter((row) => passes(row.values, filter.where));
+  const start = cursor ? Number(cursor) : 0;
+  const end = start + PAGE_SIZE;
+  return {
+    entity,
+    columns: columns(entity),
+    rows: matching.slice(start, end),
+    nextCursor: end < matching.length ? String(end) : null,
+  };
 }
 
 function field([name, label, type, values]: Spec): FieldInfo {
@@ -277,3 +289,211 @@ function holds(cell: CellValue | undefined, op: Op, value: BoundValue | undefine
       return false;
   }
 }
+
+// ---- AI search: canned answers, enough to show every status -----------------------------------
+
+type Base = { queryId: string; sentence: string };
+type Answer = (base: Base) => SearchResponse;
+
+type Details = {
+  interpretation: string;
+  matchedNames?: MatchedName[];
+  assumptions?: string[];
+  unapplied?: Unapplied[];
+};
+
+const KESTREL = { id: "firm-1", type: "firm", name: "Kestrel Partners" } as const;
+const ALDER_HOLDINGS = { id: "vehicle-0", type: "vehicle", name: "Alder Holdings LLC" } as const;
+
+/** Rows came back. `pick` lists the rows to show when the mock can't evaluate the filter. */
+function rows(
+  status: "ok" | "partial",
+  filter: BoundFilter,
+  details: Details,
+  pick?: number[],
+): Answer {
+  return (base) => ({
+    ...base,
+    status,
+    filter,
+    page: pick ? pickedPage(filter.entity, pick) : recordsPage(filter, null),
+    interpretation: details.interpretation,
+    matchedNames: details.matchedNames ?? [],
+    assumptions: details.assumptions ?? [],
+    unapplied: details.unapplied ?? [],
+  });
+}
+
+function rejected(
+  status: "uninterpretable" | "unsupported",
+  message: string,
+  problems: string[],
+  unapplied: Unapplied[] = [],
+): Answer {
+  return (base) => ({ ...base, status, message, problems, unapplied });
+}
+
+function invalid(message: string, names: NameProblem[]): Answer {
+  return (base) => ({ ...base, status: "invalid", message, names });
+}
+
+function failure(code: ErrorCode, message: string): Answer {
+  return () => {
+    throw new ApiError(code, message);
+  };
+}
+
+function pickedPage(entity: Entity, positions: number[]): Page {
+  const picked = positions.flatMap((index) => {
+    const values = TABLES[entity].rows[index];
+    return values ? [recordRow(entity, index, values)] : [];
+  });
+  return { entity, columns: columns(entity), rows: picked, nextCursor: null };
+}
+
+/** Matched ignoring case. */
+const ANSWERS: Record<string, Answer> = {
+  "Funds from Kestrel Partners with a net IRR of at least 15%": rows(
+    "ok",
+    {
+      entity: "fund",
+      where: {
+        and: [
+          { field: "manager", op: "eq", value: { record: KESTREL } },
+          { field: "net_irr", op: "gte", value: 15 },
+        ],
+      },
+    },
+    {
+      interpretation: "Funds managed by Kestrel Partners with a net IRR of at least 15%",
+      matchedNames: [
+        {
+          text: "Kestrel Partners",
+          record: KESTREL,
+          alternatives: [{ id: "firm-9", name: "Kestrel Capital Partners" }],
+        },
+      ],
+      assumptions: ["A fund with no reported net IRR is left out: unknown is not at least 15%."],
+    },
+  ),
+  "Recently formed trusts": rows(
+    "partial",
+    { entity: "vehicle", where: { field: "legal_form", op: "eq", value: "trust" } },
+    {
+      interpretation: "Vehicles whose legal form is trust",
+      unapplied: [{ text: "recently", reason: "vague" }],
+    },
+  ),
+  "Assets we hold through Alder Holdings that have not been valued since March": rows(
+    "ok",
+    {
+      entity: "asset",
+      where: {
+        relation: "holdings",
+        quantifier: "exists",
+        where: {
+          and: [
+            { field: "vehicle", op: "eq", value: { record: ALDER_HOLDINGS } },
+            { field: "exit_date", op: "is_null" },
+            { field: "latest_mark_date", op: "on_or_before", value: { date: "2026-03-31" } },
+          ],
+        },
+      },
+    },
+    {
+      interpretation:
+        "Assets with a current holding through Alder Holdings LLC whose latest mark is on or before 31 Mar 2026",
+      matchedNames: [
+        {
+          text: "Alder Holdings",
+          record: ALDER_HOLDINGS,
+          alternatives: [{ id: "vehicle-9", name: "Alder Holdings II LLC" }],
+        },
+      ],
+      assumptions: [
+        "“Not valued since March” means no valuation after 31 Mar 2026.",
+        "“We hold” means holdings that haven't been exited.",
+      ],
+    },
+    [1],
+  ),
+  "Firms that manage more than one buyout fund": rows(
+    "ok",
+    {
+      entity: "firm",
+      where: {
+        relation: "managed_funds",
+        quantifier: "count",
+        count: { op: "gt", value: 1 },
+        where: { field: "strategy", op: "eq", value: "buyout" },
+      },
+    },
+    {
+      interpretation: "Firms that manage more than 1 fund with strategy Buyout",
+      assumptions: ["Closed funds count: a firm stays a fund's manager after it closes."],
+    },
+    [0],
+  ),
+  "Funds in Europe or with strong ESG": rejected(
+    "unsupported",
+    "Part of this sentence can't be applied, and it sits inside an “or”, so leaving it out could add or remove rows.",
+    [],
+    [{ text: "with strong ESG", reason: "no_matching_field" }],
+  ),
+  "Venture funds ranked by reputation": rejected(
+    "unsupported",
+    "This sentence asks for an order that can't be applied.",
+    [],
+    [{ text: "ranked by reputation", reason: "sort_or_limit" }],
+  ),
+  "Funds with a net IRR north of 15%": rejected(
+    "uninterpretable",
+    "AI search couldn't read this sentence.",
+    ["“north of 15%” isn't a comparison AI search knows. Try “above 15%” or “at least 15%”."],
+  ),
+  "Companies founded by Dana Reyes": invalid(
+    "A name matches more than one record, so no rows came back.",
+    [
+      {
+        text: "Dana Reyes",
+        problem: "ambiguous",
+        candidates: [
+          { id: "person-0", type: "person", name: "Dana Reyes", detail: "Boston, US" },
+          { id: "person-1", type: "person", name: "Dana Reyes", detail: "New York, US" },
+        ],
+      },
+    ],
+  ),
+  "Assets held by Kestrel Growth Fund I": invalid(
+    "A name matches nothing in your library, so no rows came back.",
+    [
+      {
+        text: "Kestrel Growth Fund I",
+        problem: "not_found",
+        candidates: [
+          {
+            id: "fund-0",
+            type: "fund",
+            name: "Kestrel Growth Fund III, L.P.",
+            detail: "Growth · 2021",
+          },
+          {
+            id: "fund-1",
+            type: "fund",
+            name: "Kestrel Growth Fund IV, L.P.",
+            detail: "Growth · 2025",
+          },
+        ],
+      },
+    ],
+  ),
+  "Mock: bad request": failure("bad_request", "The sentence is empty or over 500 characters."),
+  "Mock: model unavailable": failure("model_unavailable", "The model timed out."),
+  "Mock: query timeout": failure("query_timeout", "The query ran longer than 3 seconds."),
+};
+
+const unknownSentence = rejected(
+  "uninterpretable",
+  "The mock answers only these sentences:",
+  Object.keys(ANSWERS),
+);

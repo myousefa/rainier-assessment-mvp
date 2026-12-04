@@ -283,6 +283,20 @@ h1 {
   font-weight: 600;
 }
 
+.ai-button {
+  height: 44px;
+  margin-left: 8px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* ── Chips ──────────────────────────────────────────────────────────────────────────────────── */
 
 .chips {
@@ -554,6 +568,10 @@ h1 {
   font-size: 13px;
 }
 
+.warn-text {
+  color: var(--warn);
+}
+
 /* ── Popover and filter rows ────────────────────────────────────────────────────────────────── */
 
 .popover {
@@ -745,6 +763,196 @@ h1 {
   gap: 6px;
 }
 
+/* ── AI search ──────────────────────────────────────────────────────────────────────────────── */
+
+.ai-panel {
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ai-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ai-icon {
+  display: inline-flex;
+  color: var(--blue);
+}
+
+.examples {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.example {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--control);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--fg-2);
+  font-size: 13px;
+  text-align: left;
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bubble {
+  align-self: flex-end;
+  max-width: 86%;
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 12px 12px 4px 12px;
+  background: var(--bubble);
+  overflow-wrap: anywhere;
+}
+
+.reply-card {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--popover-line);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.reply-card p {
+  margin: 0;
+}
+
+.reply-title {
+  font-weight: 500;
+}
+
+.reply-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: var(--fg-2);
+  line-height: 1.55;
+}
+
+.reply-banner {
+  margin: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.reply-banner p {
+  margin: 0;
+}
+
+.name-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.name-chip {
+  padding: 0 12px;
+  cursor: help;
+}
+
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.candidates {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.candidate {
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 1px solid var(--control-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.candidate-name {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.candidate-meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ai-box {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid var(--control-strong);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.ai-label {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.ai-box textarea {
+  border: 0;
+  outline: none;
+  resize: none;
+  font-size: 14px;
+  padding: 4px 0;
+  background: transparent;
+}
+
+.send {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* ── Small screens ──────────────────────────────────────────────────────────────────────────── */
 
 @media (max-width: 720px) {
@@ -772,5 +980,9 @@ h1 {
   .fixed-text,
   .row-extra {
     grid-column: 2 / span 2;
+  }
+
+  .candidates {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
