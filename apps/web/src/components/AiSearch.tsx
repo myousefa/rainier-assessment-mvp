@@ -1,11 +1,13 @@
 import type { EntityInfo } from "@app/shared";
-import { type RefObject, useState } from "react";
+import { type RefObject, useId, useState } from "react";
 import type { Exchange } from "../hooks/useSearch.ts";
 import { ChatIcon, SendIcon } from "../icons.tsx";
 import { SearchReply } from "./SearchReply.tsx";
 
 /** The API rejects longer sentences (design.md §2, step 1). */
 const MAX_SENTENCE = 500;
+/** The character count shows from here on, so it appears only near the limit. */
+const COUNT_FROM = 450;
 
 const EXAMPLES = [
   "Funds from Kestrel Partners with a net IRR of at least 15%",
@@ -20,14 +22,26 @@ type Props = {
   onAsk: (sentence: string) => void;
 };
 
-/** AI search, at the bottom of the filter popover: examples or the last exchange, then the box. */
+/** Characters as a person counts them (code points), without the surrounding spaces. */
+function sentenceLength(sentence: string): number {
+  return Array.from(sentence.trim()).length;
+}
+
+/**
+ * AI search, at the bottom of the filter popover: examples or the last exchange, then the box.
+ * A sentence over the limit is never cut: the count turns red and Send stays off until it fits.
+ */
 export function AiSearch({ exchange, entities, inputRef, onAsk }: Props) {
   const [text, setText] = useState("");
+  const countId = useId();
   const busy = exchange?.state === "working";
+  const length = sentenceLength(text);
+  const tooLong = length > MAX_SENTENCE;
+  const showCount = length >= COUNT_FROM;
 
   function submit(sentence: string) {
     const trimmed = sentence.trim();
-    if (trimmed === "" || busy) return;
+    if (trimmed === "" || busy || sentenceLength(trimmed) > MAX_SENTENCE) return;
     onAsk(trimmed);
     setText("");
   }
@@ -74,7 +88,8 @@ export function AiSearch({ exchange, entities, inputRef, onAsk }: Props) {
           <textarea
             ref={inputRef}
             rows={2}
-            maxLength={MAX_SENTENCE}
+            aria-invalid={tooLong}
+            aria-describedby={showCount ? countId : undefined}
             placeholder={exchange === null ? `e.g. ${EXAMPLES[0]}` : rephrase}
             value={text}
             onChange={(event) => setText(event.target.value)}
@@ -91,11 +106,16 @@ export function AiSearch({ exchange, entities, inputRef, onAsk }: Props) {
           type="submit"
           className="send"
           aria-label="Run AI search"
-          disabled={text.trim() === "" || busy}
+          disabled={text.trim() === "" || busy || tooLong}
         >
           <SendIcon />
         </button>
       </form>
+      {showCount ? (
+        <p id={countId} className={tooLong ? "ai-count over" : "ai-count"}>
+          {length} of {MAX_SENTENCE} characters{tooLong ? ". Shorten the sentence to send it." : ""}
+        </p>
+      ) : null}
     </section>
   );
 }

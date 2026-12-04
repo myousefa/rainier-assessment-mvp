@@ -163,14 +163,6 @@ h1 {
   font-weight: 500;
 }
 
-.btn-small {
-  height: 32px;
-  padding: 0 10px;
-  border-radius: 8px;
-  font-size: 13px;
-  color: var(--fg-2);
-}
-
 .link-btn {
   height: 32px;
   padding: 0 8px;
@@ -938,6 +930,18 @@ h1 {
   font-size: 14px;
   padding: 4px 0;
   background: transparent;
+}
+
+/* The character count under the box, shown only near the limit. */
+.ai-count {
+  margin: 0;
+  font-size: 13px;
+  text-align: right;
+  color: var(--muted);
+}
+
+.ai-count.over {
+  color: var(--error);
 }
 
 .send {

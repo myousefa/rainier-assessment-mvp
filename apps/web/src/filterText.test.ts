@@ -34,6 +34,13 @@ const MARK: FieldInfo = {
   ops: ["on_or_before"],
   sortable: true,
 };
+const COST: FieldInfo = {
+  name: "cost",
+  label: "Cost",
+  type: "money",
+  ops: ["gte"],
+  sortable: true,
+};
 const VEHICLE: FieldInfo = {
   name: "vehicle",
   label: "Vehicle",
@@ -119,6 +126,12 @@ describe("conditionSummary", () => {
 
   test("shows numbers with a symbol and their unit", () => {
     expect(conditionSummary({ field: "net_irr", op: "gte", value: 15 }, NET_IRR)).toBe("≥ 15%");
+  });
+
+  test("shows a money comparison's decimal string with grouped digits", () => {
+    expect(conditionSummary({ field: "cost", op: "gte", value: "500000000" }, COST)).toBe(
+      "≥ 500,000,000",
+    );
   });
 
   test("shows a during range with inclusive days, and empty checks in words", () => {

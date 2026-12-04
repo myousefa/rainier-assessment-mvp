@@ -125,11 +125,10 @@ function opAndValue({ op, value }: Condition<BoundValue>, field?: FieldInfo): st
 function valueText(value: BoundValue, field?: FieldInfo): string {
   if (Array.isArray(value)) return value.map((item) => valueText(item, field)).join(", ");
   if (typeof value === "boolean") return value ? "Yes" : "No";
-  if (typeof value === "number") {
-    if (field?.type === "percent") return `${value}%`;
-    return field?.type === "money" ? groupDigits(String(value)) : String(value);
-  }
+  if (typeof value === "number") return field?.type === "percent" ? `${value}%` : String(value);
   if (typeof value === "string") {
+    // A money comparison is a decimal string (docs/api.md, "Condition values").
+    if (field?.type === "money") return groupDigits(value);
     if (field?.type !== "enum") return value;
     return field.values?.find((option) => option.value === value)?.label ?? humanize(value);
   }
