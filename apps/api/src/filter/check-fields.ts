@@ -23,6 +23,7 @@ import type {
   UnappliedRef,
   Where,
 } from "@app/shared";
+import { isDecimalAmount } from "@app/shared";
 import {
   type EntityDef,
   type EnumValue,
@@ -384,8 +385,6 @@ function isRef(value: unknown): value is Ref {
 
 // ---- Bound filters: record ids and exact dates ---------------------------------------------
 
-const DECIMAL = /^\d+(\.\d+)?$/;
-
 const boundRules: ValueRules<BoundValue> = {
   date(op, value, path, errors) {
     if (op === "during") {
@@ -401,7 +400,7 @@ const boundRules: ValueRules<BoundValue> = {
   },
   // A decimal string stays exact all the way to its numeric SQL parameter; a number could not.
   money(name, value, path, errors) {
-    if (typeof value !== "string" || !DECIMAL.test(value)) {
+    if (typeof value !== "string" || !isDecimalAmount(value)) {
       errors.push(
         checkError(
           "value",
