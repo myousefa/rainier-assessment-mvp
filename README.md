@@ -5,6 +5,7 @@ Type a sentence such as *"Funds from Kestrel Partners with a net IRR of at least
 - **Design:** [docs/design.md](docs/design.md): how a sentence becomes a query, isolation, and what the MVP leaves out
 - **Data model:** [docs/data-model.md](docs/data-model.md): data findings, schema, and golden answers
 - **HTTP API:** [docs/api.md](docs/api.md)
+- **The page:** [docs/ui.md](docs/ui.md): wireframes of each state, and the API call behind each part
 
 ## Quick start
 
