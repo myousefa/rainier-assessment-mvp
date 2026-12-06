@@ -1,0 +1,19 @@
+# Local Postgres for development. Each git worktree sets its own DB_PORT in .env,
+# so builders can reset their database without disturbing each other.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: rainier
+    ports:
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      - ./db:/db:ro
+      - ./sample-data:/sample-data:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d rainier"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
